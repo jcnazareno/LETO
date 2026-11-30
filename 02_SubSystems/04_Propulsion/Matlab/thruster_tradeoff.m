@@ -73,17 +73,17 @@ thrust = 3.6; %N
 
 T_spec = thrust/m_thruster; %N/kg
 M_prop = M_orbiter_dry * exp(dv_tot/(g0*isp)) - M_orbiter_dry %kg
-M_orbiter_tot = M_prop + M_orbiter_dry %kg; 2% for margin
+M_orbiter_tot = M_prop + M_orbiter_dry %kg
 
 % mass after innitial orbit insersion
-M_orbiter_1 = M_orbiter_tot/(exp(dv_cap_wk/(g0*isp))); %kg
+M_orbiter_1 = M_orbiter_tot/(exp(1000*dv_cap_wk/(g0*isp))); %kg
 
 % assume worst case no station keeping required thus no prop loss; mass
 % after perigee lowering
-M_orbiter_2 = M_orbiter_1/(exp(dv_ap/(g0*isp))); %kg
+M_orbiter_2 = M_orbiter_1/(exp(1000*dv_ap/(g0*isp))); %kg
 
 % mass after apogee lowering/circularization
-M_orbiter_3 = M_orbiter_2/(exp(dv_per/(g0*isp))); %kg
+M_orbiter_3 = M_orbiter_2/(exp(1000*dv_per/(g0*isp))); %kg
 
 % assume T = isp*g0*mdot thus mdot = T/(isp*g0) thus burn duration 
 
