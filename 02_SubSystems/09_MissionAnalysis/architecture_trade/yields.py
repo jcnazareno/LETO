@@ -26,6 +26,7 @@ import joint_model as jm  # noqa: E402
 from common import load_json  # noqa: E402
 
 RNG = np.random.default_rng(20261201)
+RNG96 = np.random.default_rng(20261202)
 NDRAW = 20000
 G0 = 9.80665
 ISP = 300.0                      # s, the S15 reference case
@@ -145,12 +146,13 @@ def capacity_factor(a, sites_per_phi_yr, watch=None):
     return min(1.0, cap / sites), sites
 
 
-def simulate(a, Y1, Rsurv, ext_access=None, watch=None, fail=True, cap=1.0):
+def simulate(a, Y1, Rsurv, ext_access=None, watch=None, fail=True, cap=1.0, rng=None):
+    rng = rng or RNG
     """Total pairs per draw. Y1: rate per year at phi = 1 for this imaging route."""
     lam = -math.log(Rsurv) / LIFE if (fail and Rsurv < 1) else 0.0
     W = watch if watch is not None else a['watch']
     nw = a['n_watch']
-    T = RNG.exponential(1 / lam, (NDRAW, nw + 1)) if lam > 0 else np.full((NDRAW, nw + 1), np.inf)
+    T = rng.exponential(1 / lam, (NDRAW, nw + 1)) if lam > 0 else np.full((NDRAW, nw + 1), np.inf)
     tw = np.minimum(T[:, :nw], W)                        # watching time of each watcher
     phi1 = a['phi'] / nw                                 # share per watcher (overlap below 1 %, see coverage)
     if a['imaging'] == 'own':
@@ -170,7 +172,7 @@ def simulate(a, Y1, Rsurv, ext_access=None, watch=None, fail=True, cap=1.0):
         expo = phi1 * tw.sum(1)
         rate = Y1 * (ext_access if ext_access is not None else 1.0)
     mean = rate * expo * cap
-    return RNG.poisson(mean)
+    return rng.poisson(mean)
 
 
 def stats(tot):
@@ -219,6 +221,17 @@ def main():
             if a['imaging'] != 'own':     # equal-duration sensitivity: watch only 2.5 yr
                 res[f'{sname}_R0.9_watch2.5' + ('_ext0.5' if a['imaging'] == 'external' else '')] = stats(
                     simulate(a, Y[(sname + suf, key)], 0.9, ext_access=0.5 if a['imaging'] == 'external' else None, watch=2.5, cap=cf25))
+            # R = 0.96 case (added 1 Dec 2026 on request), separate random stream so earlier results are unchanged
+            for w, tag in ((None, ''), (2.5, '_watch2.5')):
+                if w and a['imaging'] == 'own':
+                    continue
+                c = cf25 if w else cf
+                if a['imaging'] == 'external':
+                    for e in (0.2, 0.5, 0.8):
+                        res[f'{sname}_R0.96{tag}_ext{e}'] = stats(simulate(a, Y[(sname + suf, key)], 0.96, ext_access=e,
+                                                                         watch=w, cap=c, rng=RNG96))
+                else:
+                    res[f'{sname}_R0.96{tag}'] = stats(simulate(a, Y[(sname + suf, key)], 0.96, watch=w, cap=c, rng=RNG96))
         # time to reach 30 and 80 pairs (nominal sensor, no failures, median rate)
         rate_med = float(np.median(Y[('nominal' + suf, key)])) * a['phi'] * (0.5 if a['imaging'] == 'external' else 1)
         r['years_to_30_pairs_watching'] = 30 / rate_med

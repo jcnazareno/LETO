@@ -1,6 +1,8 @@
 # Mission architecture trade: number of spacecraft and payload split
 
-Draft for team review, 1 December 2026. Analysis code and data are in this folder (see `README.md`).
+Draft for team review, 1 December 2026. Analysis code and data are in this folder (see `README.md`). Updated the same day with the team's survival assumption R = 0.96 (section 4.4 and section 5).
+
+**Short answer at R = 0.96:** one watcher spacecraft is sufficient, if it carries fifteen 25 mm heads. By the selection rule, the crater camera flies on a separate imager (2 spacecraft, 259 kg). A truly single combined spacecraft (214 kg) is within 0.012 of passing every gate and is the alternative.
 
 ## 1. Question and scope
 
@@ -145,15 +147,51 @@ Options passing all gates at the reference case, by mass:
 
 The winner changes with the survival probability R and with the gate thresholds. Two options pass **all gates in all eight non-external cases**: 2xC15+I (381 kg) and 2xA15 (427 kg). 3xC6+I, 3xA6 and 4xA6 also do, but they are heavier.
 
+### 4.4 Case R = 0.96 (team assumption, 1 Dec 2026)
+
+The team asked for the trade to be rerun with a 3.5-yr survival probability of R = 0.96 per spacecraft. These runs use a separate random stream, so all R = 0.90 results above are unchanged. Full table: `data/trade_tables.md`, section "Option data at R = 0.96".
+
+Single-watcher options at R = 0.96:
+
+| Option | Spacecraft | Wet [kg] | Median pairs nom / pes | P(≥30) nom / pes | P(≥80) nom / pes | Gates |
+|---|---|---|---|---|---|---|
+| 1xA6, SRR baseline: one combined spacecraft, 6 × 16 mm | 1 | 190 | 204 / 73 | 0.969 / 0.953 | 0.948 / **0.407** | fails G3 |
+| 1xA15: one combined spacecraft, 15 × 25 mm | 1 | 214 | 266 / 138 | 0.969 / 0.966 | 0.960 / **0.888** | fails G3 by 0.012 |
+| 1xC6+I: one watcher, 6 × 16 mm, plus imager | 2 | 239 | 243 / 87 | 0.989 / 0.966 | 0.967 / **0.602** | fails G3 |
+| **1xC15+I: one watcher, 15 × 25 mm, plus imager** | 2 | 259 | 315 / 164 | 0.990 / 0.983 | 0.976 / 0.926 | **passes all** |
+| same, watcher watches only 2.5 yr | 2 | 259 | 263 / 137 | 0.988 / 0.983 | 0.967 / 0.890 | fails G3 |
+| 2xC6+I (R = 0.90 winner) | 3 | 342 | 482 / 173 | 0.995 / 0.990 | 0.991 / 0.952 | passes all |
+
+| Case at R = 0.96 | Winner | Runner-up | Third |
+|---|---|---|---|
+| Gates as in the reference case | 1xC15+I (259 kg) | 2xC6+I (342 kg) | 2xA6 (380 kg) |
+| Watchers without camera watch only 2.5 yr | 2xC6+I (342 kg) | 2xA6 (380 kg) | 2xC15+I (381 kg) |
+| P80 gate relaxed to 0.80 | 1xA15 (214 kg) | 1xC15+I (259 kg) | 2xC6+I (342 kg) |
+
+Findings at R = 0.96:
+
+1. **One watcher is enough.** Every single-watcher option now meets the minimum-success gate G2 (P(≥30) ≥ 0.95 for both sensor cases), including the truly single combined spacecraft. A second watcher is no longer needed for MR-001 or SYS-012.
+2. **The binding gate is full success with the pessimistic sensor (G3).** That gate needs the 15 × 25 mm heads. With 6 × 16 mm heads, a single watcher reaches 80 pairs with only 0.41–0.60 probability in the pessimistic sensor case.
+3. **The rule selects one watcher plus a separate imager (1xC15+I, 259 kg, 2 spacecraft).** The truly single combined spacecraft 1xA15 (214 kg, 1 spacecraft) has nearly the same science (P(≥80) pessimistic 0.888 vs 0.926) and misses G3 by 0.012. The whole difference comes from the extra 0.5 yr of watching a camera-less watcher gets. If that advantage is removed, the two are equal (0.890 vs 0.888) and 1xA15 is 45 kg lighter with one spacecraft fewer. The choice between them therefore rests on whether the 3.0-yr watch is real, and on whether a second spacecraft design is worth its cost.
+
 ## 5. Recommendation
 
-1. **Replace the single-spacecraft baseline with two watchers in one polar plane, 180° apart.** No single-spacecraft option meets MR-001 with a 0.95 confidence once a spacecraft loss is possible, unless R ≥ 0.95 can be shown. Doubling watchers doubles coverage exactly, which keeps the full-success sample (80 pairs) above 0.90 confidence even with the pessimistic sensor. Splitting the heads over more, smaller spacecraft is dominated and is not recommended.
+The answer depends on the survival probability R. The team assumption is now R = 0.96 [TBR].
+
+**At R = 0.96 (current team assumption):**
+
+* **One watcher with fifteen 25 mm heads.** The second watcher is not needed.
+* **Crater camera:** by the selection rule, fly it on a separate imager (1xC15+I, 259 kg, 2 spacecraft). The truly single combined spacecraft (1xA15, 214 kg) is the close alternative. It meets MR-001 and MR-003 and misses the pessimistic-sensor full-success gate by 0.012. If the team accepts P(≥80) ≥ 0.88 in the pessimistic case, or if the camera-less watcher cannot really watch 3.0 yr, 1xA15 wins: one spacecraft, one design, 45 kg lighter.
+* **The SRR baseline as it stands (1xA6, six 16 mm heads) is not sufficient even at R = 0.96.** Its pessimistic-sensor chance of 80 pairs is 0.41. The heads should change to fifteen 25 mm, at +24 kg.
+* R = 0.96 has to be substantiated, for example by redundancy inside the spacecraft as SYS-012 requires, or by a reliability block diagram. Below about R = 0.95, the recommendation reverts to the R = 0.90 one below.
+
+**At R = 0.90 (original reference case):**
+
+1. **Replace the single-spacecraft baseline with two watchers in one polar plane, 180° apart.** No single-spacecraft option meets MR-001 with a 0.95 confidence once a spacecraft loss is possible. Doubling watchers doubles coverage exactly, which keeps the full-success sample (80 pairs) above 0.90 confidence even with the pessimistic sensor. Splitting the heads over more, smaller spacecraft is dominated and is not recommended.
 2. **Use fifteen 25 mm heads per watcher.** This is the lever that makes the design robust to the unproven faint-flash performance: +15 kg per watcher.
 3. **Fly the crater camera on one dedicated imager (2xC15+I, 381 kg, 3 spacecraft) as the robust choice.** It is the lightest option that passes every gate in every sensitivity case. It is 46 kg lighter than two identical combined spacecraft. It removes the 512 m/s end-of-life lowering, and it images sites while watching continues.
 4. **Keep 2xA15 (427 kg, two identical spacecraft) as the alternative if one design is cheaper than two.** The 46 kg mass penalty (12 %) has to be weighed against developing and qualifying a second spacecraft design. The mass-based numbers here cannot settle that. A cost model (for example SSCM/learning-curve methods from SMAD) is needed before the selection is final.
-5. **If R ≥ 0.95 can be substantiated**, for example by redundancy inside one spacecraft (which SYS-012 asks for anyway), the trade moves to one watcher with 15 × 25 mm heads plus a dedicated imager (1xC15+I, 259 kg). In that case the second watcher is not needed.
-
-Effect on the SRR baseline: 3 spacecraft instead of 1. Total launch mass is about 381 kg instead of about 230 kg, with 122 kg per watcher and 137 kg for the imager, so each fits the 151–250 kg rideshare class assessed in `10_LaunchAndDeployment`. The largest Δv per spacecraft drops from 1.40 km/s to 1.01 km/s. The median pair count rises from about 210 to about 590 (nominal), or from 75 to 310 (pessimistic). The time to 80 pairs falls from about 1.0 yr to about 0.4 yr of watching.
+Effect on the SRR baseline at R = 0.90: 3 spacecraft instead of 1. Total launch mass is about 381 kg instead of about 230 kg, with 122 kg per watcher and 137 kg for the imager, so each fits the 151–250 kg rideshare class assessed in `10_LaunchAndDeployment`. The largest Δv per spacecraft drops from 1.40 km/s to 1.01 km/s. The median pair count rises from about 210 to about 590 (nominal), or from 75 to 310 (pessimistic). The time to 80 pairs falls from about 1.0 yr to about 0.4 yr of watching.
 
 ## 6. Limits and open items
 

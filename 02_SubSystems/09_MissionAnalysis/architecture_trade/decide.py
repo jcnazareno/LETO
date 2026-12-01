@@ -26,7 +26,7 @@ def y(a, key, ext=0.5):
 
 def gates(a, R='0.9', watch25=False, p30=0.95, p80=0.90, allow_external=False):
     suf = '_watch2.5' if (watch25 and a['imaging'] != 'own') else ''
-    if watch25 and a['imaging'] != 'own' and R != '0.9':
+    if watch25 and a['imaging'] != 'own' and R not in ('0.9', '0.96'):
         return None          # watch-time sensitivity only run at R = 0.9
     n = y(a, f'nominal_R{R}{suf}'); p = y(a, f'pessimistic_R{R}{suf}')
     g1 = a['min_band_h_scaled'] >= 306.0 - 0.5
@@ -60,11 +60,22 @@ def main():
                  f"{a['min_band_h_scaled']:.0f} | {g['n']['p50']:.0f} / {g['p']['p50']:.0f} | {g['n']['P30']:.3f} / {g['p']['P30']:.3f} | "
                  f"{g['n']['P80']:.3f} / {g['p']['P80']:.3f} | {mark(g['G1'])} | {mark(g['G2'])} | {mark(g['G3'])} | "
                  f"{'pass' if g['G4'] else 'ext.'} |")
+    L.append('\n## Option data at R = 0.96\n')
+    L.append('| Option | Spacecraft | Total wet mass [kg] | Median pairs nom / pes | P(≥30) nom / pes | P(≥80) nom / pes | G1 | G2 | G3 | G4 |')
+    L.append('|---|---|---|---|---|---|---|---|---|---|')
+    for a in sorted(A, key=lambda a: a['mass']['wet_total']):
+        g = gates(a, R='0.96'); mark = lambda b: 'pass' if b else 'FAIL'
+        L.append(f"| {a['id']} | {a['mass']['n_sc']} | {a['mass']['wet_total']:.0f} | {g['n']['p50']:.0f} / {g['p']['p50']:.0f} | "
+                 f"{g['n']['P30']:.3f} / {g['p']['P30']:.3f} | {g['n']['P80']:.3f} / {g['p']['P80']:.3f} | {mark(g['G1'])} | "
+                 f"{mark(g['G2'])} | {mark(g['G3'])} | {'pass' if g['G4'] else 'ext.'} |")
     L.append('\n## Selection and sensitivity (lowest total wet mass among options passing G1-G4)\n')
     L.append('| Case | Winner | Runner-up | Third |')
     L.append('|---|---|---|---|')
     cases = [('Reference: R = 0.90, P30 ≥ 0.95, P80 ≥ 0.90', dict()),
              ('R = 1.00 (no spacecraft losses)', dict(R='1.0')),
+             ('R = 0.96', dict(R='0.96')),
+             ('R = 0.96, watchers without camera watch only 2.5 yr', dict(R='0.96', watch25=True)),
+             ('R = 0.96, P80 gate relaxed to 0.80', dict(R='0.96', p80=0.80)),
              ('R = 0.95', dict(R='0.95')),
              ('R = 0.80', dict(R='0.8')),
              ('Watchers without camera watch only 2.5 yr (R = 0.90)', dict(watch25=True)),
