@@ -1,0 +1,31 @@
+# Architecture trade: number of spacecraft and payload split
+
+Trade-off between one and several watcher spacecraft (coverage) and between a combined crater camera, a
+dedicated imager and external imaging (payload split). Report: `architecture_trade.md`.
+
+## Files
+
+| File | Purpose |
+|---|---|
+| `coverage_n.py` | S1 dark-surface coverage model, re-implemented and extended to N spacecraft (union of watched points) |
+| `run_coverage.py` | Runs the coverage cases (`CASES`) and writes `data/coverage_cases.json` (about 25 s per spacecraft-year per core) |
+| `yields.py` | Pair yield (S14 joint model imported unchanged), spacecraft losses, imaging capacity and S15-style mass per architecture; writes `data/trade_results.json` |
+| `decide.py` | Requirement gates G1–G4, selection rule and sensitivity cases; writes `data/trade_tables.md` and `figures/pareto.png` |
+
+## Inputs
+
+* `../supporting_studies/analysis/flash_crater_models/joint_model.py` and its data in
+  `../supporting_studies/data/flash_crater_models/` (`event_response.json`, `observed_background_samples.npz`).
+* Requirement values from the SRR (MR-001, MR-003, SYS-001, SYS-003, SYS-012) and S15 mass allocations, as
+  constants in `yields.py` and `decide.py`.
+
+## Run
+
+```
+pip install -r requirements.txt
+python run_coverage.py --procs 4     # about 5 min on 4 cores
+python yields.py                     # about 15 s
+python decide.py
+```
+
+Random seeds are fixed (`yields.py`: 20261201), so results repeat exactly.
