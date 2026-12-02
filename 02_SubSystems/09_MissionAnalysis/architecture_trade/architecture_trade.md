@@ -4,6 +4,12 @@ Draft for team review, 1 December 2026. Analysis code and data are in this folde
 
 **Short answer at R = 0.96:** one watcher spacecraft is sufficient, if it carries fifteen 25 mm heads. By the selection rule, the crater camera flies on a separate imager (2 spacecraft, 259 kg). A truly single combined spacecraft (214 kg) is within 0.012 of passing every gate and is the alternative.
 
+**Update 2 Dec 2026, cost, shorter missions and objectives (sections 7–9):**
+
+* **Cost:** ranking by cost puts the camera back on the watcher. A separate imager is a second design and adds about $60M. The cheapest option passing every gate is two identical combined spacecraft: 2xA6 at $136M for R = 0.85–0.96, and 2xA15 at $146M for R = 0.80. The single combined 15-head spacecraft (1xA15, $127M) is the cheapest overall, but it misses the gate by 0.012.
+* **Shorter missions:** below a 2.5-yr observation phase, no single-watcher option passes at any R from 0.80 to 0.95. The answer becomes two 15-head watchers (2xA15 by cost, 2xC15+I by mass).
+* **Objectives:** MO-001 and MO-002 thresholds are taken from the design's own simulation results rather than from a science need. The MO-004 10 ms time tag has no stated basis. The rest are justified (section 9).
+
 ## 1. Question and scope
 
 The concept proposal asks the team to decide "whether a single large-aperture spacecraft or a constellation of smaller spacecraft better serves the science" [1, p. 16–17]. The SRR baseline is a single micro- to mini-class satellite that both watches for flashes and, after an orbit lowering, images the craters [2, §3]. No documented trade supports either choice. This study runs that trade from an open starting point. Two decisions are evaluated together because they interact:
@@ -190,19 +196,122 @@ The answer depends on the survival probability R. The team assumption is now R =
 1. **Replace the single-spacecraft baseline with two watchers in one polar plane, 180° apart.** No single-spacecraft option meets MR-001 with a 0.95 confidence once a spacecraft loss is possible. Doubling watchers doubles coverage exactly, which keeps the full-success sample (80 pairs) above 0.90 confidence even with the pessimistic sensor. Splitting the heads over more, smaller spacecraft is dominated and is not recommended.
 2. **Use fifteen 25 mm heads per watcher.** This is the lever that makes the design robust to the unproven faint-flash performance: +15 kg per watcher.
 3. **Fly the crater camera on one dedicated imager (2xC15+I, 381 kg, 3 spacecraft) as the robust choice.** It is the lightest option that passes every gate in every sensitivity case. It is 46 kg lighter than two identical combined spacecraft. It removes the 512 m/s end-of-life lowering, and it images sites while watching continues.
-4. **Keep 2xA15 (427 kg, two identical spacecraft) as the alternative if one design is cheaper than two.** The 46 kg mass penalty (12 %) has to be weighed against developing and qualifying a second spacecraft design. The mass-based numbers here cannot settle that. A cost model (for example SSCM/learning-curve methods from SMAD) is needed before the selection is final.
+4. **Keep 2xA15 (427 kg, two identical spacecraft) as the alternative if one design is cheaper than two.** The 46 kg mass penalty (12 %) has to be weighed against developing and qualifying a second spacecraft design. Section 7 adds that cost criterion: on cost, 2xA15 (or 2xA6) wins.
+
 Effect on the SRR baseline at R = 0.90: 3 spacecraft instead of 1. Total launch mass is about 381 kg instead of about 230 kg, with 122 kg per watcher and 137 kg for the imager, so each fits the 151–250 kg rideshare class assessed in `10_LaunchAndDeployment`. The largest Δv per spacecraft drops from 1.40 km/s to 1.01 km/s. The median pair count rises from about 210 to about 590 (nominal), or from 75 to 310 (pessimistic). The time to 80 pairs falls from about 1.0 yr to about 0.4 yr of watching.
 
 ## 6. Limits and open items
 
 * **R [TBR]:** the survival probability is a parameter, not a sourced value, and it decides between one and two watchers (section 4.3). A sourced reliability estimate for small lunar spacecraft, or a reliability block diagram, should replace it. Launch failure is common-mode for spacecraft on one launch and is not modelled.
-* **Cost:** total mass and spacecraft/design counts are proxies only. No cost model is in the repository.
+* **Cost:** section 7 uses a published mass-based CER set. Its absolute values are uncertain, but the ranking rests on one robust feature: each new design pays its development cost once. Operations and ground segment are not costed.
 * **False-trigger budget (MR-005):** "< 1 false trigger per hour over all heads" was set for one spacecraft. Two watchers with 15 heads each have 30 heads. If the budget is mission-wide, each head needs a higher threshold and the yield drops somewhat. If it applies per spacecraft, nothing changes. The detection tables used here were derived for 6 and 15 heads.
 * **Dedicated imager orbit:** the 300 km keeping cost (30 m/s/yr) and direct capture into 300 km are assumptions. Low-orbit stability over 3 yr was not simulated (S3 covers only the ellipse).
 * **Same-plane deployment:** the phasing Δv to put two watchers 180° apart, and whether both can share one launch, are not computed.
 * **Stereo and confirmation:** two watchers seldom see the same flash at once in this layout, so the trade claims no localisation or calibration benefit from simultaneous views.
 * **Coverage model:** this is a re-implementation of S1. The watched share agrees within 1 %. Band minima are scaled to the S1 value (section 3).
 * **MR-003 threshold (306 h/yr)** was itself set from the single-watcher S1 result, so G1 never limits the single-watcher options.
+
+## 7. Cost as a second criterion (added 2 Dec 2026)
+
+### 7.1 Method
+
+Script: `duration_cost.py`. Tables: `data/duration_cost_tables.md`. All costs are in 2023 US$.
+
+| Element | Relation | Source |
+|---|---|---|
+| Bus, per design | development (non-recurring) NR = 6.145 m^0.55 $M; first unit T1 = 0.6977 m^0.662 $M; m = bus dry mass with margins [kg] | Arney & Wilhite CER, "uncrewed Earth orbital" [C1, slide 13] |
+| Instrument, per design | NR = 3.284 m^0.5 $M; T1 = 0.4651 m^0.7 $M; m = instrument mass with 20 % margin | Arney & Wilhite CER, "scientific instrument" [C1, slide 13] |
+| Production of n identical units | cost of unit k = T1 · k^p, p = ln S / ln 2, S = 0.85 (sensitivity 0.95) | learning curve [C1, slides 18–20] |
+| Launch, per spacecraft | $350k up to 50 kg + $7,000/kg above (SpaceX rideshare to SSO, Feb 2026); used as a floor because no lunar/TLI price is published; ×2 sensitivity | [C2] |
+| Operations, ground segment | not costed: no CER in the sources. More spacecraft cost more to operate, which favours fewer spacecraft beyond what is shown | – |
+
+A new spacecraft design pays its bus development cost once. A second identical spacecraft pays only a production unit. This difference drives the result. The CERs come from a general database, not a small-satellite one, so the absolute totals are indicative only. The ranking is robust to that, because it depends on how many designs and units each option has.
+
+### 7.2 Results
+
+| Option | Spacecraft (designs) | Wet [kg] | Development | Production | Launch (floor) | **Total [$M]** | Gates R = 0.90 / 0.96 |
+|---|---|---|---|---|---|---|---|
+| 1xA6 (SRR baseline) | 1 (1) | 190 | 97 | 19 | 1.3 | **118** | fail / fail |
+| 1xA15 | 1 (1) | 214 | 104 | 21 | 1.5 | **127** | fail / fail by 0.012 |
+| 2xA6 | 2 (1) | 380 | 97 | 36 | 2.7 | **136** | pass / pass |
+| 2xA15 | 2 (1) | 427 | 104 | 39 | 3.0 | **146** | pass / pass |
+| 3xA6 | 3 (1) | 570 | 97 | 51 | 4.0 | **152** | pass / pass |
+| 1xC15+I | 2 (2) | 259 | 161 | 32 | 1.8 | **195** | fail / pass |
+| 2xC6+I | 3 (2) | 342 | 155 | 41 | 2.4 | **198** | pass / pass |
+| 2xC15+I | 3 (2) | 381 | 161 | 45 | 2.7 | **209** | pass / pass |
+
+Lowest mass vs lowest cost among options passing all gates:
+
+| Case | Lowest mass | Lowest cost |
+|---|---|---|
+| R = 0.90 | 2xC6+I (342 kg, $198M) | **2xA6 (380 kg, $136M)** |
+| R = 0.95 / 0.96 | 1xC15+I (259 kg, $195M) | **2xA6 (380 kg, $136M)** |
+| R = 0.80 | 2xC15+I (381 kg, $209M) | **2xA15 (427 kg, $146M)** |
+| R = 1.00 | 1xA15 (214 kg, $127M) | 1xA15 (214 kg, $127M) |
+| R = 0.90, P(≥80) ≥ 0.95 | 2xC15+I (381 kg, $209M) | **2xA15 (427 kg, $146M)** |
+
+Findings:
+
+1. **Cost reverses the payload-split result.** A dedicated imager is a second spacecraft design and adds about $60–70M of development. That is far more than the mass it saves. Every dedicated-imager option costs $186–210M, against $118–152M for one to three identical combined spacecraft. The reversal holds with a 95 % learning curve, with launch cost doubled, and even if the imager bus needs only half its development cost because it reuses the watcher bus. On cost, the crater camera stays on the watcher.
+2. **A second identical spacecraft is cheap.** Going from 1xA6 to 2xA6 adds $18M (+15 %), because the development cost is paid only once. That buys the single-point-failure margin (SYS-012) and doubles the pair count.
+3. **At R = 0.96, the cost winner is two baseline spacecraft (2xA6, $136M).** The single combined spacecraft with 15 heads (1xA15, $127M) is $9M cheaper but misses the pessimistic full-success gate by 0.012. So under cost, the R = 0.96 choice is between 1xA15, if the team accepts 0.888, and 2xA6, if it does not. The mass-based choice (1xC15+I) is $59–68M more expensive than either.
+4. **Launch cost does not discriminate.** At the SSO floor it is about 1–2 % of the total. Even a lunar rideshare price several times higher does not change the ranking, because launch scales with mass and the mass differences between the leading options are under 50 %.
+
+## 8. Shorter observation phase, R = 0.80–0.95 (added 2 Dec 2026)
+
+The observation phase W was shortened from 2.5 yr to 2.0, 1.5 and 1.0 yr. Combined spacecraft still image for 0.5 yr afterwards. Camera-less watchers watch W + 0.5 yr (same total operations time), and as a sensitivity only W. The failure hazard implied by R over 3.5 yr is kept, so a shorter mission is also less exposed to losses. Mass and Δv are recomputed. Full tables: `data/duration_cost_tables.md`.
+
+Winners (all gates, reference thresholds):
+
+| Observation phase | R = 0.95 | R = 0.90 | R = 0.85 | R = 0.80 |
+|---|---|---|---|---|
+| 2.5 yr, by mass | 1xC15+I | 2xC6+I | 2xA6 | 2xC15+I |
+| 2.5 yr, by cost | 2xA6 | 2xA6 | 2xA6 | 2xA15 |
+| 2.0 yr, by mass | 2xC6+I | 2xC15+I | 2xC15+I | 2xC15+I |
+| 2.0 yr, by cost | 2xA15 | 2xA15 | 2xA15 | 2xA15 |
+| 1.5 yr, by mass | 2xC15+I | 2xC15+I | 2xC15+I | 2xC15+I |
+| 1.5 yr, by cost | 2xA15 | 2xA15 | 2xA15 | 2xA15 |
+| 1.0 yr | 2xC15+I only | 2xC15+I only | 2xC15+I only | none |
+
+P(≥80 pairs) with the pessimistic sensor at R = 0.90:
+
+| Option | 2.5 yr | 2.0 yr | 1.5 yr | 1.0 yr |
+|---|---|---|---|---|
+| 1xA6 (SRR baseline) | 0.38 | 0.17 | 0.03 | 0.00 |
+| 1xA15 | 0.85 | 0.75 | 0.53 | 0.16 |
+| 1xC15+I | 0.87 | 0.83 | 0.74 | 0.52 |
+| 2xA6 | 0.92 | 0.83 | 0.60 | 0.17 |
+| 2xA15 | 0.99 | 0.98 | 0.95 | 0.79 |
+| 2xC15+I | 0.96 | 0.96 | 0.95 | 0.92 |
+| 3xA6 | 0.99 | 0.97 | 0.90 | 0.61 |
+
+Findings:
+
+1. **Below 2.5 yr, no single-watcher option passes at any R from 0.80 to 0.95.** The full-success gate with the pessimistic sensor fails first. With one 15-head watcher, P(≥80) drops to 0.75 at 2.0 yr. The R = 0.96 single-spacecraft answer therefore holds only for the full 2.5-yr observation phase.
+2. **The trade does change: shorter missions need both more spacecraft and larger optics.** At 2.0 and 1.5 yr, every passing option has two watchers with fifteen 25 mm heads. 2xA6 drops out (0.83 at 2.0 yr). By cost, the winner moves from 2xA6 to 2xA15 ($146M). By mass, it is 2xC15+I.
+3. **At 1.0 yr, only 2xC15+I passes**, and only because its camera-less watchers watch 1.5 yr while the imager works in parallel. Without that extra time, nothing passes at 1.0 yr, and the mission would need three or more watchers or relaxed success criteria.
+4. **Rule of thumb from these runs:** two 15-head watchers keep full success at ≥ 0.95 probability (pessimistic sensor) down to about 1.5 yr of observation. One watcher needs the full 2.5 yr and R ≥ 0.95.
+
+## 9. Review of the mission objectives (added 2 Dec 2026)
+
+Each objective and its success criterion (SRR §2.2 [2]) was checked against three questions: does it trace to a stakeholder need, is its number derived from that need, and is it consistent with the other objectives and the design?
+
+| ID | Objective (short) | Traces to | Is the number justified? | Verdict |
+|---|---|---|---|---|
+| MO-001 | Flash-energy/crater-diameter relation: ≥ 30 pairs (minimum), ≥ 80 (full), with slope ±0.054 / ±0.029, size at 30 kJ +11/−10 % / +7/−6 %, scatter ±13 % | STK-001A/B | **Circular.** The precision values are the S14 simulation results at 30 and 80 pairs [3, §9.3], not a science need. The goal is understood: today only 9 pairs exist [2, §1.4]. But no criterion says what precision the science requires. The SRR's own literature gives a test: the two published anchors give a slope of 0.34 against 0.30 assumed [3]. Separating 0.30 from 0.34 at 2σ needs σ(slope) ≤ 0.02, which needs about 150–200 pairs (0.029 at 80, 0.015 at 240). At 30 pairs (σ = 0.054) the mission cannot distinguish them. The simulation also shows the fitted uncertainty is too optimistic at 30 pairs (50 % coverage against 68 % ideal). | Keep the objective. Derive the thresholds from a stated science question, for example "distinguish a slope of 0.30 from 0.34", which raises full success to about 150–200 pairs. Treat 30 pairs as a demonstration minimum only. |
+| MO-002 | Survey the dark side of the entire surface; every latitude band ≥ 306 h/yr over 2.5 yr | STK-002A, STK-003A; §1.3 secondary goal (rates by latitude band, leading vs trailing) | **Partly circular.** 306 h/yr is the worst band of the chosen design (S1), not a need. Whole-surface coverage is the claimed added value over LUMIO and ground networks [2, §1.5], so the objective itself is justified. Its number should come from the rate statistics it serves. With one 6-head watcher, about 1200 flashes in 2.5 yr give roughly 55–90 per 10° band per hemisphere, a 10–13 % counting error, and only about 15–20 in each polar 10° cap (about 25 %) (area × exposure estimate from the S1 model). | Keep. Replace hours with a count target per band (for example ≥ 100 flashes, 10 %), which ties it to the hazard-map stakeholders. Note that pairs cannot be made above 66–72° (MR-009 limits imaging to ±66°), so polar coverage serves the rate objective, not MO-001. |
+| MO-003 | ≥ 90 % detection at ≥ 2×10⁴ J (≤ 0.1 s), ≥ 4×10⁴ J (≤ 0.3 s), ≥ 10⁵ J (≤ 1 s); < 1 false trigger/h over all heads | STK-001B, STK-002A, STK-003A/B | **Justified.** 2×10⁴ J matches the energy expected to form a confirmable crater (the S14 imaging cut at 2.03×10⁴ J; 3.15 m at about 30 kJ with α = 0.30) [3]. Longer flashes need more energy for the same event count, which the tiered thresholds reflect. But the sensor model reaches 62 % (nominal) and 20 % (pessimistic) of confirmable-crater flashes, so verification by test (T) is the critical open item [5]. | Keep. Specify whether "< 1 false trigger/h over all heads" is per spacecraft or mission-wide, because a multi-spacecraft architecture changes it (section 6). |
+| MO-004 | 95 % error ≤ 0.6 km at nadir and ≤ 1.3 km at 65°; time tag ≤ 10 ms | STK-001A, STK-002A, STK-003A | **Localisation justified, time tag not.** The error region sets the chance of an unrelated crater inside it. With these values S14 gives 0.7 % false pairs, which meets MO-007. The 10 ms time tag has no derivation in the SRR or the simulations. Light time from 3000–3750 km is about 10–13 ms and deterministic. Flash durations are 30 ms to 1 s. Pairing needs only the before/after image dates. The tag matters only for joint analysis with ground observations or seismic data (STK-001B), and that use is not stated. | Keep localisation. Justify the 10 ms from a named use, or relax it (for example ≤ 100 ms for pairing). |
+| MO-005 | Flash energy random error ≤ 25 % (1σ) | STK-001A/B | **Weakly justified.** The S14 fits show energy error is not the driver. The intrinsic crater scatter (0.252 in ln D) dominates. The adverse case with 33 % energy scatter still gives σ(slope) = 0.032 at 75 pairs, against 0.029 at 80 nominal [3, §9.3]. 25 % is achievable on paper, but it is the hardest requirement for an event camera, which measures only relative intensity changes [2, §1.5]. | Keep the objective. Derive the number from its effect on the slope (it could relax to about 33 % for about 10 % worse slope precision). Add the missing calibration objective (MR-008 has no parent MO) or merge it here. |
+| MO-006 | Image the site in daylight at ≤ 1 m pixel; confirm fresh craters ≥ 3.15 m | STK-001A, STK-002A | **Justified.** 3.15 m = 3.5 pixels × 0.9 m, the confirmation curve tested on real LRO image pairs (S18) [3]. It matches the 30 kJ flash energy of MO-003. | Keep. State explicitly that imaging is limited to ±66° (MR-009), so pairs exclude the polar caps that MO-002 covers. |
+| MO-007 | Pair only if exactly one new confirmable crater lies in the 95 % region; false pairs ≤ 1 % | STK-001A/B | **Justified.** S14 gives 0.7 % contamination and shows that ignoring it biases the slope by about a third of its spread [3, §9.3]. | Keep as is. |
+
+Gaps found in the objective set:
+
+* The **secondary goal in §1.3** (impact rates by latitude band, leading vs trailing hemisphere) has no MO of its own. MO-002 covers its exposure but not its statistical target.
+* **In-flight energy calibration** (MR-008) has no parent objective, even though it is the key technical challenge.
+* **Technology demonstration** of the event camera (STK-003B) has no objective, although a hardware-supplier stakeholder is listed.
+* **Mission duration** appears in MO-002 (2.5 yr) and SYS-001 (3.5 yr). Section 8 shows that 2.5 yr is the minimum for a single watcher to reach full success with the pessimistic sensor. It should be recorded as derived from MO-001, not as a free choice.
 
 ## References
 
@@ -211,3 +320,5 @@ Effect on the SRR baseline at R = 0.90: 3 spacecraft instead of 1. Total launch 
 [3] LETO team, "Simulations behind the impact-energy conversion proposal," rev. 5, 11 Nov. 2026 (`02_SubSystems/01_Payload/simulation_explorer/simulation.md`), sections S1, S5, S14, S15.
 [4] Spacecraft Systems Chair, TUM, "Space Mission Design — Report Guide WS26/27," p. 4, "Trade-off Analysis" (`00_OrganizationalMatters/LETO_ReportGuidelines`).
 [5] LETO team, "Lunar impact D01–D04 research," 28 Oct. 2026, §4 (`02_SubSystems/09_MissionAnalysis/supporting_studies/outputs/d01_d04_research_2026-10-28`).
+[C1] Univ. of Maryland Space Systems Lab, "Cost estimation," ENAE 483/788D Lecture 07, 17 Sep. 2024, slides 13, 16, 18–20 (Arney & Wilhite CERs, 2023 $; learning curve). https://spacecraft.ssl.umd.edu/academics/483F24/483F24L07.costing/483F24L07.costing.pdf
+[C2] New Space Economy, "SpaceX rideshare pricing as of February 2026," 27 Feb. 2026 (secondary source; $350k up to 50 kg and $7,000/kg to SSO; no TLI price). https://newspaceeconomy.ca/2026/02/27/spacex-rideshare-pricing-as-of-february-2026-what-it-costs-whats-included-and-how-buyers-budget-a-mission/

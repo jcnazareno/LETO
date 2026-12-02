@@ -10,6 +10,7 @@ dedicated imager and external imaging (payload split). Report: `architecture_tra
 | `coverage_n.py` | S1 dark-surface coverage model, re-implemented and extended to N spacecraft (union of watched points) |
 | `run_coverage.py` | Runs the coverage cases (`CASES`) and writes `data/coverage_cases.json` (about 25 s per spacecraft-year per core) |
 | `yields.py` | Pair yield (S14 joint model imported unchanged), spacecraft losses, imaging capacity and S15-style mass per architecture; writes `data/trade_results.json` |
+| `duration_cost.py` | Cost model (Arney & Wilhite CERs, learning curve, rideshare launch floor) and shorter observation phases (1.0–2.5 yr, R = 0.80–0.95); writes `data/duration_cost.json` and `data/duration_cost_tables.md` |
 | `decide.py` | Requirement gates G1–G4, selection rule and sensitivity cases; writes `data/trade_tables.md` and `figures/pareto.png` |
 
 ## Inputs
@@ -26,6 +27,7 @@ pip install -r requirements.txt
 python run_coverage.py --procs 4     # about 5 min on 4 cores
 python yields.py                     # about 15 s
 python decide.py
+python duration_cost.py               # about 15 s
 ```
 
 Random seeds are fixed (`yields.py`: 20261201), so results repeat exactly.
