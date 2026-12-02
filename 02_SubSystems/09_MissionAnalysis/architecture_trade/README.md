@@ -12,10 +12,10 @@ dedicated imager and external imaging (payload split). Report: `architecture_tra
 | `yields.py` | Pair yield (S14 joint model imported unchanged), spacecraft losses, imaging capacity and S15-style mass per architecture; writes `data/trade_results.json` |
 | `duration_cost.py` | Cost model (Arney & Wilhite CERs, learning curve, rideshare launch floor) and shorter observation phases (1.0–2.5 yr, R = 0.80–0.95); writes `data/duration_cost.json` and `data/duration_cost_tables.md` |
 | `bands.py` | Band-resolved exposure (10° latitude bands, area-weighted; leading/trailing hemispheres); writes `data/band_exposure.json` |
-| `objectives.py` | Science-derived MO-001/MO-002 thresholds (η-anchored pair counts, flashes per band) and the trade re-run against them; writes `data/objectives.json` and `data/objectives_tables.md` |
+| `objectives.py` | MO-001 pair thresholds from the η science (report section 2.1); also writes the superseded per-band MO-002 tables (`data/objectives.json`, `data/objectives_tables.md`) |
 | `ratemodel.py` | MO-002 as a fitted rate model: per-flash precision of the pole/equator and apex/antapex contrasts from the exposure map (Poisson Fisher information); writes `data/rate_model.json` |
-| `review.py` | Trade re-run for the external review: revised MO-001/MO-002, measured IMX636 case, availability floor, imaging schedule, staggered descents, single-point failures, false-trigger sum, cost variants; writes `data/review.json` and `data/review_tables.md` |
-| `decide.py` | Requirement gates G1–G4, selection rule and sensitivity cases; writes `data/trade_tables.md` and `figures/pareto.png` |
+| `trade.py` | **Final trade behind the report**: one timeline for all options, proposed and SRR gates, sensor cases (incl. measured IMX636), availability, imaging lag, staggered descents, single-point failures, false-trigger sum, cost variants and shorter phases; writes `data/trade_final.json` and `data/trade_final_tables.md` |
+| `decide.py` | First-draft gates (SRR as written) and selection by mass; writes `data/trade_tables.md` and `figures/pareto.png` (superseded by `trade.py`, kept for traceability and the external-imaging runs) |
 
 ## Inputs
 
@@ -35,7 +35,7 @@ python duration_cost.py               # about 15 s
 python bands.py                      # band exposure
 python objectives.py                 # revised MO-001/MO-002 thresholds and trade
 python ratemodel.py                  # about 10 min
-python review.py                     # about 15 s
+python trade.py                      # about 20 s, final tables for the report
 ```
 
-Random seeds are fixed (`yields.py`: 20261201), so results repeat exactly.
+Random seeds are fixed (`yields.py`: 20261201, `trade.py`: 20261206), so results repeat exactly. `review.py` and its `data/review*` outputs are the intermediate review run, superseded by `trade.py`.
