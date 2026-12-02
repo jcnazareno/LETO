@@ -15,6 +15,8 @@ dedicated imager and external imaging (payload split). Report: `architecture_tra
 | `objectives.py` | MO-001 pair thresholds from the η science (report section 2.1); also writes the superseded per-band MO-002 tables (`data/objectives.json`, `data/objectives_tables.md`) |
 | `ratemodel.py` | MO-002 as a fitted rate model: per-flash precision of the pole/equator and apex/antapex contrasts from the exposure map (Poisson Fisher information); writes `data/rate_model.json` |
 | `trade.py` | **Final trade behind the report**: one timeline for all options, proposed and SRR gates, sensor cases (incl. measured IMX636), availability, imaging lag, staggered descents, single-point failures, false-trigger sum, cost variants and shorter phases; writes `data/trade_final.json` and `data/trade_final_tables.md` |
+| `heads_detect.py` | Detection tables for 28 × 35 mm and 60 × 50 mm heads (rev-5 and measured sensor parameters with the new aperture and false-alarm budget); writes `data/event_response_heads_*.json` (about 2–40 min per case) |
+| `heads.py` | Yields, mass, cost and false triggers for 1–2 spacecraft with 6, 15, 28 or 60 heads (report section 5.9); writes `data/heads.json` and `data/heads_tables.md` |
 | `decide.py` | First-draft gates (SRR as written) and selection by mass; writes `data/trade_tables.md` and `figures/pareto.png` (superseded by `trade.py`, kept for traceability and the external-imaging runs) |
 
 ## Inputs
@@ -36,6 +38,8 @@ python bands.py                      # band exposure
 python objectives.py                 # revised MO-001/MO-002 thresholds and trade
 python ratemodel.py                  # about 10 min
 python trade.py                      # about 20 s, final tables for the report
+python heads_detect.py               # optional: more-heads detection tables (all six cases)
+python heads.py                      # more-heads comparison
 ```
 
 Random seeds are fixed (`yields.py`: 20261201, `trade.py`: 20261206), so results repeat exactly. `review.py` and its `data/review*` outputs are the intermediate review run, superseded by `trade.py`.

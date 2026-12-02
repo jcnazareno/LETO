@@ -8,7 +8,7 @@ Draft for team review, 2 December 2026. This version replaces the drafts of 1–
 
 * **Why two spacecraft.** Under the science-derived objectives proposed here (section 2), no single spacecraft reaches full success with the pessimistic sensor, even at a survival probability of R = 0.96. The best one, 1xA15, gets there with probability 0.79 (gate 0.90). A second identical spacecraft costs $19M more than one, because the design is paid for only once. It doubles the sample and is the only kind of layout that still meets the minimum science after any single spacecraft failure (SYS-012).
 * **Why the camera stays on each watcher.** A dedicated imager saves mass (2xC15+I, 381 kg), but it is a second spacecraft design (+$63M) and a single point of failure for the crater images. It also cannot image the flashes from the last months of the mission.
-* **Why fifteen 25 mm heads.** They make the sample robust to the unproven faint-flash sensitivity of the event sensor. With six 16 mm heads, two spacecraft reach 100 pairs with the pessimistic sensor with probability 0.85.
+* **Why fifteen 25 mm heads.** They make the sample robust to the unproven faint-flash sensitivity of the event sensor. With six 16 mm heads, two spacecraft reach 100 pairs with the pessimistic sensor with probability 0.85. Fifteen 25 mm heads fill the visible dark cap at 3000 km; more heads need longer lenses and add little except in the pessimistic case (section 5.9).
 * **The selection is stable.** 2xA15 is the cheapest option passing every gate at every R from 0.80 to 0.96, under all cost variants, with a 0.5-yr imaging lag, with availability fixed at 60 %, and with or without SYS-012 and the mission-wide false-trigger limit as gates.
 
 **When one spacecraft would be enough.** If the flight-sensor characterisation confirms the measured IMX636 performance and the rev-5 pessimistic case is retired, one combined spacecraft passes at R = 0.96: 1xA6 ($118M) with the yield model's availability, or 1xA15 ($127M) with availability fixed at 60 %. SYS-012 would then have to be met by redundancy inside the spacecraft, which the S15 masses do not include.
@@ -330,10 +330,29 @@ The SRR fixes the observation phase at 2.5 yr. If it were shortened (operations 
 
 (Lowest-cost option passing G1–G3. P(≥100) with the pessimistic sensor at R = 0.90 for 2xA15: 0.98, 0.96, 0.89 and 0.61 at 2.5, 2.0, 1.5 and 1.0 yr.) No single spacecraft passes at any shorter phase. 2xA15 keeps its margin down to 2.0 yr; below that, more watchers are needed. The 2.5-yr phase should therefore be recorded as derived from MO-001, with about 0.5 yr of margin for 2xA15.
 
+### 5.9 More than fifteen heads
+
+**Where fifteen comes from.** At 3000 km the dark cap visible from the watcher is 38.8° across. Fifteen 25 mm heads (a 3 × 5 mosaic) already fill it, so more heads with the same lens add no coverage. The limit is therefore a consequence of the 25 mm lens, not of physics. More heads only help with longer f/1 lenses: each head sees less sky, but its larger aperture collects more light from a point-like flash, while the background per pixel stays the same. Two such mosaics were simulated end to end, with new detection tables, coverage, false-alarm thresholds over all heads, and yields (`heads_detect.py`, `heads.py`, `data/heads_tables.md`). Head mass is taken as 0.9 kg × (aperture / 25 mm)² above 25 mm, the rough rule of the orbit-trade explorer; power is not re-budgeted.
+
+| Option | Lens, heads | Payload / wet [kg] | Cost [$M] | Median pairs nom / pes / meas | P(≥100) pes, R 0.96 / 0.90 | P(≥100) pes, 60 % availability | False triggers/h (worst sensor case) |
+|---|---|---|---|---|---|---|---|
+| 1xA15 | 25 mm, 15 | 16 / 214 | 127 | 268 / 139 / 283 | 0.79 / 0.75 | 0.67 | 0.39 |
+| 1xA28 | 35 mm, 28 (4 × 7) | 52 / 294 | 147 | 281 / 197 / 297 | **0.91** / 0.86 | 0.87 | 0.69 |
+| 1xA60 | 50 mm, 60 (6 × 10) | 219 / 644 | 200 | 294 / 231 / 296 | 0.93 / 0.89 | 0.90 | 0.24 |
+| 2xA15 | 25 mm, 15 | 16 / 427 | 146 | 539 / 278 / 569 | 0.99 / 0.98 | 0.98 | 0.78 |
+| 2xA28 | 35 mm, 28 | 52 / 589 | 172 | 566 / 395 / 597 | 1.00 / 0.99 | 0.99 | **1.38** |
+
+1. **Returns fall quickly.** Coverage is unchanged (Φ 0.066), and the nominal and measured yields rise by only 5–10 %, because pairs are then limited by crater confirmation, imaging access and the archive, not by the cameras. The pessimistic case gains most (139 → 197 → 231 median pairs), because faint-flash sensitivity is exactly what it lacks. Above 28 heads, the imaging capacity (SYS-003) also starts to bind (capacity factor 0.97).
+2. **One spacecraft with 28 × 35 mm heads (1xA28) is the only single-spacecraft option that passes G1–G3 at R = 0.96.** It costs about the same as 2xA15 ($147M against $146M) and is 133 kg lighter in total. But it fails at R = 0.90 (0.86), with availability fixed at 60 % (0.87), and SYS-012 (any failure ends the mission). At 294 kg it also leaves the 151–250 kg rideshare class, and its payload mass and power rest on a rough scaling.
+3. **Sixty 50 mm heads are not credible** for this class of spacecraft (219 kg of cameras, 644 kg launch mass), and add little over 35 mm.
+4. **Two spacecraft with 35 mm heads overshoot** and break the mission-wide false-trigger budget in the pessimistic case (1.38 per hour).
+
+**Conclusion.** The fifteen-head limit is not a physical limit, but raising it does not change the recommendation. 2xA15 remains the cheapest option that passes every gate. 1xA28 becomes the strongest single-spacecraft alternative if SYS-012 is dropped and R ≥ 0.96 holds; it would need a proper head design (35 mm f/1 lens mass, power, thermal) before it could be compared on equal terms.
+
 ## 6. Recommendation
 
 1. **Adopt 2xA15 as the baseline:** two identical combined spacecraft, each with fifteen 25 mm heads and a crater camera, in one polar plane at 3000 km, 180° apart. $146M, 427 kg in total (214 kg each, within the 151–250 kg rideshare class assessed in `10_LaunchAndDeployment`), one spacecraft design. It passes every gate at every R from 0.80 to 0.96, meets SYS-012 at architecture level, and keeps the mission-wide false-trigger rate at 0.52 per hour.
-2. **Keep 1xA15 as the single-spacecraft fallback** ($127M, 214 kg). It becomes sufficient if (a) the flight-sensor characterisation confirms the measured IMX636 performance, (b) R ≥ 0.96 is substantiated, and (c) SYS-012 is met by redundancy inside the spacecraft. The difference between the two is $19M. Because both use the same spacecraft design, the decision can wait until the sensor is characterised.
+2. **Keep 1xA15 as the single-spacecraft fallback** ($127M, 214 kg); 1xA28 (28 × 35 mm heads, $147M, 294 kg) is the stronger single-spacecraft option if SYS-012 is dropped (section 5.9). It becomes sufficient if (a) the flight-sensor characterisation confirms the measured IMX636 performance, (b) R ≥ 0.96 is substantiated, and (c) SYS-012 is met by redundancy inside the spacecraft. The difference between the two is $19M. Because both use the same spacecraft design, the decision can wait until the sensor is characterised.
 3. **Do not pursue** smaller multi-spacecraft constellations (dominated on mass and cost), the camera on only one of several watchers (fails capacity and SYS-012), a dedicated imager (a second design and a single point of failure, with little science gain once operations have an end date), or external imaging (no committed asset).
 4. **Proposed SRR changes** [TBR]:
    * MO-001/MSC-001/MR-001 as in section 2.1 (≥ 40 pairs minimum, ≥ 100 full, 150 extended).
@@ -355,6 +374,7 @@ The SRR fixes the observation phase at 2.5 yr. If it were shortened (operations 
 * **Dedicated imager orbit.** The 300 km keeping cost and direct capture are assumptions; low-orbit stability over 3 yr was not simulated.
 * **Same-plane deployment.** The phasing Δv to place two watchers 180° apart, and whether both fit one launch, are not computed.
 * **Stereo.** Two watchers 180° apart seldom see the same flash, so no localisation or calibration benefit from simultaneous views is claimed.
+* **Heads above 25 mm** use a rough mass scaling and no power budget (section 5.9).
 * **Coverage model** is a re-implementation of S1 (Φ within 1 %); band hours are scaled to S1.
 
 ## Appendix A. Review of the SRR objectives

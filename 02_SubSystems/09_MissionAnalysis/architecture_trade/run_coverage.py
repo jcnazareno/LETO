@@ -16,6 +16,8 @@ OUT.mkdir(exist_ok=True)
 # (id, label, alt_km, focal_mm, cols, rows, sats[(raan_deg, u0_deg)])
 CASES = [
     ('W1x15', '1 watcher, fifteen 25 mm heads (3 x 5)', 3000, 25, 3, 5, [(0, 0)]),
+    ('W1x28', '1 watcher, twenty-eight 35 mm heads (4 x 7), head-count question', 3000, 35, 4, 7, [(0, 0)]),
+    ('W1x60', '1 watcher, sixty 50 mm heads (6 x 10), head-count question', 3000, 50, 6, 10, [(0, 0)]),
     ('V625', 'validation: 625 km, 4x4 25 mm (S1 reference 21.4 h/yr median)', 625, 25, 4, 4, [(0, 0)]),
     ('W1x6', '1 watcher, 6 heads', 3000, 16, 2, 3, [(0, 0)]),
     ('W1x4', '1 watcher, 4 heads', 3000, 16, 2, 2, [(0, 0)]),
