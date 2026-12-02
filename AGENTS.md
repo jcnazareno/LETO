@@ -1,58 +1,34 @@
-AGENTS.md
-This file gives AI coding agents (and new team members) the context needed to work in this repository.
+# LETO project guidance
 
-What this repository is
-LETO (Lunar Event-camera Transient Observatory) is a student space-mission design project for the Space Mission Design course at the Chair of Spacecraft Systems, TUM (AY 2026-2027). The team is taking the mission from ECSS Phase A (feasibility) into Phase B (preliminary definition). The System Requirements Review (SRR) was submitted on 20.11.2026.
+LETO (Lunar Event-camera Transient Observatory) is a TUM Space Mission Design project (AY 2026–2027), moving from ECSS Phase A into Phase B. Documentation reviewed **2 December 2026 (Europe/Berlin)**. Evidence dates remain study-specific.
 
-This is a document and engineering-analysis repository, not a software product. There is no build system, test suite, or package manager yet. Work here is mostly reports, budgets, trade studies and, as subsystems mature, analysis scripts (e.g. Python/MATLAB) and models.
+## Authority and scope
 
-Mission in brief
-Goal: build a sample of verified lunar impact flash to fresh crater pairs, to fit the empirical relation between emitted flash light energy (600-900 nm) and crater diameter (MO-001: at least 30 pairs minimum, 80 pairs full success).
-Two phases, one spacecraft:
-Flash observation (2.5 years) from a high lunar orbit (about 3000-7000 km) with 6-15 event-camera heads (Sony IMX636 sensor) watching the night side of the whole Moon, every 10° latitude band including the poles.
-Crater imaging (about 6 months) after an orbit-lowering manoeuvre to about 160-350 km, imaging flash sites at 1 m pixel scale or better (TriScape200-class camera) and comparing against archived before-images.
-Baseline platform: single micro/mini-class spacecraft, about 120 kg dry (141.7 kg with ESA 20 % system margin), about 230 kg launch mass, under 100 W peak, delta-v 1400-1600 m/s (biprop about 300 s Isp or hydrazine about 220 s), reaction wheels plus star trackers, X-band TT&C (Ka-band optional), rideshare launch to a trans-lunar injection.
-Key technical challenge: event cameras report relative log-intensity changes, not absolute radiance, so calibrated flash energy needs a separate calibration path. Flash localisation (at most 1.3 km, 95 %) drives attitude-knowledge requirements.
-Added value claimed vs. state of the art: whole-Moon coverage (ground networks such as NASA MEO and NELIOTA see only the near side; ESA's LUMIO at Earth-Moon L2 sees only the far side at about 6 km GSD), and locating flashes precisely enough to match craters.
-The authoritative source for requirements is the SRR PDF. Do not change requirement values in other documents without tracing them back to it.
+- The [course concept proposal](<00_OrganizationalMatters/LETO_ProjectDescription/Lunar Impact Flash Monitoring with Event Camera Concept Proposal.pdf>) requires event-camera flash coverage of the entire lunar surface, including both poles, and a recording-quality comparison with ground networks and LUMIO. Cooperative coverage may be credited only with named observers, compatible recording conditions, documented availability and demonstrated whole-surface coverage (A2).
+- The [submitted SRR](00_OrganizationalMatters/LETO_SystemRequirementsReport/LETO__SRR.pdf) of **20 November 2026** is the requirements authority. MO-001 is the empirical relation between 600–900 nm emitted flash energy and fresh-crater diameter. MSC-001 adds fit-precision targets to the 30-pair minimum and 80-pair full-success counts. The two rate analyses in §1.3 are secondary. Apply the printed verification methods and carry every `[TBR]` and `[TBD]` marker until the team closes it.
+- Track flash surveying under MR-003 (306 h per year in darkness per 10° latitude band over 2.5 years) and crater follow-up under its printed MR-009 band (66° S to 66° N [TBR]). Association requires a before–flash–after sequence, a single new confirmable crater in the 95% flash region and at most 1% false accepted pairs (MR-002/010/011). Keep the printed MR-004 detection case and the broader MSC-003 cases traceable. Calibrated 600–900 nm flash products are required under MR-008 and the science return. Calibration implementation and event-snippet retention remain separate trades.
+- Use the SRR's 229.8 kg forward sizing case (141.7 kg dry with margins, 88.1 kg propellant for 1,400 m/s at 300 s with 2% residuals). The earlier ~80 kg wet-propulsion ceiling was a study screen. Keep the near-300 km crater-optics analogy and 260 km power fixture separate pending a matched trade. The SRR's single-spacecraft, two-phase concept is the Phase A reference. Monitoring altitude, head count/optics, crater-imaging architecture and propulsion remain Phase B trades.
+- Keep the work sized for four contributors and a 50 A4 LaTeX page working budget. The [course guide](<00_OrganizationalMatters/LETO_ReportGuidelines/Space Mission Design - Report Guide WS26_27.pdf>) counts appendices toward its 50-page limit and excludes formal front matter and bibliography. See the [decision queue](outputs/general/documentation_consistency_questions.md) for recorded decisions and open items.
 
-Repository layout
-00_OrganizationalMatters/
-  LETO_ProjectDescription/       Course concept proposal ("Lunar Impact Flash Monitoring with Event Camera")
-  LETO_SystemRequirementsReport/ LETO__SRR.pdf: mission statement, stakeholders, objectives,
-                                 mission and system requirements, concept baseline, mass and power budgets
-01_ExternalResources/
-  AA_Lectures/                   Course lectures (Mission Design Process, parts 1 and 2)
-  AB_SupervisorSelectedResources/ Reference papers (LUMIO, NELIOTA, Suggs et al. impact flux,
-                                 event-based vision survey)
-02_SubSystems/                   One folder per subsystem; currently empty placeholders (.gitkeep)
-  01_Payload  02_Thermal  03_Power  04_Propulsion  05_Structure  06_Adcs  07_Telecom
-  08_OnBoardDataHandling  09_MissionAnalysis  10_LaunchAndDeployment
-  11_GroundSegmentAndOperations  12_ConOps  13_CostAndSchedule
-Conventions
-Numbered prefixes order folders (00_, 01_, 02_, and AA_, AB_ inside resources). Keep this scheme when adding folders, and append rather than renumber.
-Folder names use PascalCase with no spaces (e.g. OnBoardDataHandling). Files from external sources keep their original titles.
-Subsystem work goes in its matching 02_SubSystems/NN_* folder. Remove the .gitkeep once a folder has real content.
-Requirement IDs follow the SRR: STK-NNN (stakeholders, with letter suffixes for sub-stakeholders), MO-NNN (mission objectives), MSC-NNN (success criteria), MR-NNN (mission requirements), SYS-NNN (system requirements). New subsystem requirements should get their own prefix (for example PL-, TH-, PWR-, PROP-, STR-, ADCS-, COM-, OBDH-) and trace to a parent SYS- or MR- ID.
-Verification methods use ECSS letters: A = analysis (incl. simulation), T = test, R = review of design, I = inspection. The SRR also uses S = simulation in the system-requirement table.
-Unconfirmed values are tagged [TBR] (to be reviewed) or [TBD] (to be determined). Keep the tag on any value copied from the SRR until the team closes it.
-Margins: follow ESA practice used in the SRR: maturity margins per equipment (20 % for new payload items, 10 % for bus items in the current budget), plus a 20 % system margin on dry mass and a 20 % margin on power.
-Units: SI throughout. State the margin policy and the source (datasheet, analogy, SMAD scaling) for every budget line.
-References: IEEE style with DOIs, as in the SRR.
-Working with this repo as an agent
-Many inputs are PDFs. Extract text with pdftotext -layout <file> - before reasoning about them. Do not commit extracted text unless asked.
-Large binary deliverables (PDF reports, slides) are committed as final versions. Prefer committing editable sources (LaTeX, Markdown, spreadsheets, scripts) next to the exported PDF when they exist.
-When adding analysis code, keep it inside the relevant subsystem folder, include a short README explaining inputs, outputs and how to run it, and pin any dependencies (e.g. requirements.txt).
-Do not overwrite or reformat the reference papers and lectures in 01_ExternalResources/.
-main holds the agreed baseline. Do work on a branch and open a pull request for team review.
-The project is licensed under GPL-3.0 (see LICENSE); third-party papers and lecture slides in 01_ExternalResources/ remain under their own copyright.
-Next milestones (Phase B)
-The SRR lists these open items, which map to the subsystem folders:
+## File map and research handoff
 
-Size the OBC, thermal control and structure (currently rough estimates only).
-Close the event-camera head count, focal length and monitoring altitude trade (6-15 heads, 16-27 mm, 3000-7000 km).
-Define the in-flight calibration approach for flash energy (MR-008).
-Close the ADCS architecture for the localisation budget (MR-006, MR-007).
-Choose biprop vs. hydrazine and confirm the delta-v and propellant budget.
-Complete link budgets (X vs. Ka band) driven by crater-image volume in the imaging phase.
-Build the mode diagram (SYS-005) and ConOps for both mission phases.
+| Location | Start here |
+| --- | --- |
+| [Organisational matters](00_OrganizationalMatters/) and [external resources](01_ExternalResources/) | Course concept and guide, submitted SRR, lectures and supplied papers |
+| [Payload](02_SubSystems/01_Payload/) | [Event-stream simulator](02_SubSystems/01_Payload/event_stream_simulator/README.md), [sensor trade](02_SubSystems/01_Payload/sensor_trade/sensor_trade.md) and [revision-5 simulation record](02_SubSystems/01_Payload/simulation_explorer/simulation.md) |
+| [Structure](02_SubSystems/05_Structure/) | Draft PBS and subsystem requirement workbooks |
+| [Mission analysis](02_SubSystems/09_MissionAnalysis/) | [GMAT methods and short-run record](02_SubSystems/09_MissionAnalysis/gmat_lunar_setup/README.md), [orbit trade explorer](02_SubSystems/09_MissionAnalysis/orbit_trade_explorer/orbit_trade_explorer.html) and [supporting studies](02_SubSystems/09_MissionAnalysis/supporting_studies/README.md), including D01–D04, crater tests, environments and LUMIO |
+| [Full course report template](LETO_Full_Course_Report_Template/README.md) | LaTeX structure, build instructions and source discrepancies to reconcile |
+| [Other subsystem folders](02_SubSystems/) | Folder map and ownership in the [repository README](README.md#repository-at-a-glance) |
+
+D01–D10 are [legacy study-driver IDs](02_SubSystems/09_MissionAnalysis/supporting_studies/README.md#legacy-design-drivers-and-srr-traceability). Use the original reference conditions when citing their values and use the SRR IDs to trace Phase B requirements. The revision-5 yield estimates and geometric exposure are conditional screens. Check usable coverage after downtime, low-tail verified-pair yield and fit precision. The 5 November GMAT case has 15 passed short cases and a partial ideal-maintenance history for the 3,000/300 km fixture. See the [recorded inputs and reproduction limits](02_SubSystems/09_MissionAnalysis/gmat_lunar_setup/analysis/gmat_lunar_setup/README.md#recorded-and-new-runs) for the delivered layout. The [12 November event-stream results and 18 November sensitivity](02_SubSystems/01_Payload/event_stream_simulator/outputs/event_stream_sim.md) are simulations with measured inputs and surrogates. Flash calibration, array-wide false alarms, pointing and timing remain open. The [crater follow-up](02_SubSystems/09_MissionAnalysis/supporting_studies/outputs/lroc_lola_update/lroc_lola_update.md) is conditional evidence from degraded NAC pairs under controlled registration and illumination.
+
+Phase B still needs closure on orbit/coverage and optical-head sizing, calibration and the ADCS error allocation, crater imaging and availability, propulsion and Δv, OBC/thermal/structure sizing, the X/Ka-band link comparison, and the SYS-005 mode diagram and ConOps.
+
+## Repository conventions
+
+- Keep numbered prefixes and PascalCase subsystem folder names. Tool folders within subsystems use `snake_case`. Place new subsystem work in its matching `02_SubSystems/NN_*` folder and remove its placeholder when adding real content.
+- Preserve the SRR ID families `STK-`, `MO-`, `MSC-`, `MR-` and `SYS-`. Trace new subsystem IDs to a parent SYS or MR. Verification codes are A (analysis), T (test), R (review of design), I (inspection) and the SRR's S (simulation).
+- Use SI and IEEE-style references with DOIs. Record source and margins per budget line. The SRR uses 20% equipment maturity margin on new payload items, 10% on bus items and 20% system margins on dry mass and power.
+- Use `pdftotext -layout` for PDF source checks and keep extracts out of Git. Preserve supplied papers, lectures and dated research artifacts. Commit editable sources alongside final exports where available. Analysis code belongs in its subsystem with a README covering inputs, outputs, commands and pinned dependencies.
+- Work on a branch and open a pull request for team review against `main`. See [LICENSE](LICENSE) for GPL-3.0. Supplied resources remain under their own copyright.
