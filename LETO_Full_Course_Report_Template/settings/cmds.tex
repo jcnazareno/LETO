@@ -1,0 +1,32 @@
+\newcommand{\TODO}[1]{\textcolor{TUMBlue}{\textbf{TODO} #1}}
+\newcommand{\contributors}[1]{\par\noindent\textit{Contributors} \textit{#1}\par}
+\newcolumntype{Y}{>{\RaggedRight\arraybackslash}X}
+\newcolumntype{P}[1]{>{\RaggedRight\arraybackslash}p{#1}}
+
+\newcommand{\SRRtableformat}{%
+  \fontsize{8.5}{10}\selectfont
+  \setlength{\tabcolsep}{4pt}%
+  \renewcommand{\arraystretch}{1.08}%
+  \setlength{\extrarowheight}{1pt}%
+}
+
+\newcommand{\LETOmissionlogo}{%
+  \IfFileExists{Figures/leto-logo.pdf}{%
+    \includegraphics[width=.4\linewidth,height=22mm,keepaspectratio]{Figures/leto-logo.pdf}%
+  }{\IfFileExists{Figures/leto-logo.png}{%
+    \includegraphics[width=.4\linewidth,height=22mm,keepaspectratio]{Figures/leto-logo.png}%
+  }{\TODO{Insert LETO mission logo}}}%
+}
+
+% Count physical pages, including landscape pages and any appendices.
+\newcounter{ReportFirstShipout}
+\newcommand{\ReportContentStart}{%
+  \setcounter{ReportFirstShipout}{\ReadonlyShipoutCounter}%
+}
+\newcommand{\ReportContentEnd}{%
+  \edef\ReportPageCount{\number\numexpr\ReadonlyShipoutCounter-\value{ReportFirstShipout}\relax}%
+  \typeout{LETO CONTENT PAGES: \ReportPageCount\space (maximum 50)}%
+  \ifnum\ReportPageCount>50\relax
+    \PackageWarningNoLine{leto-report}{Content is \ReportPageCount\space pages. The course limit is 50}%
+  \fi
+}

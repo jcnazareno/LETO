@@ -1,0 +1,75 @@
+\chapter{System Requirements}
+\label{ch:system-requirements}
+\contributors{[TBD]}
+
+\section{Requirements Carried Forward from the SRR}
+\contributors{[TBD]}
+Table~\ref{tab:srr-system-requirements} retains the supplied LaTeX source
+as the starting point for the Phase B requirements review.
+
+\begingroup\SRRtableformat
+\setlength{\LTleft}{0pt}\setlength{\LTright}{0pt}
+\begin{longtable}{@{}P{.075\linewidth}P{\dimexpr.615\linewidth-6\tabcolsep\relax}P{.12\linewidth}P{.19\linewidth}@{}}
+\caption{System requirements in the supplied SRR source}\label{tab:srr-system-requirements}\\
+\toprule
+\textbf{ID} & \textbf{System Requirement} & \textbf{Trace} & \textbf{Verification} \\
+\midrule\endfirsthead
+\toprule
+\textbf{ID} & \textbf{System Requirement} & \textbf{Trace} & \textbf{Verification} \\
+\midrule\endhead
+\midrule\multicolumn{4}{r}{Continued on next page}\\\endfoot
+\bottomrule\endlastfoot
+SYS-001 & The spacecraft shall operate for at least 3.5 years [TBR] after launch. & MR-001, MR-003 & A: mission timeline \\
+SYS-002 & The spacecraft shall be available for flash observation for at least 70\,\% [TBR] of the 2.5-year observation phase, counting all time lost to manoeuvres, momentum unloading, calibration, communication and recovery from safe mode. & MR-001, MR-003 & A: availability budget \\
+SYS-003 & The system shall have the capacity to image 880 [TBR] flash sites with two frames per site within a six-month imaging phase. & MR-009, MR-010 & S: imaging schedule \\
+SYS-004 & The spacecraft shall comply with the launch provider guidelines for mass, launcher integration and launch-environment hardening & STK-002D & A: mass budget, A: Size budget, S: Vibration modes and launch atmosphere, R: Launcher Interface design \\
+SYS-005 & The spacecraft shall provide a safe mode, a flash-observation mode, a calibration mode, a crater-imaging mode, an orbit-manoeuvre mode and a communication mode [TBR]. & MR-003, MR-009 & R: mode diagram \\
+SYS-006 & The spacecraft shall sustain safe mode for at least 7 days [TBR] without ground contact. & SYS-001 & S: power and thermal models in safe mode \\
+SYS-007 & Each electronic unit shall keep its required performance after the total ionising dose it receives in 3.5 years [TBR], multiplied by a design margin of 2 [TBR]. & SYS-001 & A: dose--depth curve per unit \\
+SYS-008 & The spacecraft shall recover without ground contact from a single-event latch-up or functional interrupt in any electronic unit. & SYS-002 & R: protection and recovery design \\
+SYS-009 & The space and ground segment systems shall comply with international planetary protection guidelines for Category II lunar orbiters by maintaining an audited organic materials inventory prior to launch and recording the final spacecraft orbit disposal state or lunar surface impact coordinates upon mission completion. & STK-004A & R: Inventory Audit, A: End-of-Life Trajectory Analysis + Report \\
+SYS-010 & The telecommunications subsystem shall transmit exclusively within internationally allocated space research frequency bands and comply with regulatory power flux density and electromagnetic compatibility limits to guarantee zero radio frequency interference with co-located payloads and neighbouring missions in cis-lunar proximity. & STK-004B & R: Spectrum characterization, T: Emission testing \\
+SYS-011 & The spacecraft shall provide uplink and downlink communication capabilities sufficient for spacecraft commanding, health monitoring, navigation support, and return of the mission data. & STK-002C, MR-009, MR-010 & A: Link budget, R: Communications architecture \\
+SYS-012 & The spacecraft shall fulfil all primary mission objectives independent of any single point failure. & STK-001, STK-002, MR-001 & R: Fault resistant design \\
+\end{longtable}
+\endgroup
+
+\smallskip
+\textit{Verification methods} A = analysis. S = simulation. T = test.
+R = review of design. The SRR table uses per-axis \(1\sigma\) values where applicable.
+
+\TODO{Reconcile SYS-002 before using it as a compliance threshold. The
+supplied source states 70\,\% [TBR]. The submitted SRR states 35\,\% [TBR]
+\cite{leto2026srr}. Review the trace differences listed in the README.}
+
+\section{Phase B Requirement Updates}
+\label{sec:sys-updates}
+\contributors{[TBD]}
+After the decision in Section~\ref{sec:architecture-selection}, record each
+affected requirement in Table~\ref{tab:requirement-changes}. Update
+Table~\ref{tab:srr-system-requirements} when the team approves a change and
+retain the change rationale here. Use stable IDs and retain any open
+[TBR] or [TBD] tags.
+
+\noindent\begin{minipage}{\linewidth}
+\captionof{table}{Architecture decisions and resulting requirement updates}
+\label{tab:requirement-changes}
+\begingroup\SRRtableformat
+\begin{tabularx}{\linewidth}{@{}P{.13\linewidth}Y Y Y P{.17\linewidth}@{}}
+  \toprule
+  \textbf{SYS ID and disposition} & \textbf{Parent MR or constraint} &
+  \textbf{Analysis result and decision} & \textbf{Approved requirement
+  and allocation} & \textbf{Verification and evidence} \\
+  \midrule
+  {[TBD]} & [TBD] & Result, margin and evidence reference [TBD] &
+  Shall statement, threshold, units, conditions and owner [TBD] & [TBD] \\
+  \bottomrule
+\end{tabularx}
+\endgroup
+\end{minipage}\par
+
+\TODO{Record how the selected architecture drives availability, imaging
+capacity and mission modes. Add derived requirements where justified for
+manoeuvre capability, positioning and timing, communications windows,
+data throughput, autonomy and disposal. Confirm each allocation with
+its affected subsystem owner.}

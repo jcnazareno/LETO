@@ -1,0 +1,49 @@
+\clearpage
+\section{Mission Requirements}
+\label{ch:mission-requirements}
+\contributors{[TBD]}
+Table~\ref{tab:mission-requirements} records the mission requirements and
+their planned verification methods.
+
+\begingroup\SRRtableformat
+\setlength{\LTleft}{0pt}\setlength{\LTright}{0pt}
+\begin{longtable}{@{}P{.060\linewidth}P{\dimexpr.805\linewidth-6\tabcolsep\relax}P{.055\linewidth}P{.08\linewidth}@{}}
+\caption{Mission requirements carried forward from the SRR source}\label{tab:mission-requirements}\\
+\toprule
+\textbf{ID} & \textbf{Mission Requirement} & \textbf{Trace} & \textbf{Verification} \\
+\midrule\endfirsthead
+\toprule
+\textbf{ID} & \textbf{Mission Requirement} & \textbf{Trace} & \textbf{Verification} \\
+\midrule\endhead
+\midrule\multicolumn{4}{r}{Continued on next page}\\\endfoot
+\bottomrule\endlastfoot
+MR-001 & The mission shall deliver at least 30 verified flash--crater pairs. & MO-001 & A \\
+MR-002 & The mission shall limit false pairs to at most 1\,\% of the accepted pairs. & MO-007 & A \\
+MR-003 & The mission shall observe each $10^\circ$ latitude band of the lunar surface in darkness with event cameras for at least 306\,h per year over 2.5 years. & MO-002 & A \\
+MR-004 & The mission shall detect at least 90\,\% of impact flashes with an emitted energy of at least $2\times10^{4}$\,J %in the 600--900\,nm band 
+and a decay time of at most 0.1\,s. & MO-003 & A, T \\
+MR-005 & The mission shall produce fewer than 1 false flash detection per hour. & MO-003 & A, T \\
+MR-006 & The mission shall locate each detected flash on the lunar surface with a position error of at most 1.3\,km [TBR] (95\,\%). & MO-004 & A \\
+MR-007 & The mission shall assign a time tag with an accuracy of at most 10 ms to each flash detected by the payload. & MO-004 & A, T \\
+MR-008 & The mission shall measure the emitted energy of each detected flash in the 600--900\,nm band with a random error of at most 25\,\% [TBR] ($1\sigma$). & MO-005 & A, T \\
+MR-009 & The mission shall image the 95\,\% position error region of each located flash between $66^\circ$\,S and $66^\circ$\,N [TBR] with a pixel scale of at most 1\,m [TBR]. & MO-006 & A \\
+MR-010 & The mission shall identify each new crater with a diameter of at least 3.15\,m [TBR] by comparing the crater image with an image taken before the flash. & MO-006 & A, T \\
+MR-011 & The mission shall accept pairs only if the crater is the single new confirmable crater inside the 95 \% flash error region that appeared after the flash was registered. & MO-007 & A\\
+\end{longtable}
+\endgroup
+
+\smallskip
+\textit{Verification methods} A = analysis, including simulation. T = test.
+
+\TODO{Resolve MR-009 before scoring compliance. The supplied source and
+MSC-006 use a pixel scale of at most 1\,m [TBR]. The submitted SRR
+prints \enquote{at least 1\,m} in MR-009 \cite{leto2026srr}.}
+
+\section{Design Drivers}
+\label{sec:design-drivers}
+\contributors{[TBD]}
+\TODO{Explain how the matched-pair yield (MR-001 and MR-002), dark-surface
+coverage (MR-003), flash detection and localisation (MR-004 to MR-008)
+and follow-up imaging (MR-009 to MR-011) constrain the candidate
+architectures. Identify external constraints and point to the numerical
+comparison in Chapter~\ref{ch:mission-analysis}.}

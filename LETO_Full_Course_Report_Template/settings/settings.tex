@@ -1,0 +1,49 @@
+% Keep the supplied TUM class, type, logo and page furniture.
+\RedeclareSectionCommand[beforeskip=0pt,afterskip=10pt]{chapter}
+\RedeclareSectionCommand[beforeskip=9pt,afterskip=4pt]{section}
+\RedeclareSectionCommand[beforeskip=6pt,afterskip=3pt]{subsection}
+\setkomafont{chapter}{\Large\bfseries}
+\setkomafont{section}{\large\bfseries}
+\setkomafont{subsection}{\normalsize\bfseries}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlist{nosep,leftmargin=*}
+\KOMAoptions{listof=totoc}
+
+% Share the TUM page-number layers without rerunning geometry at chapter
+% shipout. Once selected by \maketitle, the body margins apply to every
+% chapter, including the rotated pages in landscape environments.
+\DeclareNewPageStyleByLayers{LETO.chapter}{%
+  TUM.foot.pagenumber.oneside,%
+  TUM.foot.pagenumber.odd,%
+  TUM.foot.pagenumber.even,%
+}
+\renewcommand*{\chapterpagestyle}{LETO.chapter}
+
+% Use the TUM student title page with paired names and matriculation numbers.
+% The final-course AI logs can accompany the report as separate documents.
+\makeatletter
+\providecommand{\@tum@student@disclamer@block@}{}
+\renewcommand{\@tum@student@disclamer@block@}{}
+\renewcommand{\@tum@thesis@student@fineprint@pre@}{Final report for the course}
+\renewcommand{\@tum@thesis@student@fineprint@post@}{%
+  at the \theDepartmentName{} of the \theUniversityName.}
+\addto\captionsenglish{%
+  \renewcommand{\@tum@thesis@student@fineprint@pre@}{Final report for the course}%
+  \renewcommand{\@tum@thesis@student@fineprint@post@}{%
+    at the \theDepartmentName{} of the \theUniversityName.}%
+}
+\renewcommand{\theTUMStudentCommitteeBlock}{%
+  \par\begingroup
+  \usekomafont{TUM.thesispage}%
+  \renewcommand{\arraystretch}{.9}%
+  \begin{tabularx}{\linewidth}{@{}P{.21\linewidth}Y P{.24\linewidth}@{}}
+    \textbf{Examiner} & \multicolumn{2}{l}{\theSupervisor} \\
+    \textbf{Supervisor} & \multicolumn{2}{l}{\theTaskProvider} \\[.5ex]
+    \textbf{Submitted by} & \textbf{Author} & \textbf{Matriculation no.} \\
+    \LETOteam{\LETOfirstpageAuthor}
+    \textbf{Submitted on} & \multicolumn{2}{l}{\theAuthorCity, \theDateSubmitted} \\
+  \end{tabularx}\par
+  \endgroup
+}
+\makeatother
