@@ -177,7 +177,7 @@ def simulate(a, Y1, Rsurv, ext_access=None, watch=None, fail=True, cap=1.0, rng=
 
 def stats(tot):
     return dict(p10=float(np.percentile(tot, 10)), p50=float(np.median(tot)), P30=float((tot >= 30).mean()),
-                P80=float((tot >= 80).mean()), P150=float((tot >= 150).mean()))
+                P80=float((tot >= 80).mean()), P150=float((tot >= 150).mean()), Pge50=float((tot >= 50).mean()))
 
 
 def main():

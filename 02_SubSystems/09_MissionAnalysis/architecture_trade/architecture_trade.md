@@ -10,6 +10,8 @@ Draft for team review, 1 December 2026. Analysis code and data are in this folde
 * **Shorter missions:** below a 2.5-yr observation phase, no single-watcher option passes at any R from 0.80 to 0.95. The answer becomes two 15-head watchers (2xA15 by cost, 2xC15+I by mass).
 * **Objectives:** MO-001 and MO-002 thresholds are taken from the design's own simulation results rather than from a science need. The MO-004 10 ms time tag has no stated basis. The rest are justified (section 9).
 
+**Update 2 Dec 2026, science-aligned MO-001 and MO-002 (section 10):** MO-001 is re-anchored on the luminous efficiency: ≥ 40 pairs minimum, ≥ 100 full, 150 as an extended goal. MO-002 becomes flash counts per 10° band: ≥ 35 minimum, ≥ 100 full. With these objectives, no single spacecraft is enough, even at R = 0.96. The cheapest option meeting them at every R from 0.80 to 0.96 is **two identical combined spacecraft with fifteen 25 mm heads (2xA15, $146M, 427 kg)**.
+
 ## 1. Question and scope
 
 The concept proposal asks the team to decide "whether a single large-aperture spacecraft or a constellation of smaller spacecraft better serves the science" [1, p. 16–17]. The SRR baseline is a single micro- to mini-class satellite that both watches for flashes and, after an orbit lowering, images the craters [2, §3]. No documented trade supports either choice. This study runs that trade from an open starting point. Two decisions are evaluated together because they interact:
@@ -313,6 +315,72 @@ Gaps found in the objective set:
 * **Technology demonstration** of the event camera (STK-003B) has no objective, although a hardware-supplier stakeholder is listed.
 * **Mission duration** appears in MO-002 (2.5 yr) and SYS-001 (3.5 yr). Section 8 shows that 2.5 yr is the minimum for a single watcher to reach full success with the pessimistic sensor. It should be recorded as derived from MO-001, not as a free choice.
 
+## 10. Proposed science-aligned MO-001 and MO-002 (added 2 Dec 2026)
+
+Script: `objectives.py` (with `bands.py` for the per-band exposure). Tables: `data/objectives_tables.md`. These are proposals for the SRR update. The SRR values stay authoritative until the team adopts them.
+
+### 10.1 MO-001: anchored on the luminous efficiency
+
+**Science need.** The impactor energy behind a flash is uncertain mainly through the luminous efficiency η. Suggs et al. carry an order-of-magnitude range (η = 5×10⁻⁴ to 5×10⁻³) and call it "the largest uncertainty in determination of impactor energy" [6, §4.3 and §6]. STK-001/001A ask for exactly this to be resolved [2]. Flash–crater pairs constrain η through the energy that forms a crater of given size. Converting that to η also needs a crater-scaling rule, whose uncertainty (σ_rule ≥ 0.3 in ln, assumed in S7 [3]) more pairs do not reduce. More pairs are therefore worth having **until the sample's statistical error is small next to that floor**, and not beyond.
+
+**Derivation.** The statistical error in ln E at fixed crater size is sd(a)/α. Here sd(a) is the S14 ensemble spread of the fitted mean ln D at 30 kJ: 0.100, 0.065 and 0.042 at 30, 80 and 240 pairs, interpolated log-log [3, §9.3]. α is 0.30.
+
+| Target | σ(ln η) statistical | Pairs (nominal sensor) | Pairs (adverse sensor) | Total η error above the rule floor |
+|---|---|---|---|---|
+| Statistical term = floor (minimum) | 0.30 | 38 → **40** | 61 | +41 % |
+| Statistical term = ⅔ floor (full) | 0.20 | 98 → **100** | 163 | +20 % |
+| Statistical term = ½ floor | 0.15 | 202 | 337 | +12 % |
+| Extended goal: slope to ±0.02, which separates α = 0.30 from the anchor-pair value 0.34 at 2σ | – | **150** | 163 | – |
+
+**Proposed text** (replaces MO-001/MSC-001; values [TBR]):
+
+> **MO-001** Determine the empirical relation between emitted flash light energy (600–900 nm) and fresh-crater diameter precisely enough that the impact luminous efficiency is limited by crater-scaling physics, not by sample size.
+>
+> **MSC-001** Minimum: statistical uncertainty of ln(flash energy) at a given crater diameter ≤ 0.30 (1σ), equal to the smallest assumed crater-rule uncertainty; this needs ≥ 40 verified pairs. Full: ≤ 0.20 (1σ), so the total η uncertainty is no more than 20 % above the crater-rule floor; this needs ≥ 100 verified pairs. Extended goal, not a success criterion: slope uncertainty ≤ 0.02, which needs ≥ 150 pairs.
+>
+> **MR-001** becomes ≥ 40 verified pairs.
+
+The old 30/80 pairs were close. The change is that the numbers now come from the η science rather than from the simulation's own output. The slope-discrimination goal is kept as an extended goal, because it needs about 150 pairs.
+
+### 10.2 MO-002: flashes per band instead of hours per band
+
+**Science need.** STK-002A and STK-003A ask for impact-hazard data "across lunar equatorial and polar exploration zones" [2]. SRR §1.3 adds rates by latitude band and by leading vs trailing hemisphere. These are counting measurements, so what matters is the number of flashes per band. Hours are only a means to that. The best published ground-based rate comparison has a counting-only uncertainty of about 17 % (145 vs 47 events) [5]. A 10° band measured with fewer than about 35 flashes would be worse than that.
+
+**Result.** The weakest band in every architecture is the polar cap at 80–90°. It is only 0.8 % of the surface, so even with about 3× more watched time per area it receives 1.4–1.5 % of all flashes (`data/band_exposure.json`). Leading and trailing hemispheres get 49/51 %, so their counts are never limiting (≥ 565 per hemisphere for every option).
+
+**Proposed text** (replaces MO-002/MSC-002 and MR-003; values [TBR]):
+
+> **MO-002** Measure the impact-flash rate in every 10° latitude band of the Moon, including both polar caps, and in the leading and trailing hemispheres, at least as precisely as today's best ground-based rate measurements.
+>
+> **MSC-002** Minimum: ≥ 35 detected flashes in every 10° band (≤ 17 % counting uncertainty). Full: ≥ 100 per band (≤ 10 %), and ≥ 200 per leading/trailing hemisphere (ratio to ≤ 10 %).
+>
+> **MR-003** becomes: the mission shall detect ≥ 35 flashes in each 10° latitude band, verified by analysis with the exposure and flash-rate model. The watched hours follow from this and are no longer a requirement of their own.
+
+### 10.3 Effect on the architecture trade
+
+Gates: P(≥ 40) ≥ 0.95 and P(≥ 100) ≥ 0.90 for both sensor cases, and the MO-002 band count with the nominal sensor. Selected options (full table in `data/objectives_tables.md`):
+
+| Option | Cost / wet mass | Weakest band, flashes (nom / pes) | P(≥40) nom / pes, R 0.96 | P(≥100) nom / pes, R 0.96 | P(≥100) nom / pes, R 0.90 |
+|---|---|---|---|---|---|
+| 1xA6 (SRR baseline) | $118M / 190 kg | **18** / 3 | 0.97 / 0.91 | 0.92 / **0.18** | 0.87 / 0.17 |
+| 1xA15 | $127M / 214 kg | 43 / 7 | 0.97 / 0.97 | 0.95 / **0.79** | 0.90 / 0.75 |
+| 1xC15+I | $195M / 259 kg | 52 / 9 | 0.99 / 0.98 | 0.96 / **0.87** | 0.93 / 0.81 |
+| 2xA6 | $136M / 380 kg | 35 / 6 | 1.00 / 1.00 | 1.00 / **0.85** | 0.99 / 0.82 |
+| **2xA15** | **$146M / 427 kg** | 86 / 15 | 1.00 / 1.00 | 1.00 / 0.99 | 0.99 / 0.98 |
+| 2xC15+I | $209M / 381 kg | **103** / 18 | 0.99 / 0.99 | 0.99 / 0.98 | 0.97 / 0.95 |
+
+| Case (any R from 0.80 to 0.96) | Lowest cost | Lowest mass |
+|---|---|---|
+| MO-001 revised + MO-002 minimum (≥ 35 per band) | **2xA15 ($146M, 427 kg)** | 2xC6+I (342 kg) at R = 0.96; 2xC15+I (381 kg) at R ≤ 0.90 |
+| MO-001 revised + MO-002 full (≥ 100 per band) | 2xC15+I ($209M) | 2xC15+I (381 kg) |
+
+Findings:
+
+1. **With the science-aligned objectives, one spacecraft is no longer enough, even at R = 0.96.** The SRR baseline fails both new objectives: its polar caps get only 18 flashes, and its chance of 100 pairs with the pessimistic sensor is 0.18. The best single option, 1xA15, meets MO-002 minimum and MO-001 minimum but reaches full success with the pessimistic sensor only with 0.79 probability.
+2. **The answer is stable across R = 0.80–0.96: two identical combined spacecraft with fifteen 25 mm heads (2xA15), $146M, 427 kg.** It is the cheapest option meeting every revised gate at every R tested. It also already reaches the 150-pair extended goal (median 521 nominal, 271 pessimistic).
+3. **MO-002 full (≥ 100 per band)** is met only by two 15-head watchers that observe for 3.0 yr (2xC15+I, 103 in the polar caps). With the pessimistic sensor, no option gets close (≤ 18 per polar cap). If the polar caps matter for the hazard stakeholders, the full criterion is a strong driver. Merging the two polar caps with the 70–80° bands, or accepting 20 %+ there, would relax it.
+4. **Caveats:** band counts are for detected flashes of all energies with an isotropic flux. A rate "above a common energy threshold" (SRR §1.3) uses fewer flashes. The η derivation assumes σ_rule = 0.3, the lowest S7 value. If the rule uncertainty is larger (0.5–0.8), fewer pairs are needed for the same argument, which favours the revised minimum.
+
 ## References
 
 [1] Spacecraft Systems Chair, TUM, "Lunar impact flash monitoring with an event camera," concept proposal, Space Mission Design AY 2026–2027, pp. 16–17 (`00_OrganizationalMatters/LETO_ProjectDescription`).
@@ -320,5 +388,6 @@ Gaps found in the objective set:
 [3] LETO team, "Simulations behind the impact-energy conversion proposal," rev. 5, 11 Nov. 2026 (`02_SubSystems/01_Payload/simulation_explorer/simulation.md`), sections S1, S5, S14, S15.
 [4] Spacecraft Systems Chair, TUM, "Space Mission Design — Report Guide WS26/27," p. 4, "Trade-off Analysis" (`00_OrganizationalMatters/LETO_ReportGuidelines`).
 [5] LETO team, "Lunar impact D01–D04 research," 28 Oct. 2026, §4 (`02_SubSystems/09_MissionAnalysis/supporting_studies/outputs/d01_d04_research_2026-10-28`).
+[6] R. M. Suggs, D. E. Moser, W. J. Cooke, and R. J. Suggs, "The flux of kilogram-sized meteoroids from lunar impact monitoring," Icarus, vol. 238, pp. 23–36, 2014, doi: 10.1016/j.icarus.2014.04.032 (`01_ExternalResources/AB_SupervisorSelectedResources`).
 [C1] Univ. of Maryland Space Systems Lab, "Cost estimation," ENAE 483/788D Lecture 07, 17 Sep. 2024, slides 13, 16, 18–20 (Arney & Wilhite CERs, 2023 $; learning curve). https://spacecraft.ssl.umd.edu/academics/483F24/483F24L07.costing/483F24L07.costing.pdf
 [C2] New Space Economy, "SpaceX rideshare pricing as of February 2026," 27 Feb. 2026 (secondary source; $350k up to 50 kg and $7,000/kg to SSO; no TLI price). https://newspaceeconomy.ca/2026/02/27/spacex-rideshare-pricing-as-of-february-2026-what-it-costs-whats-included-and-how-buyers-budget-a-mission/

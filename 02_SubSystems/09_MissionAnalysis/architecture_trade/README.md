@@ -11,6 +11,8 @@ dedicated imager and external imaging (payload split). Report: `architecture_tra
 | `run_coverage.py` | Runs the coverage cases (`CASES`) and writes `data/coverage_cases.json` (about 25 s per spacecraft-year per core) |
 | `yields.py` | Pair yield (S14 joint model imported unchanged), spacecraft losses, imaging capacity and S15-style mass per architecture; writes `data/trade_results.json` |
 | `duration_cost.py` | Cost model (Arney & Wilhite CERs, learning curve, rideshare launch floor) and shorter observation phases (1.0–2.5 yr, R = 0.80–0.95); writes `data/duration_cost.json` and `data/duration_cost_tables.md` |
+| `bands.py` | Band-resolved exposure (10° latitude bands, area-weighted; leading/trailing hemispheres); writes `data/band_exposure.json` |
+| `objectives.py` | Science-derived MO-001/MO-002 thresholds (η-anchored pair counts, flashes per band) and the trade re-run against them; writes `data/objectives.json` and `data/objectives_tables.md` |
 | `decide.py` | Requirement gates G1–G4, selection rule and sensitivity cases; writes `data/trade_tables.md` and `figures/pareto.png` |
 
 ## Inputs
@@ -28,6 +30,8 @@ python run_coverage.py --procs 4     # about 5 min on 4 cores
 python yields.py                     # about 15 s
 python decide.py
 python duration_cost.py               # about 15 s
+python bands.py                      # band exposure
+python objectives.py                 # revised MO-001/MO-002 thresholds and trade
 ```
 
 Random seeds are fixed (`yields.py`: 20261201), so results repeat exactly.
