@@ -2,7 +2,14 @@
 
 Draft for team review, 1 December 2026. Analysis code and data are in this folder (see `README.md`). Updated the same day with the team's survival assumption R = 0.96 (section 4.4 and section 5).
 
-**Short answer at R = 0.96:** one watcher spacecraft is sufficient, if it carries fifteen 25 mm heads. By the selection rule, the crater camera flies on a separate imager (2 spacecraft, 259 kg). A truly single combined spacecraft (214 kg) is within 0.012 of passing every gate and is the alternative.
+**Current answer (2 Dec 2026, after the external review, section 11).** It supersedes the short answers below, which are kept for traceability.
+
+* With the proposed science-aligned objectives (MO-001: 40/100 pairs; MO-002: a smooth rate model fitted to all flashes, section 10), **the cheapest option that passes every gate at every R from 0.80 to 0.96 is two identical combined spacecraft with fifteen 25 mm heads (2xA15, $146M, 427 kg)**. It is also the only option that passes when single-point failures (SYS-012) and the mission-wide false-trigger limit are added as gates.
+* **One spacecraft is enough only under two conditions together:** R ≥ 0.96, and the rev-5 pessimistic sensor case is retired in favour of the measured IMX636 case. Then the SRR baseline 1xA6 ($118M, 190 kg) passes MO-001 and MO-002 minimum. It still cannot meet SYS-012 at architecture level, because any single failure ends the mission; SYS-012 would have to be met by redundancy inside the spacecraft.
+* **No option meets the revised MO-001 full criterion if availability is only the SRR floor of 35 %.** The yield model assumes 60–80 %. An availability budget is needed before the 35 % floor can stay.
+* **The dedicated-imager advantage was partly a modelling artefact.** With all operations ending 3.0 yr into the observation phase, the imager cannot image the last 0.25–0.5 yr of flashes, and 1xC15+I drops from 0.87 to 0.83 (pessimistic, P(≥100), R = 0.96). The imager is also a single point of failure for MO-001.
+
+**Short answer at R = 0.96 (1 Dec, superseded):** one watcher spacecraft is sufficient, if it carries fifteen 25 mm heads. By the selection rule, the crater camera flies on a separate imager (2 spacecraft, 259 kg). A truly single combined spacecraft (214 kg) is within 0.012 of passing every gate and is the alternative.
 
 **Update 2 Dec 2026, cost, shorter missions and objectives (sections 7–9):**
 
@@ -10,7 +17,7 @@ Draft for team review, 1 December 2026. Analysis code and data are in this folde
 * **Shorter missions:** below a 2.5-yr observation phase, no single-watcher option passes at any R from 0.80 to 0.95. The answer becomes two 15-head watchers (2xA15 by cost, 2xC15+I by mass).
 * **Objectives:** MO-001 and MO-002 thresholds are taken from the design's own simulation results rather than from a science need. The MO-004 10 ms time tag has no stated basis. The rest are justified (section 9).
 
-**Update 2 Dec 2026, science-aligned MO-001 and MO-002 (section 10):** MO-001 is re-anchored on the luminous efficiency: ≥ 40 pairs minimum, ≥ 100 full, 150 as an extended goal. MO-002 becomes flash counts per 10° band: ≥ 35 minimum, ≥ 100 full. With these objectives, no single spacecraft is enough, even at R = 0.96. The cheapest option meeting them at every R from 0.80 to 0.96 is **two identical combined spacecraft with fifteen 25 mm heads (2xA15, $146M, 427 kg)**.
+**Update 2 Dec 2026, science-aligned MO-001 and MO-002 (section 10):** MO-001 is re-anchored on the luminous efficiency: ≥ 40 pairs minimum, ≥ 100 full, 150 as an extended goal. MO-002 becomes flash counts per 10° band: ≥ 35 minimum, ≥ 100 full (later the same day replaced by a fitted rate model, section 10.2). With these objectives, no single spacecraft is enough, even at R = 0.96. The cheapest option meeting them at every R from 0.80 to 0.96 is **two identical combined spacecraft with fifteen 25 mm heads (2xA15, $146M, 427 kg)**.
 
 ## 1. Question and scope
 
@@ -206,7 +213,7 @@ Effect on the SRR baseline at R = 0.90: 3 spacecraft instead of 1. Total launch 
 
 * **R [TBR]:** the survival probability is a parameter, not a sourced value, and it decides between one and two watchers (section 4.3). A sourced reliability estimate for small lunar spacecraft, or a reliability block diagram, should replace it. Launch failure is common-mode for spacecraft on one launch and is not modelled.
 * **Cost:** section 7 uses a published mass-based CER set. Its absolute values are uncertain, but the ranking rests on one robust feature: each new design pays its development cost once. Operations and ground segment are not costed.
-* **False-trigger budget (MR-005):** "< 1 false trigger per hour over all heads" was set for one spacecraft. Two watchers with 15 heads each have 30 heads. If the budget is mission-wide, each head needs a higher threshold and the yield drops somewhat. If it applies per spacecraft, nothing changes. The detection tables used here were derived for 6 and 15 heads.
+* **False-trigger budget (MR-005):** "< 1 false trigger per hour over all heads" is mission-wide. Section 11.4 sums it over all watchers: every option stays below 1 per hour with the measured sensor (2xA15: 0.52). With the rev-5 nominal sensor (0.39 per 6-head spacecraft), three or more 6-head watchers would exceed it and need higher thresholds, which is not modelled.
 * **Dedicated imager orbit:** the 300 km keeping cost (30 m/s/yr) and direct capture into 300 km are assumptions. Low-orbit stability over 3 yr was not simulated (S3 covers only the ellipse).
 * **Same-plane deployment:** the phasing Δv to put two watchers 180° apart, and whether both can share one launch, are not computed.
 * **Stereo and confirmation:** two watchers seldom see the same flash at once in this layout, so the trade claims no localisation or calibration benefit from simultaneous views.
@@ -289,8 +296,9 @@ P(≥80 pairs) with the pessimistic sensor at R = 0.90:
 
 Findings:
 
-1. **Below 2.5 yr, no single-watcher option passes at any R from 0.80 to 0.95.** The full-success gate with the pessimistic sensor fails first. With one 15-head watcher, P(≥80) drops to 0.75 at 2.0 yr. The R = 0.96 single-spacecraft answer therefore holds only for the full 2.5-yr observation phase.
-2. **The trade does change: shorter missions need both more spacecraft and larger optics.** At 2.0 and 1.5 yr, every passing option has two watchers with fifteen 25 mm heads. 2xA6 drops out (0.83 at 2.0 yr). By cost, the winner moves from 2xA6 to 2xA15 ($146M). By mass, it is 2xC15+I.
+1. **Below 2.5 yr, no single-watcher option passes at any R from 0.80 to 0.95.** The full-success gate with the pessimistic sensor fails first. With one 15-head watcher, P(≥80) drops to 0.75 at 2.0 yr. The R = 0.96 single-spacecraft answer therefore holds only for the full 2.5-yr observation phase. *Correction (review, section 11.6):* it also needs the camera-less watcher to keep watching for a sixth half-year. At exactly 2.5 yr of watching, 1xC15+I falls to 0.890 and both single-watcher options fail the gate (section 4.4 table).
+2. **The trade does change: shorter missions need more spacecraft, and mostly larger optics.** At 1.5 yr every passing option has two watchers with fifteen 25 mm heads. At 2.0 yr this holds for R ≤ 0.90; at R = 0.95 the lightest passing option is 2xC6+I (six 16 mm heads per watcher). *Correction (review): the earlier text said "every passing option" at 2.0 yr, which the table above contradicts.* 2xA6 drops out (0.83 at 2.0 yr). By cost, the winner moves from 2xA6 to 2xA15 ($146M). By mass, it is 2xC6+I at R = 0.95 and 2xC15+I below.
+5. **Scope note (review):** all shorter-phase cases assume that MSC-002/MR-003 (2.5 yr) is changed. They answer "what if", not "what the SRR allows".
 3. **At 1.0 yr, only 2xC15+I passes**, and only because its camera-less watchers watch 1.5 yr while the imager works in parallel. Without that extra time, nothing passes at 1.0 yr, and the mission would need three or more watchers or relaxed success criteria.
 4. **Rule of thumb from these runs:** two 15-head watchers keep full success at ≥ 0.95 probability (pessimistic sensor) down to about 1.5 yr of observation. One watcher needs the full 2.5 yr and R ≥ 0.95.
 
@@ -317,7 +325,7 @@ Gaps found in the objective set:
 
 ## 10. Proposed science-aligned MO-001 and MO-002 (added 2 Dec 2026)
 
-Script: `objectives.py` (with `bands.py` for the per-band exposure). Tables: `data/objectives_tables.md`. These are proposals for the SRR update. The SRR values stay authoritative until the team adopts them.
+Scripts: `objectives.py` (MO-001 thresholds), `ratemodel.py` (MO-002 rate-model precision) and `review.py` (trade re-run). Tables: `data/objectives_tables.md`, `data/review_tables.md`. Section 10.2 was revised the same day: the first proposal (≥ 35 flashes per 10° band) was replaced by a fitted rate model at the team's request, because the 10° width has no science basis. These are proposals for the SRR update. The SRR values stay authoritative until the team adopts them.
 
 ### 10.1 MO-001: anchored on the luminous efficiency
 
@@ -342,44 +350,123 @@ Script: `objectives.py` (with `bands.py` for the per-band exposure). Tables: `da
 
 The old 30/80 pairs were close. The change is that the numbers now come from the η science rather than from the simulation's own output. The slope-discrimination goal is kept as an extended goal, because it needs about 150 pairs.
 
-### 10.2 MO-002: flashes per band instead of hours per band
+### 10.2 MO-002: a smooth rate model fitted to all flashes
 
-**Science need.** STK-002A and STK-003A ask for impact-hazard data "across lunar equatorial and polar exploration zones" [2]. SRR §1.3 adds rates by latitude band and by leading vs trailing hemisphere. These are counting measurements, so what matters is the number of flashes per band. Hours are only a means to that. The best published ground-based rate comparison has a counting-only uncertainty of about 17 % (145 vs 47 events) [5]. A 10° band measured with fewer than about 35 flashes would be worse than that.
+**Why not 10° bands.** The 10° width comes from the mission concept and the S1 coverage study, not from a science need. The stakeholders ask for hazard data "across lunar equatorial and polar exploration zones" [2], and SRR §1.3 asks for rates by latitude and by leading vs trailing hemisphere. The first proposal (≥ 35 flashes in every 10° band) made the 80–90° caps, which hold 0.8 % of the surface and get about 1.5 % of the flashes, decide the whole mission.
 
-**Result.** The weakest band in every architecture is the polar cap at 80–90°. It is only 0.8 % of the surface, so even with about 3× more watched time per area it receives 1.4–1.5 % of all flashes (`data/band_exposure.json`). Leading and trailing hemispheres get 49/51 %, so their counts are never limiting (≥ 565 per hemisphere for every option).
+**Model.** All detected flashes are fitted with one smooth model of the impact rate:
+
+ln rate(lat, lon) = c0 + c1·sin(lat) + c2·P2(sin lat) + b·cos γ
+
+where γ is the angular distance from the apex of the Moon's orbital motion (0° N, 90° W). The science quantities are the **pole-to-equator contrast** ln(rate at the poles / rate at the equator) = 1.5·c2, and the **apex-to-antapex contrast** ln(rate at apex / rate at antapex) = 2b. c1 is a north–south null test. A P4 term is added for robustness when quoting the pole/equator contrast, so the result does not rely on a purely quadratic latitude profile.
+
+**Precision.** For a Poisson sample the Fisher information is F = N·Σ s_k g_k g_kᵀ over the exposure map (cell share s_k of all detected flashes, gradient g_k of ln rate). Per detected flash the 1σ uncertainty is 3.24 for the pole/equator contrast (with P4; 3.11 without) and 3.81 for the apex/antapex contrast, with the 6 × 16 mm map. The 15 × 25 mm map gives 3.29 and 3.79. Same-plane watchers multiply the map, so only the flash count changes between architectures (`data/rate_model.json`). The uncertainty therefore falls as 1/√N of **all** detected flashes, not of the weakest band.
+
+**Targets.** The same two levels as before: minimum, as precise as today's best ground-based rate ratio (about 17 % counting-only, 145 vs 47 events [5]); full, 10 %.
+
+| Level | σ of both contrasts | Detected flashes needed (pole/equator, apex/antapex) |
+|---|---|---|
+| Minimum | ≤ 0.17 | ≥ 365 and ≥ 500 → **≥ 500** |
+| Full | ≤ 0.10 | ≥ 1 080 and ≥ 1 450 → **≥ 1 450** |
 
 **Proposed text** (replaces MO-002/MSC-002 and MR-003; values [TBR]):
 
-> **MO-002** Measure the impact-flash rate in every 10° latitude band of the Moon, including both polar caps, and in the leading and trailing hemispheres, at least as precisely as today's best ground-based rate measurements.
+> **MO-002** Measure how the impact-flash rate varies over the lunar surface, from equator to poles and between the leading and trailing hemispheres, by fitting a rate model to all detected flashes, at least as precisely as today's best ground-based rate measurements.
 >
-> **MSC-002** Minimum: ≥ 35 detected flashes in every 10° band (≤ 17 % counting uncertainty). Full: ≥ 100 per band (≤ 10 %), and ≥ 200 per leading/trailing hemisphere (ratio to ≤ 10 %).
+> **MSC-002** Minimum: pole-to-equator and apex-to-antapex rate contrasts each determined to ≤ 0.17 in ln (1σ), from flashes detected at all latitudes including both poles. Full: ≤ 0.10 (1σ).
 >
-> **MR-003** becomes: the mission shall detect ≥ 35 flashes in each 10° latitude band, verified by analysis with the exposure and flash-rate model. The watched hours follow from this and are no longer a requirement of their own.
+> **MR-003** becomes: the mission shall detect at least 500 [TBR] impact flashes over the observation phase, with exposure at every latitude including both poles, verified by analysis with the exposure map and the rate-model fit.
+
+The polar caps still have to be watched (otherwise the pole term is unconstrained), but no single band sets the requirement. The expected size of the contrasts (dynamical models of the impactor population) has not been reviewed in this study; whether 10 % resolves them is an open item for the science team.
 
 ### 10.3 Effect on the architecture trade
 
-Gates: P(≥ 40) ≥ 0.95 and P(≥ 100) ≥ 0.90 for both sensor cases, and the MO-002 band count with the nominal sensor. Selected options (full table in `data/objectives_tables.md`):
+Gates: MO-001, P(≥ 40) ≥ 0.95 and P(≥ 100) ≥ 0.90 for the nominal and pessimistic sensors at R; MO-002, both contrasts ≤ 0.17 with the nominal sensor. All operations end 3.0 yr into the observation phase (section 11.2). Full tables: `data/review_tables.md`.
 
-| Option | Cost / wet mass | Weakest band, flashes (nom / pes) | P(≥40) nom / pes, R 0.96 | P(≥100) nom / pes, R 0.96 | P(≥100) nom / pes, R 0.90 |
-|---|---|---|---|---|---|
-| 1xA6 (SRR baseline) | $118M / 190 kg | **18** / 3 | 0.97 / 0.91 | 0.92 / **0.18** | 0.87 / 0.17 |
-| 1xA15 | $127M / 214 kg | 43 / 7 | 0.97 / 0.97 | 0.95 / **0.79** | 0.90 / 0.75 |
-| 1xC15+I | $195M / 259 kg | 52 / 9 | 0.99 / 0.98 | 0.96 / **0.87** | 0.93 / 0.81 |
-| 2xA6 | $136M / 380 kg | 35 / 6 | 1.00 / 1.00 | 1.00 / **0.85** | 0.99 / 0.82 |
-| **2xA15** | **$146M / 427 kg** | 86 / 15 | 1.00 / 1.00 | 1.00 / 0.99 | 0.99 / 0.98 |
-| 2xC15+I | $209M / 381 kg | **103** / 18 | 0.99 / 0.99 | 0.99 / 0.98 | 0.97 / 0.95 |
+| Option | Cost / wet mass | Detected flashes nom / pes / measured | σ apex/antapex nom / pes | P(≥40) nom / pes, R 0.96 | P(≥100) nom / pes / meas, R 0.96 | P(≥100) pes, R 0.90 |
+|---|---|---|---|---|---|---|
+| 1xA6 (SRR baseline) | $118M / 190 kg | 1 199 / 217 / 2 977 | 0.110 / 0.259 | 0.97 / 0.91 | 0.92 / **0.17** / 0.94 | 0.16 |
+| 1xA15 | $127M / 214 kg | 3 078 / 528 / 6 359 | 0.068 / 0.165 | 0.97 / 0.97 | 0.94 / **0.79** / 0.95 | 0.75 |
+| 1xC15+I | $195M / 259 kg | 3 694 / 633 / 7 631 | 0.062 / 0.151 | 0.99 / 0.98 | 0.96 / **0.83** / 0.96 | 0.78 |
+| 2xA6 | $136M / 380 kg | 2 398 / 433 / 5 953 | 0.078 / 0.183 | 1.00 / 1.00 | 1.00 / **0.85** / 1.00 | 0.82 |
+| **2xA15** | **$146M / 427 kg** | 6 157 / 1 056 / 12 718 | 0.048 / 0.117 | 1.00 / 1.00 | 1.00 / 0.99 / 1.00 | 0.98 |
+| 2xC6+I | $198M / 342 kg | 2 878 / 520 / 7 143 | 0.071 / 0.167 | 0.99 / 0.99 | 0.99 / **0.87** / 0.99 | 0.82 |
+| 2xC15+I | $209M / 381 kg | 7 388 / 1 267 / 15 261 | 0.044 / 0.106 | 0.99 / 0.99 | 0.99 / 0.98 / 0.99 | 0.95 |
 
-| Case (any R from 0.80 to 0.96) | Lowest cost | Lowest mass |
+| Case | Lowest cost | Lowest mass |
 |---|---|---|
-| MO-001 revised + MO-002 minimum (≥ 35 per band) | **2xA15 ($146M, 427 kg)** | 2xC6+I (342 kg) at R = 0.96; 2xC15+I (381 kg) at R ≤ 0.90 |
-| MO-001 revised + MO-002 full (≥ 100 per band) | 2xC15+I ($209M) | 2xC15+I (381 kg) |
+| MO-001 + MO-002 minimum, any R from 0.80 to 0.96 | **2xA15 ($146M, 427 kg)** | 2xC15+I (381 kg); 2xA15 at R = 0.80 with a 0.5-yr imaging lag |
+| MO-001 + MO-002 full (≤ 0.10), any R | 2xA15 ($146M) | 2xC15+I (381 kg) |
+| Pessimistic sensor replaced by the measured IMX636 case, R = 0.96 | **1xA6 ($118M, 190 kg)** | 1xA6 |
+| Same, R = 0.90 | 2xA4 ($134M) | 1xC15+I (259 kg) |
+| Add SYS-012 single-point failures and the MR-005 false-trigger sum as gates, any R | **2xA15 ($146M, 427 kg)** | 2xA15 |
 
 Findings:
 
-1. **With the science-aligned objectives, one spacecraft is no longer enough, even at R = 0.96.** The SRR baseline fails both new objectives: its polar caps get only 18 flashes, and its chance of 100 pairs with the pessimistic sensor is 0.18. The best single option, 1xA15, meets MO-002 minimum and MO-001 minimum but reaches full success with the pessimistic sensor only with 0.79 probability.
-2. **The answer is stable across R = 0.80–0.96: two identical combined spacecraft with fifteen 25 mm heads (2xA15), $146M, 427 kg.** It is the cheapest option meeting every revised gate at every R tested. It also already reaches the 150-pair extended goal (median 521 nominal, 271 pessimistic).
-3. **MO-002 full (≥ 100 per band)** is met only by two 15-head watchers that observe for 3.0 yr (2xC15+I, 103 in the polar caps). With the pessimistic sensor, no option gets close (≤ 18 per polar cap). If the polar caps matter for the hazard stakeholders, the full criterion is a strong driver. Merging the two polar caps with the 70–80° bands, or accepting 20 %+ there, would relax it.
-4. **Caveats:** band counts are for detected flashes of all energies with an isotropic flux. A rate "above a common energy threshold" (SRR §1.3) uses fewer flashes. The η derivation assumes σ_rule = 0.3, the lowest S7 value. If the rule uncertainty is larger (0.5–0.8), fewer pairs are needed for the same argument, which favours the revised minimum.
+1. **The fitted rate model removes MO-002 as a driver.** With the nominal sensor every option meets the minimum (σ ≤ 0.11) and most meet the full level. Even the SRR baseline has 1 199 detected flashes, more than twice the 500 needed. MO-002 now fails only with the pessimistic sensor (1xA6: 0.26), which is not a gate.
+2. **MO-001 full success with the pessimistic sensor is now the only binding gate.** Every single-spacecraft option fails it at R = 0.96 (best: 1xC15+I at 0.83). The cheapest option passing is again 2xA15, at every R from 0.80 to 0.96. 2xA15 also meets the MO-002 full level and the 150-pair extended goal (median 533 nominal, 279 pessimistic).
+3. **Whether one spacecraft is enough now depends on the sensor case, not on MO-002.** With the measured IMX636 instead of the rev-5 pessimistic case, 1xA6 passes at R = 0.96 (P(≥100) 0.94) but not at R = 0.90 (P(≥40) 0.93). The sensor trade kept the rev-5 numbers as the reference because the measurement rests on one unit at an unreported temperature; this report follows that choice.
+4. **Caveats:** detection efficiency is treated as known and uniform over the surface. In reality it depends on earthshine and range, which vary with selenographic longitude and latitude; the fit must model it, which will inflate the uncertainties somewhat. Counts are detected flashes of all energies. A rate "above a common energy threshold" (SRR §1.3) uses fewer flashes. The η derivation assumes σ_rule = 0.3, the lowest S7 value.
+
+## 11. Response to the external review (2 Dec 2026)
+
+An external review (GPT-6.2 "sol", forwarded by the team) checked the report against the SRR, the simulations and the cost sources, without the scripts. All scripts and result tables are in this folder; `review.py` reproduces every number in this section (`data/review.json`, `data/review_tables.md`). The review predates the revised objectives, so each finding is answered against both the old gates and the revised ones (section 10).
+
+### 11.1 Usable versus geometric exposure (SRR §2.3–2.4, SYS-002)
+
+**Agreed in part.** The 306 h/yr band gate (G1) compared geometric access with a requirement on observing time. Applying the 70 % availability gives 214 h/yr for 1xA6, below 306. Under the revised MO-002 the hours requirement is replaced by a flash count, and the flash counts and pair yields already include availability (the S14 yield model samples 60–80 %, nominal 70 %). So G1 is dropped, not recomputed.
+
+The SRR floor of 35 % is the real issue. At 35 %, flash counts halve: MO-002 minimum still holds for every option with the nominal sensor (1xA6: σ apex/antapex 0.155). MO-001 full does not: **no option reaches P(≥100) ≥ 0.90 with the pessimistic sensor** (best 4xA6 at 0.85, 2xA15 0.80). With the measured sensor instead, 2xA6 ($136M) is the cheapest passing option at R = 0.90–0.96, and 2xA15 at R = 0.80. Single spacecraft fail (1xA6: P(≥100) 0.52 nominal). **Recommendation:** raise SYS-002 to ≥ 60 % [TBR] backed by an operations budget, or accept that the 35 % floor only protects minimum success.
+
+### 11.2 Imaging schedule (S4, SYS-003)
+
+**Agreed.** The earlier model let a dedicated imager photograph each site 0.25 yr after the flash with no end date, so camera-less watchers effectively worked 3.0 yr and the imager 3.25 yr. With a common end of operations at 3.0 yr (2.5 yr watching + 0.5 yr imaging, the combined spacecraft's timeline):
+
+| Option, pessimistic sensor, R = 0.96 | P(≥100), earlier model | End at 3.0 yr, 0.25-yr lag | End at 3.0 yr, 0.5-yr lag |
+|---|---|---|---|
+| 1xC15+I | 0.87 | 0.83 | 0.78 |
+| 2xC6+I | 0.91 | 0.87 | 0.83 |
+| 2xC15+I | 0.98 | 0.98 | 0.97 |
+
+Combined spacecraft are unaffected. The lighter imager options lose their margin; 2xC15+I survives. A dated imaging schedule (illumination, slews, downlink, a final window for late flashes) is still needed; these runs bracket it with the 0.25 and 0.5-yr lags.
+
+**Shared target list and staggered descents (2xA6, 2xA15).** The model already lets either camera image any site (shared list). Staggering, with one spacecraft lowering at 2.0 yr and imaging for a full year, costs 10 % of the pairs (2xA6: 411 → 370 median) and lowers P(≥100) pessimistic from 0.85 to 0.78 at R = 0.96. It buys an early end-to-end check of the imaging chain, not yield. It is an operations option, not a reason to change the architecture.
+
+### 11.3 Single-point failures (SYS-012)
+
+**Agreed.** P(≥ 30 pairs) under random losses does not answer SYS-012. Deterministic single failures, with no other losses (nominal / pessimistic sensor, median pairs and P(≥40)):
+
+| Option | Watcher lost at start | Imaging spacecraft lost at start | Imaging spacecraft lost halfway |
+|---|---|---|---|
+| 1xA6, 1xA15 | 0 (mission lost) | 0 | 104–135 / 37–70 |
+| 1xC15+I | 0 | 0 | 136 / 70 |
+| 2xA6 | 208 / 74 (1.00 / 0.94) | same | 417 / 149 |
+| **2xA15** | **271 / 141 (1.00 / 1.00)** | same | 542 / 282 |
+| 2xC6+I, 2xC15+I | 229 / 81, 299 / 155 | **0 (imager is a single point)** | 209 / 74, 272 / 141 |
+
+Any single-spacecraft option fails SYS-012 at architecture level, and so does every dedicated-imager option, because the imager carries the only crater camera. Two identical combined spacecraft are the only layout where any single loss still leaves MO-001 minimum (and, with 15 heads, full success with the pessimistic sensor). If SYS-012 is to be met inside one spacecraft instead, that needs redundant cameras, avionics and propulsion, which the S15 masses do not include. Launch and ground segment remain common-mode for all options.
+
+### 11.4 Six versus fifteen heads, measured sensor, false triggers, slope precision
+
+**Agreed that the 15-head need rests on the sensor case.** With the measured IMX636, fifteen heads add only about 11 % to the median pairs (1xA6 254 vs 1xA15 283), against 90 % with the rev-5 pessimistic case (73 vs 139). With the measured sensor and R = 0.96, six heads on one spacecraft pass MO-001 and MO-002. The decision rule from the sensor trade (switch to 25 mm if the flight sensor gives a six-head median below about 150 pairs) still applies; at architecture level, 2xA15 is the choice that does not wait for that characterisation.
+
+**False triggers (MR-005, mission-wide).** Summed over all watchers with the sensor-trade values (texture edge in 1 % of groups): 1xA6 0.18, 2xA6 0.36, 2xA15 0.52, 4xA6 0.72 per hour, all below 1. With the rev-5 nominal sensor (0.39 per 6-head spacecraft) three 6-head watchers would exceed it.
+
+**Slope and scatter.** The revised MO-001 replaces the slope and scatter criteria by the η criterion; the slope is kept as the extended goal (±0.02 at 150 pairs). At the median sample, the slope uncertainty is 0.016 for 1xA6 and 0.009 for 2xA15 (nominal sensor, S14 curve). The scatter precision was not re-derived; it scales like the slope in S14.
+
+### 11.5 Cost
+
+**Agreed that the gap is provisional.** Two variants were run: a common bus for the dedicated imager (25 % of a new bus NR for delta qualification), and a lunar launch priced at 3× and 5× the SSO rideshare rate. A common bus cuts every imager option by about $52M (1xC15+I $143M, 2xC15+I $157M). The only one that becomes cheaper than 2xA15 ($146M), 1xC15+I, fails MO-001 full success with the pessimistic sensor. Launch ×5 raises 2xA15 to $158M and does not change any ranking. The cost winner under the revised gates is 2xA15 in all five variants. Operations are still not costed; they scale with the number of spacecraft and do not favour the imager options either.
+
+### 11.6 Corrections
+
+* Section 8, finding 2 claimed every passing 2.0-yr option has fifteen heads; at R = 0.95 the table selects 2xC6+I. Corrected in place.
+* The R = 0.96 one-watcher answer needs both the full 2.5-yr phase and the sixth half-year of watching by the camera-less watcher. Without it (and with the consistent end of operations of 11.2) both single-watcher options fail. Stated in section 8 and in the current answer at the top.
+* The shorter-phase cases assume MSC-002/MR-003 are changed. Stated in section 8.
+
+### 11.7 Candidates to carry
+
+The review suggests carrying 1xA15 (single spacecraft), 2xA6 (cost-led) and 1xC15+I (concurrent imaging). With the revised objectives and the checks above, **2xA15 is the recommended baseline**: cheapest passing option at every R, the only one that passes SYS-012 and the false-trigger sum, and robust to the imaging-schedule and cost variants. **1xA6/1xA15 stay as the single-spacecraft fallback** if the flight-sensor characterisation confirms the measured IMX636 and R ≥ 0.96 can be substantiated with internal redundancy. 1xC15+I is no longer competitive: it fails MO-001 full with the pessimistic sensor, depends on the imager as a single point of failure, and costs $195M.
 
 ## References
 
