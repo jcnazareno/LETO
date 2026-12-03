@@ -186,6 +186,11 @@ ASSUMPTIONS = [
     dict(key='ext_access', group='External imaging (C+ext)', label='Share of sites an external orbiter images',
          value=0.5, unit='-', kind='number', min=0.05, max=1.0, step=0.05, tbr=True,
          note='The trade ran 0.2, 0.5 and 0.8. No agreement with an external orbiter exists.', source='AT §5.3'),
+    dict(key='ext_sites_max', group='External imaging (C+ext)', label='Most sites the external orbiter images',
+         value=1000.0, unit='sites per mission', kind='number', min=50, max=20000, step=50, tbr=True,
+         note='Placeholder, no agreement exists. Caps the external imaging like the derived capacity caps the own camera: '
+              'yield scales down when share x requested sites exceeds it. Without a cap, lowering the imaging cutoff '
+              'would cost C+ext nothing.', source='assumption [TBR]'),
     dict(key='ext_frame_km', group='External imaging (C+ext)', label='External camera footprint (short side)',
          value=5.0, unit='km', kind='number', min=0.5, max=50, step=0.5, tbr=True,
          note='LROC NAC-class: two 2.5 km wide strips at 50 km altitude. The flash error region must fit in one image.',
@@ -251,6 +256,17 @@ ASSUMPTIONS = [
     dict(key='max_wet_mass_kg', group='Propulsion and mass', label='Largest launch (wet) mass', value=0.0, unit='kg',
          kind='number', min=0, max=1000, step=10, tbr=True, note='0 switches this limit off. The SRR baseline is 229.8 kg.',
          source='SRR App. B'),
+    # --- search settings (do not change any design's evaluation, only which designs are tried)
+    dict(key='sample_seed', group='Search', label='Screening sample seed', value=20261203, unit='-', kind='number',
+         min=0, max=99999999, step=1, tbr=False,
+         note='Seed of the scrambled Halton screening sample. Same seed and settings give the same sample. Running '
+              'two or three seeds and comparing the optima is a cheap check on whether the result is only local.',
+         source='this tool'),
+    dict(key='warm_starts', group='Search', label='Add optima of earlier stored runs to the sample',
+         value='on', unit='', kind='choice', options=['on', 'off'], tbr=False,
+         note='On: up to 5 earlier optima join the screening sample, so a run can depend on what was run before. '
+              'Off: the run depends only on its seed and settings (use this for seed comparisons).',
+         source='this tool'),
 ]
 
 # ---------------------------------------------------------------- free design variables
@@ -281,6 +297,11 @@ VARIABLES = [
     dict(key='star_tracker', group='Watch orbit and event cameras', label='Star tracker (optional ADCS trade)', unit='',
          type='choice', options=list(STAR_TRACKERS), value='allocation', arch=['A', 'C+ext', 'C+I'], default_free=False,
          note='Off by default (pinned to the allocation). Free it to trade attitude knowledge against mass and power.'),
+    dict(key='img_cut', group='Timeline', label='Imaging cutoff (flash energy, relative to S14)', unit='x',
+         type='float', min=0.05, max=4.0, value=1.0, step=0.05, arch=['A', 'C+ext', 'C+I'],
+         note='Only sites whose flash energy is at least this x the S14 cut (2.03e4 J, scaled with the confirmation '
+              'pixel scale) are imaged. The same rule selects the sites, the true pairs and the false pairs. Lower: '
+              'more sites, more small craters, more false pairs.'),
     # --- imaging phase and crater camera
     dict(key='h2_km', group='Imaging orbit and crater camera', label='Crater-imaging altitude', unit='km', type='float',
          min=100, max=600, value=300, step=10, arch=['A', 'C+I'],
@@ -311,6 +332,9 @@ GATES = [
     dict(key='G5', label='MR-005: false triggers, all heads (measured sensor)', sense='<', limit=1.0, on=True,
          unit='per hour', note='Moving lunar texture, recomputed with the thresholds for this head count and pixel speed.',
          source='AT §4.3, ER'),
+    dict(key='FNUM', label='Optics f-numbers within their limits', sense='<=', limit=1.0, on=True, unit='x',
+         note='Largest ratio by which an event-camera or crater-camera f-number limit is exceeded. Only fails when the '
+              'variables that could fix it are pinned or at their bounds.', source='assumptions (f-number limits)'),
     dict(key='HEADS', label='Event-camera head count', sense='<=', limit=20, on=True, unit='heads',
          note='Range set by the team (1-20).', source='team decision 3 Dec 2026'),
     dict(key='SNR', label='Imager SNR at the lowest Sun (A, C+I)', sense='>=', limit=None, on=True, unit='-',

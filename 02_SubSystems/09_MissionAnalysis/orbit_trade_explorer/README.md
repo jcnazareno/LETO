@@ -97,7 +97,7 @@ actually used. `ASSUMPTIONS.md` lists the defaults with their sources.
 | 2 | Watched share, worst-band hours, range distribution and MO-002 per-flash precision | `coverage_n.py` geometry on the `bands.py` grid, Fisher information from `ratemodel.py` | 9 s (screen) / 64 s (full) |
 | 3 | Imaging access by latitude for the imaging altitude and phase length | explorer v2 access simulation, vectorised | 2 s |
 | 4 | Pairs, flashes and sites for each sensor case | S14 `joint_model.py` with this design's ranges, detection, error radius, GSD and access | 2 s per case |
-| 4b | Crater-camera imaging capacity: min(downlink data limit, pointing-agility limit) over the imaging phase; yield is scaled down when more sites are detected than that (A and C+I). The fixed SRR SYS-003 [TBR] value (880 sites per 6 months) stays available as a switch | `models/capacity.py` | instant |
+| 4b | Crater-camera imaging capacity: min(downlink data limit, pointing-agility limit) over the imaging phase; yield is scaled down when more sites are detected than that (A and C+I). Replaces the SRR SYS-003 [TBR] value (880 sites per 6 months) | `models/capacity.py` | instant |
 | 5 | Spacecraft failures (constant rate per year) | the trade's failure Monte Carlo, 20 000 draws | instant |
 | 6 | Mass (S15), delta-v, power, star tracker, cost (Arney & Wilhite CERs, launch floor, operations) | `yields.py`, `duration_cost.py` | instant |
 | 7 | False triggers over all heads (MR-005) | `event_response.thresholds()` and `texture_check()` for this head count, background and pixel speed | 6 s, only if all other gates pass |
@@ -149,6 +149,33 @@ Evaluations run on four processes.
 Runs are stored in `cache/runs/` and keyed by the full configuration. Stage results (coverage, access, yield,
 false triggers) are stored in `cache/*.jsonl` and keyed by their exact inputs and model version. Commit the
 cache so that teammates reuse your runs.
+
+### Checking for other optima
+
+The screening sample is set by the assumption *Screening sample seed*. With *Add optima of earlier stored runs*
+switched off, a run depends only on its seed and settings. Running two or three seeds and comparing the optima is
+a cheap check on whether the search found more than a local optimum. Each seed is stored as its own run, and
+designs that were already evaluated come from the cache.
+
+### Fixes after the external review (3 Dec 2026, of commit 53c53b2)
+
+1. **One target-selection rule.** S14 applied the imaging energy cut to sites and false pairs but not to true
+   pairs, so pairs were counted at sites that are never imaged. The cut now applies to all three, and the cut is a
+   design variable (*Imaging cutoff*, relative to S14) for A and C+ext. Since a lower cut costs C+ext nothing
+   otherwise, the external orbiter has a site allocation (assumption, 1000 sites [TBR]).
+2. **Full-resolution confirmation of a shortlist.** `--full` re-checks the optimum, the best 5 screening results
+   and the optimum's neighbours within 5 % of passing, and reports the cheapest that passes there.
+3. **Mass-model sensitivity.** Every run re-prices each optimum under the interpolated workbook model, the stepped
+   workbook model and S15, shown as extra rows in the comparison table.
+4. **Pixel scale at the steering limit.** Crater confirmation uses the radial pixel scale at the steering limit
+   (about 1.05 m for 0.90 m at nadir at 20 deg from 300 km), not the nadir value. (The MR-002 and MR-009 gates the
+   review asked for were removed by team decision; false pairs are subtracted from the pair count instead.)
+5. **Pins and bounds.** The f-number repair only moves free variables inside their bounds; otherwise the new gate
+   FNUM fails. Grid rounding never leaves the bounds. The run key includes the architectures, the evaluation budget
+   and the warm-start designs.
+
+The trade reproduction test now restores the trade's own rules (pairs at all located sites, nadir pixel scale) to
+check the model against the trade; with the corrected rules the same 1xA6 design gives fewer pairs.
 
 ## Limits
 

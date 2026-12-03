@@ -138,7 +138,7 @@ class Handler(BaseHTTPRequestHandler):
             if u.path == '/api/run':
                 cfg = AS.merged(b.get('config'))
                 fid = b.get('fidelity', 'screen')
-                cached = OPT.load_run(OPT.run_key(cfg, fid)) is not None
+                cached = OPT.load_run(OPT.Optimizer(cfg, fid).key()) is not None
                 j = Job(cfg, fid)
                 JOBS[j.id] = j
                 threading.Thread(target=j.run, daemon=True).start()

@@ -36,24 +36,48 @@ def sensor_cases(a):
             'nominal+measured': ['nominal', 'measured']}[a['gate_sensor_cases']]
 
 
-def repair(design, arch, a):
-    """Keep coupled variables physical: event-camera and crater-camera f-numbers inside their limits.
-    Returns (design, list of notes)."""
+def repair(design, arch, a, var_cfg=None):
+    """Keep the coupled f-numbers physical by moving only FREE variables, and only inside their bounds.
+    A pinned value is never changed (review finding 5). If no free variable can fix it, the design is left as it is
+    and the design-only gate FNUM fails. Returns (design, list of notes)."""
     d = dict(design)
     notes = []
-    lo, hi = d['focal_mm'] / a['event_fnum_max'], d['focal_mm'] / a['event_fnum_min']
-    if not lo - 1e-9 <= d['aperture_mm'] <= hi + 1e-9:
-        new = min(max(d['aperture_mm'], lo), hi)
-        notes.append(f"event-camera aperture {d['aperture_mm']:.1f} mm moved to {new:.1f} mm to stay within "
-                     f"f/{a['event_fnum_min']}-f/{a['event_fnum_max']}")
-        d['aperture_mm'] = new
+    vc = var_cfg or {}
+    free = lambda k: k in arch['variables'] and vc.get(k, {}).get('free', False)
+    bnd = lambda k: (float(vc[k]['min']), float(vc[k]['max']))
+
+    def clamp(k, lo, hi):
+        blo, bhi = bnd(k)
+        lo, hi = max(lo, blo), min(hi, bhi)
+        if lo > hi + 1e-9:
+            return False
+        new = min(max(d[k], lo), hi)
+        if abs(new - d[k]) > 1e-9:
+            notes.append(f"{k} {d[k]:.2f} moved to {new:.2f} to keep the f-number within its limits")
+            d[k] = new
+        return True
+
+    fmin, fmax = a['event_fnum_min'], a['event_fnum_max']
+    if not d['focal_mm'] / fmax - 1e-9 <= d['aperture_mm'] <= d['focal_mm'] / fmin + 1e-9:
+        if not (free('aperture_mm') and clamp('aperture_mm', d['focal_mm'] / fmax, d['focal_mm'] / fmin)):
+            if free('focal_mm'):
+                clamp('focal_mm', d['aperture_mm'] * fmin, d['aperture_mm'] * fmax)
     if arch['route'] in ('own', 'dedicated'):
-        hi2 = d['imager_focal_mm'] / a['imager_fnum_min']
-        if d['imager_aperture_mm'] > hi2 + 1e-9:
-            notes.append(f"crater-camera aperture {d['imager_aperture_mm']:.0f} mm reduced to {hi2:.0f} mm "
-                         f"(fastest f/{a['imager_fnum_min']})")
-            d['imager_aperture_mm'] = hi2
+        f2 = a['imager_fnum_min']
+        if d['imager_aperture_mm'] > d['imager_focal_mm'] / f2 + 1e-9:
+            if not (free('imager_aperture_mm') and clamp('imager_aperture_mm', 0.0, d['imager_focal_mm'] / f2)):
+                if free('imager_focal_mm'):
+                    clamp('imager_focal_mm', d['imager_aperture_mm'] * f2, math.inf)
     return d, notes
+
+
+def fnum_violation(d, arch, a):
+    """Largest ratio by which an f-number limit is exceeded (<= 1 means all limits hold)."""
+    n = d['focal_mm'] / d['aperture_mm']
+    v = max(a['event_fnum_min'] / n, n / a['event_fnum_max'])
+    if arch['route'] in ('own', 'dedicated'):
+        v = max(v, a['imager_fnum_min'] / (d['imager_focal_mm'] / d['imager_aperture_mm']))
+    return v
 
 
 def timeline(design, arch, a):
@@ -99,7 +123,7 @@ def evaluate(design, arch_id, cfg, fidelity='screen', log=None, need_ft=None, ea
     log = log or (lambda *_: None)
     arch = ARCHITECTURES[arch_id]
     a = cfg['assumptions']
-    design, notes = repair(design, arch, a)
+    design, notes = repair(design, arch, a, cfg.get('variables'))
     own = arch['route'] == 'own'
     ded = arch['route'] == 'dedicated'
     cam = own or ded                         # a crater camera of the project flies
@@ -121,12 +145,14 @@ def evaluate(design, arch_id, cfg, fidelity='screen', log=None, need_ft=None, ea
         det = DETECTORS[design['imager_detector']]
         ifov2 = det['pitch_um'] / design['imager_focal_mm'] * 1e3       # urad
         img = G.imager_checks(design['h2_km'], ifov2, design['imager_aperture_mm'], det['nx'], det['ny'],
-                              a['sun_min_deg'], loc['edge_km'], a['imager_wavelength_nm'])
+                              a['sun_min_deg'], loc['edge_km'], a['imager_wavelength_nm'],
+                              a['off_nadir_deg'])
         img.update(ifov_urad=ifov2, detector=design['imager_detector'], pitch_um=det['pitch_um'], nx=det['nx'], ny=det['ny'],
                    f_number=design['imager_focal_mm'] / design['imager_aperture_mm'])
-        dz['gsd_conf_m'] = max(img['gsd_m'], a['archive_gsd_m'])
+        # crater confirmation uses the worse (radial) pixel scale at the steering limit, not nadir (review finding 4)
+        dz['gsd_conf_m'] = max(img['gsd_steer_radial_m'], a['archive_gsd_m'])
     log(f"geometry: {n_heads} heads at f/{dz['f_number']:.2f}, edge localisation {loc['edge_km']:.3f} km"
-        + (f", crater-camera GSD {img['gsd_m']:.2f} m, SNR {img['snr']:.1f}" if cam else ''))
+        + (f", crater-camera GSD {img['gsd_m']:.2f} m nadir / {img['gsd_steer_radial_m']:.2f} m at the steering limit, SNR {img['snr']:.1f}" if cam else ''))
     g_on = cfg['gates']
     spec = {g['key']: g for g in AS.GATES}
     rows = []
@@ -140,6 +166,7 @@ def evaluate(design, arch_id, cfg, fidelity='screen', log=None, need_ft=None, ea
         rows.append(row)
 
     # design-only gates first: they need no simulation
+    add('FNUM', fnum_violation(design, arch, a))
     add('HEADS', n_heads)
     add('SNR', img['snr'] if cam else None, limit=a['imager_snr_min'], applies=cam)
     add('DIFF', img['airy_ratio'] if cam else None, limit=a['diffraction_ratio_max'], applies=cam)
@@ -204,7 +231,9 @@ def evaluate(design, arch_id, cfg, fidelity='screen', log=None, need_ft=None, ea
             capacity, cap_detail = CAP.capacity(design['h2_km'], img, loc['edge_km'], Ti if own else t_img, a)
             cf = min(1.0, capacity / max(sites, 1e-9))
         else:
-            capacity, cf, cap_detail = None, 1.0, None
+            capacity = a['ext_sites_max']
+            cap_detail = dict(capacity=capacity, limit='external orbiter allocation (assumption)')
+            cf = min(1.0, capacity / max(sites * a['ext_access'], 1e-9))
         tot = SCI.failure_mc(Y1, phi, W, Ti, hazard, cf, arch['route'])
         st = SCI.pstats(tot)
         nfl = r['flashes'] * phi * W * a['availability_scale']
@@ -214,8 +243,8 @@ def evaluate(design, arch_id, cfg, fidelity='screen', log=None, need_ft=None, ea
                       range_median_km=r['range_median_km'], r95_median_km=r['r95_median_km'])
         log(f"yield, {c} sensor ({'cache' if hit else 'computed'}): median {st['p50']:.0f} pairs, "
             f"P(>=40) {st['P40']:.3f}, P(>=100) {st['P100']:.3f}, {nfl:.0f} flashes"
-            + (f"; imaging capacity {capacity:.0f} sites ({cap_detail['limit']}) for {sites:.0f} detected, "
-               f"factor {cf:.2f}" if cam else ''))
+            + f"; imaging capacity {capacity:.0f} sites ({cap_detail['limit']}) for {sites:.0f} selected, "
+              f"factor {cf:.2f}")
 
     # MO-002 precision
     # MO-002 precision from this design's exposure map (ratemodel.py Fisher information, per flash)
