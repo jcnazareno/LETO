@@ -11,6 +11,11 @@ Ratios (unmargined, so the ESA margins are not counted twice):
   * Ekpo 2019:       71.01 kg bus / 9.5 kg payload = 7.47   (small payloads, < 15 kg)
   * Lunar Trailblazer: 3.93, from 210 kg wet, ~1000 m/s hydrazine (Isp 225 s), 20 kg payload  (15-30 kg)
   * LADEE:           2.59, from 240.7 kg dry, 49.6 kg payload                                 (> 30 kg)
+'interp' (default of the optimizer, 3 Dec 2026): instead of switching ratio at 15 / 30 kg payload, which makes the
+nominal bus mass jump down when the payload grows (14.9 kg -> 111 kg bus, 15.1 kg -> 59 kg), the nominal bus mass
+is interpolated linearly in payload between the three reference missions (9.5 kg -> 71.0 kg, 20 kg -> 78.6 kg,
+49.6 kg -> 128.2 kg), with the Ekpo ratio below 9.5 kg and the LADEE ratio above 49.6 kg. Continuous and
+increasing with payload; the workbook's steps 2-5 are unchanged.
 """
 import math
 
@@ -33,6 +38,23 @@ def _ratio_ladee():
 RATIOS = {'Ekpo': sum(EKPO.values()) / EKPO_PAYLOAD, 'Trailblazer': _ratio_trailblazer(), 'LADEE': _ratio_ladee()}
 
 
+def anchors():
+    return [(EKPO_PAYLOAD, EKPO_PAYLOAD * RATIOS['Ekpo']), (20.0, 20.0 * RATIOS['Trailblazer']),
+            (49.6, 49.6 * RATIOS['LADEE'])]
+
+
+def bus_interp(payload_kg):
+    """Nominal bus mass [kg] interpolated between the reference missions (see module note)."""
+    pts = anchors()
+    if payload_kg <= pts[0][0]:
+        return payload_kg * RATIOS['Ekpo']
+    if payload_kg >= pts[-1][0]:
+        return payload_kg * RATIOS['LADEE']
+    for (x0, y0), (x1, y1) in zip(pts, pts[1:]):
+        if payload_kg <= x1:
+            return y0 + (y1 - y0) * (payload_kg - x0) / (x1 - x0)
+
+
 def choose(model, payload_kg):
     """'auto' picks by payload mass as the workbook's Note 3 and the team decision of 3 Dec 2026."""
     if model != 'auto':
@@ -43,9 +65,14 @@ def choose(model, payload_kg):
 def estimate(payload_kg, dv_ms, isp_s, model='auto', extra_bus_kg=0.0):
     """Returns the workbook's mass breakdown. extra_bus_kg: nominal bus additions outside the ratio
     (power for extra heads, star-tracker difference), added before the margins."""
-    m = choose(model, payload_kg)
-    ratio = RATIOS[m]
-    bus_nom = payload_kg * ratio
+    if model == 'interp':
+        m = 'interpolated'
+        bus_nom = bus_interp(payload_kg)
+        ratio = bus_nom / payload_kg
+    else:
+        m = choose(model, payload_kg)
+        ratio = RATIOS[m]
+        bus_nom = payload_kg * ratio
     harness = (payload_kg + bus_nom) * HARNESS
     split = {k: (bus_nom - harness) * v / sum(EKPO.values()) for k, v in EKPO.items()}
     bus_nom_total = harness + sum(split.values()) + extra_bus_kg

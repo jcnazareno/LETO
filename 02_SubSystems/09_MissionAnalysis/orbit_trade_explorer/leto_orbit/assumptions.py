@@ -134,13 +134,15 @@ ASSUMPTIONS = [
               'images for the mission length minus this delay, which sets its capacity (SYS-003 rate).',
          source='AT trade.py timeline (0.25 yr reference, 0.5 yr sensitivity)'),
     # --- propulsion and mass
-    dict(key='mass_model', group='Propulsion and mass', label='Spacecraft mass model', value='auto by payload mass',
-         unit='', kind='choice', options=['auto by payload mass', 'Ekpo (payload < 15 kg)', 'Trailblazer (15-30 kg)',
+    dict(key='mass_model', group='Propulsion and mass', label='Spacecraft mass model', value='auto, interpolated',
+         unit='', kind='choice', options=['auto, interpolated', 'auto by payload mass', 'Ekpo (payload < 15 kg)', 'Trailblazer (15-30 kg)',
                                           'LADEE (> 30 kg)', 'S15 bottom-up (trade)'], tbr=True,
          note='Workbook models: bus = payload x reference bus/payload ratio (Ekpo 7.47, Lunar Trailblazer 3.93, LADEE 2.59), '
               '5 % harness, Ekpo subsystem split, +20 % payload / +10 % bus maturity, +20 % ESA system margin, 2 % propellant '
-              'residuals. "auto" picks by payload mass. S15 bottom-up reproduces the architecture trade (no system margin).',
-         source='MASS1 (team workbook, sheet 03), ESA-SREPA2011097'),
+              'residuals. "auto, interpolated" (default) interpolates the nominal bus mass linearly in payload between the '
+              'three missions (9.5 kg -> 71 kg, 20 kg -> 79 kg, 49.6 kg -> 128 kg), so it has no jump. "auto by payload mass" '
+              'switches ratio at 15 and 30 kg (the bus mass then drops when the payload grows). S15 bottom-up reproduces the architecture trade (no system margin).',
+         source='MASS1 (team workbook, sheet 03), ESA-SREPA2011097; interpolation chosen by Gordon, 3 Dec 2026'),
     dict(key='isp_s', group='Propulsion and mass', label='Specific impulse', value=300.0, unit='s', kind='number',
          min=200, max=330, step=5, tbr=True, note='Biprop reference. Hydrazine is about 220 s.', source='S15, SRR'),
     dict(key='v_inf_kms', group='Propulsion and mass', label='Arrival hyperbolic excess speed', value=0.8,

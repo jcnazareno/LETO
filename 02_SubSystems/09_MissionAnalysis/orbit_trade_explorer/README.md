@@ -39,7 +39,7 @@ The timeline is the one the architecture trade uses for its dedicated-imager opt
 * Each spacecraft is sized on its own, as sheet 03 of the team workbook prescribes for split buses (Note 2).
   Each has its own payload (the watcher carries the heads and processing, the imager only the crater camera),
   its own delta-v (watcher: capture at h1 + keeping; imager: capture at h2 + low-orbit keeping over the mission)
-  and, with the "auto" mass model, its own bus/payload ratio. Masses and costs are summed. Each spacecraft
+  and, with the workbook mass models, its own bus mass from its own payload. Masses and costs are summed. Each spacecraft
   pays its own bus development, and each is launched on its own rideshare.
 * Reliability: with failures inside the pair gates, the watcher and the imager fail independently, as in the
   trade. With the separate reliability gate, the assumption *Reliability gate with two spacecraft* chooses
@@ -96,7 +96,7 @@ actually used. `ASSUMPTIONS.md` lists the defaults with their sources.
 | Event-camera head mass | 0.9 kg flat | 0.5 kg fixed + lens scaled with SMAD (K R³, 0.4 kg at 25 mm) | 0.9 kg at 25 mm by construction |
 | Crater camera | TriScape200 fixed | focal length, aperture and detector free; mass scaled with SMAD from 12.1 kg at 190 mm | TriScape200 values reproduce the explorer (GSD 0.90 m, SNR 15-16) |
 | Orbit keeping | 30 m/s/yr everywhere | 30 m/s/yr in the watch orbit; low orbit max(30, 130 (50 km/h₂)^0.82) | joins LRO (50 km) to the S15 allocation (300 km) |
-| Spacecraft mass | S15 bottom-up, no system margin | switch: team workbook parametric models (Ekpo < 15 kg payload, Lunar Trailblazer 15-30 kg, LADEE > 30 kg, or auto by payload mass; ESA margins incl. 20 % system margin) or S15 | `tests/` reproduces the workbook (20 kg, 1400 m/s, 300 s: ratio 3.93, 132.5 kg dry) |
+| Spacecraft mass | S15 bottom-up, no system margin | switch: team workbook parametric models (default: bus mass interpolated in payload between Ekpo, Lunar Trailblazer and LADEE; or one fixed ratio, or the workbook's switch by payload mass at 15 / 30 kg; ESA margins incl. 20 % system margin) or S15 | `tests/` reproduces the workbook (20 kg, 1400 m/s, 300 s: ratio 3.93, 132.5 kg dry) |
 | Power | not traded | +1 W per head above six, star-tracker power, 0.13 kg/W | S15 power-subsystem ratio |
 | Operations cost | not costed | 11 % per year of development + production cost | NASA life-cycle cost paper (OPS1) |
 | Survival | R over 3.5 yr | constant rate per year (0.97035 = 0.90 over 3.5 yr) | identical at 3.5 yr |
@@ -135,9 +135,10 @@ cache so that teammates reuse your runs.
 
 ## Limits
 
-* Spacecraft mass comes either from the workbook's bus/payload ratios (default, auto by payload mass) or from the
-  S15 allocations. Neither sizes structure, thermal or tanks bottom-up; the ratio models jump at 15 kg and 30 kg
-  payload when 'auto' switches reference mission.
+* Spacecraft mass comes either from the workbook's reference missions or from the S15 allocations. Neither
+  sizes structure, thermal or tanks bottom-up. The default interpolates the bus mass between the three
+  reference missions, because the workbook's switch at 15 kg and 30 kg makes the bus lighter when the payload
+  grows, which the optimizer exploited (a larger crater camera to cross 15 kg). The switch is still selectable.
 * The archive (before-image) GSD is a fixed assumption (0.9 m). It caps the value of a better crater camera.
 * Data volume and downlink are not modelled, so a larger detector costs nothing except through mass.
 * Detection tables at f-numbers far from f/1 are reached by background scaling and clamped at the edges of the

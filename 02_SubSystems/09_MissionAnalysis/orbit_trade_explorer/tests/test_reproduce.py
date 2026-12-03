@@ -73,6 +73,18 @@ def test_split_uses_workbook_per_spacecraft():
     """Workbook sheet 03 Note 2: one run per distinct spacecraft, wet masses summed; auto ratio per payload."""
     r = evaluate(dict(REF, watch_years=3.0), 'C+I', AS.merged({}), need_ft=lambda p: False)
     w, i = r['spacecraft_list']
-    assert w['parametric']['model'] == 'Ekpo' and i['parametric']['model'] == 'Ekpo'
+    assert w['parametric']['model'] == 'interpolated' and i['parametric']['model'] == 'interpolated'
     assert math.isclose(r['spacecraft']['wet_kg'], w['wet_kg'] + i['wet_kg'])
     assert r['p_survive'] == r['p_survive_each'] and r['p_survive_all'] < r['p_survive_each']
+
+
+def test_interpolated_bus_is_continuous():
+    """Default mass model: bus mass through the three reference missions, no jump at 15 / 30 kg, increasing."""
+    from leto_orbit.models import parametric_mass as PM
+    for x, y in PM.anchors():
+        assert abs(PM.bus_interp(x) - y) < 1e-9
+    xs = [1 + 0.1 * i for i in range(800)]
+    ys = [PM.bus_interp(x) for x in xs]
+    assert all(b > a for a, b in zip(ys, ys[1:]))
+    assert abs(PM.bus_interp(15.01) - PM.bus_interp(14.99)) < 0.05
+    assert abs(PM.estimate(20, 1400, 300, 'interp')['dry_kg'] - PM.estimate(20, 1400, 300, 'Trailblazer')['dry_kg']) < 1e-6
