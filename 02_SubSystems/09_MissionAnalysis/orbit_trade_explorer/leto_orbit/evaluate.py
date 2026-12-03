@@ -231,6 +231,9 @@ def evaluate(design, arch_id, cfg, fidelity='screen', log=None, need_ft=None, ea
     add('G2', min(sci[c]['P100'] for c in cases))
     add('G3', max(mo002.values()))
     add('REL', p_survive, applies=separate)
+    if separate and len(arch['kinds']) > 1:
+        rows[-1]['wip'] = next(d['wip'] for d in AS.ASSUMPTIONS if d['key'] == 'rel_two_sc')
+        rows[-1]['label'] += f" ({a['rel_two_sc']})"
     if a['max_wet_mass_kg'] > 0:
         add('MASS', sc['wet_kg'], limit=a['max_wet_mass_kg'])
 

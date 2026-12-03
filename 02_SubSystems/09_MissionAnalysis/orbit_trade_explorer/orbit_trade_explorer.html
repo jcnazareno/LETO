@@ -163,7 +163,7 @@ function renderArch(){
     Object.values(A).map(a => `<div style="margin:8px 0"><label><input type="checkbox" data-a="${esc(a.id)}" ${S.cur.architectures.includes(a.id) ? 'checked' : ''}> <b>${esc(a.label)}</b></label>
     <div class="small">${esc(a.description)}</div>
     <div class="small">Free variables: ${(a.variables || []).map(v => esc(varLabel(v))).join(', ')}</div>
-    ${(a.flags || []).map(f => `<div class="small" style="color:var(--warn)">⚑ ${esc(f)}</div>`).join('')}</div>`).join('');
+    ${(a.flags || []).map(f => `<div class="small" style="color:var(${f.startsWith('WIP') ? '--bad' : '--warn'})">⚑ ${esc(f)}</div>`).join('')}</div>`).join('');
   el.querySelectorAll('input[data-a]').forEach(c => c.onchange = () => {
     S.cur.architectures = [...el.querySelectorAll('input[data-a]:checked')].map(x => x.dataset.a); save(); });
 }
@@ -207,7 +207,7 @@ function renderAss(){
     else if (a.kind === 'choice') inp = `<select data-a="${a.key}">${(a.options || []).map(o => `<option ${o === v ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select>`;
     else if (a.kind === 'bool') inp = `<input type="checkbox" data-a="${a.key}" ${v ? 'checked' : ''}>`;
     else inp = `<input type="number" data-a="${a.key}" step="${a.step || 'any'}" ${isNum(a.min) ? `min="${a.min}"` : ''} ${isNum(a.max) ? `max="${a.max}"` : ''} value="${v ?? ''}">`;
-    h += `<tr class="${chg ? 'chg' : ''}"><td>${esc(a.label)}${a.tbr ? '<span class="badge tbr">TBR</span>' : ''}<div class="small">${esc(a.note || '')}</div></td>
+    h += `<tr class="${chg ? 'chg' : ''}"><td>${esc(a.label)}${a.tbr ? '<span class="badge tbr">TBR</span>' : ''}${a.wip ? '<span class="badge bad" title="' + esc(a.wip) + '">WIP</span>' : ''}<div class="small">${esc(a.note || '')}</div>${a.wip ? '<div class="small" style="color:var(--bad)">WIP: ' + esc(a.wip) + '</div>' : ''}</td>
       <td class="n">${inp}</td><td class="small">${esc(a.unit || '')}</td><td class="small">${srcText(a.source)}</td>
       <td>${chg ? `<button class="lnk" data-reset="${a.key}" title="back to ${esc(S.def.assumptions[a.key])}">reset</button>` : ''}</td></tr>`;
   }
@@ -243,7 +243,7 @@ function renderGates(){
 
 // ---------------------------------------------------------------- downloads
 function assumptionRows(){
-  return S.cfg.assumptions.map(a => ({group:a.group, key:a.key, label:a.label, value:S.cur.assumptions[a.key], default:S.def.assumptions[a.key], unit:a.unit || '', tbr:a.tbr ? 'TBR' : '', source:a.source || '', note:a.note || ''}));
+  return S.cfg.assumptions.map(a => ({group:a.group, key:a.key, label:a.label, value:S.cur.assumptions[a.key], default:S.def.assumptions[a.key], unit:a.unit || '', tbr:a.tbr ? 'TBR' : '', source:a.source || '', note:(a.note || '') + (a.wip ? ' WIP: ' + a.wip : '')}));
 }
 function download(name, text, type){ const b = new Blob([text], {type}); const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); }
 $('#dlmd').onclick = () => {
@@ -376,7 +376,7 @@ function gateTable(gates){
     else if (!g.ok){ st = '<span class="badge bad">fails</span>'; cls = 'badr'; }
     else if (isNum(g.margin) && g.margin < 0.02){ st = '<span class="badge tbr">passes, binding</span>'; cls = 'bind'; }
     else { st = '<span class="badge ok">passes</span>'; cls = 'okr'; }
-    return `<tr class="${cls}"><td><b>${esc(g.key)}</b> ${esc(g.label)}</td><td class="n">${fmt(g.value)} ${esc(g.unit && g.unit !== '-' ? g.unit : '')}</td><td class="n">${esc(g.sense || '')} ${fmt(g.limit)}</td><td class="n">${isNum(g.margin) ? pct(g.margin) : '–'}</td><td class="st">${st}</td></tr>`;
+    return `<tr class="${cls}"><td><b>${esc(g.key)}</b> ${esc(g.label)}${g.wip ? ' <span class="badge bad" title="' + esc(g.wip) + '">WIP</span>' : ''}</td><td class="n">${fmt(g.value)} ${esc(g.unit && g.unit !== '-' ? g.unit : '')}</td><td class="n">${esc(g.sense || '')} ${fmt(g.limit)}</td><td class="n">${isNum(g.margin) ? pct(g.margin) : '–'}</td><td class="st">${st}</td></tr>`;
   }).join('') + '</table>';
 }
 const PAL = ['#2458a6','#5b8bd0','#9dbbe6','#1f7a45','#6fb38a','#c08a2b','#e3c17a','#8e5ba6','#c9a4d8','#9aa4b2'];
@@ -388,7 +388,7 @@ function stackBar(lines, unit){
 function archDetail(a, R, win){
   const b = R.best || {}; const d = b.design || {}; const sc = b.spacecraft || {};
   let h = `<div class="card ${win ? 'winner' : ''}"><h2>${esc(archLabel(a))}: ${b.feasible ? 'cheapest feasible design found' : 'closest design found (no feasible design)'}</h2>`;
-  if ((b.flags || []).length) h += b.flags.map(f => `<div class="small" style="color:var(--warn)">⚑ ${esc(f)}</div>`).join('');
+  if ((b.flags || []).length) h += b.flags.map(f => `<div class="small" style="color:var(${f.startsWith('WIP') ? '--bad' : '--warn'})">⚑ ${esc(f)}</div>`).join('');
   if ((b.repairs || []).length) h += `<div class="small">Adjusted to stay physical: ${b.repairs.map(esc).join('; ')}</div>`;
   h += '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px">';
   // design

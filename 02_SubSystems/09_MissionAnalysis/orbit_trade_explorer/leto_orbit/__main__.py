@@ -19,8 +19,9 @@ def markdown_tables():
     for d in AS.ASSUMPTIONS:
         v = d['value']
         v = f'{v:.5g}' if isinstance(v, float) else v
-        L.append(f"| {d['group']} | {d['label']} | {v} | {d['unit']} | {'TBR' if d.get('tbr') else ''} | "
-                 f"{d.get('note', '')} | {d.get('source', '')} |")
+        wip = f" **WIP:** {d['wip']}" if d.get('wip') else ''
+        L.append(f"| {d['group']} | {d['label']} | {v} | {d['unit']} | {'TBR' if d.get('tbr') else ''}{', WIP' if wip else ''} | "
+                 f"{d.get('note', '')}{wip} | {d.get('source', '')} |")
     L += ['', '## Design variables (free by default unless noted)', '',
           '| Group | Variable | Range | Reference value | Unit | Architectures | Note |', '|---|---|---|---|---|---|---|']
     for d in AS.VARIABLES:

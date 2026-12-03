@@ -36,6 +36,6 @@ ARCHITECTURES = {
         kinds=['C', 'I'], n_watch=1, cameras=1, route='dedicated',
         variables=['h1_km', 'cols', 'rows', 'orient', 'focal_mm', 'aperture_mm', 'watch_years', 'h2_km',
                    'imager_focal_mm', 'imager_aperture_mm', 'imager_detector', 'star_tracker'],
-        flags=['Two spacecraft: G4 (single-point failure) is still not applied; REL follows the assumption '
-               '"Reliability gate with two spacecraft".']),
+        flags=['Two spacecraft: G4 (single-point failure) is still not applied.',
+               'WIP: ' + 'Work in progress (Gordon, 3 Dec 2026): REL for C+I checks each spacecraft on its own, so C+I is held to the same survival test as A. This favours C+I, whose chance of having both spacecraft working is lower. Open: both together, failures inside the pair gates, or splitting R = 0.90 between the two spacecraft (about 0.95 each).']),
 }

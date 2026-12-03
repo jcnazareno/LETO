@@ -37,7 +37,8 @@ ASSUMPTIONS = [
          note='Only for C+I with the separate reliability gate. Each spacecraft: REL checks the survival of one spacecraft '
               'over the mission (the same number as for A). Both together: REL checks that the watcher and the imager '
               'both survive, the product of the two; with R = 0.90 per spacecraft over 3.5 yr no two-spacecraft design '
-              'can then pass a 0.90 limit.', source='SYS-001 [TBR]; open question to the team, 3 Dec 2026'),
+              'can then pass a 0.90 limit.', source='SYS-001 [TBR]; open question to the team, 3 Dec 2026',
+         wip='Work in progress (Gordon, 3 Dec 2026): REL for C+I checks each spacecraft on its own, so C+I is held to the same survival test as A. This favours C+I, whose chance of having both spacecraft working is lower. Open: both together, failures inside the pair gates, or splitting R = 0.90 between the two spacecraft (about 0.95 each).'),
     dict(key='max_mission_years', group='Reliability and programme', label='Longest allowed mission (watch + imaging)',
          value=3.5, unit='yr', kind='number', min=0.5, max=10, step=0.1, tbr=True,
          note='Upper limit on total operations time. SRR SYS-001 gives 3.5 yr after launch. Set high to free it.',
