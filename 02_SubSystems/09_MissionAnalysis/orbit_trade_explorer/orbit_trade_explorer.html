@@ -355,6 +355,8 @@ function showResult(res){
   h += row('Passes all gates', b => b.feasible ? '<span class="badge ok">yes</span>' : `<span class="badge bad">no: ${esc((b.failed || []).join(', '))}</span>`);
   h += row('Cost [$M, 2023]', b => fmt(b.cost && b.cost.total, 1));
   h += row('Launch (wet) mass [kg]', b => fmt(b.spacecraft && b.spacecraft.wet_kg, 1));
+  const MS = res.mass_sensitivity || {};
+  for (const m of [...new Set(Object.values(MS).flatMap(o => Object.keys(o)))]) h += row(`Cost if mass model were "${esc(m)}" [$M]`, (b, a) => fmt(MS[a] && MS[a][m] && MS[a][m].cost, 1));
   for (const c of cases){ h += row(`P(≥ 40 pairs), ${esc(c)}`, b => fmt(b.science && b.science[c] && b.science[c].P40, 3)); h += row(`P(≥ 100 pairs), ${esc(c)}`, b => fmt(b.science && b.science[c] && b.science[c].P100, 3)); h += row(`Median pairs, ${esc(c)}`, b => fmt(b.science && b.science[c] && b.science[c].p50, 0)); }
   h += row('Binding gates (margin < 2 %)', b => esc((b.binding || []).join(', ') || '–'));
   for (const k of SHOW_KEYS){ if (!ids.some(a => col(a).design && k in col(a).design)) continue;

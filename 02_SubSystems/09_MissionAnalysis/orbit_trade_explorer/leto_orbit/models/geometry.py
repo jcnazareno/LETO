@@ -93,10 +93,26 @@ def pixel_speed(h, focal_mm):
 RADIOMETRY = dict(refl=0.12, tau_qe=0.4, eband=185.0, lam=550e-9, smear_px=0.5)   # OTE §4.7 (S8 radiometry)
 
 
-def imager_checks(h2, ifov_urad, aperture_mm, nx, ny, sun_min_deg, loc_edge_km, wavelength_nm):
-    """Nadir GSD, exposure limited by 0.5 px smear, SNR at the lowest Sun, Airy/GSD and frame fit (OTE §4)."""
+def steered_gsd(h2, ifov, off_nadir_deg):
+    """Pixel scale at the steering limit on a spherical Moon: (radial, cross) in m. Radial is the worse axis:
+    slant range / cos(incidence). sin(incidence) = (R + h2)/R sin(off-nadir)."""
+    th = math.radians(off_nadir_deg)
+    if th <= 0:
+        g = ifov * h2 * 1000.0
+        return g, g
+    r = R_MOON + h2
+    inc = math.asin(min(1.0, r / R_MOON * math.sin(th)))
+    lam = inc - th
+    rho = R_MOON * math.sin(lam) / math.sin(th)                # km
+    return ifov * rho * 1000.0 / math.cos(inc), ifov * rho * 1000.0
+
+
+def imager_checks(h2, ifov_urad, aperture_mm, nx, ny, sun_min_deg, loc_edge_km, wavelength_nm, off_nadir_deg=0.0):
+    """Nadir GSD, GSD at the steering limit, exposure limited by 0.5 px smear, SNR at the lowest Sun, Airy/GSD and
+    frame fit (OTE §4)."""
     ifov = ifov_urad * 1e-6
     gsd = ifov * h2 * 1000.0                                   # m, nadir
+    gsd_r, gsd_c = steered_gsd(h2, ifov, off_nadir_deg)
     vg = orbit(h2)['vg'] * 1000.0
     rad = RADIOMETRY
     t_exp = rad['smear_px'] * gsd / vg
@@ -105,7 +121,7 @@ def imager_checks(h2, ifov_urad, aperture_mm, nx, ny, sun_min_deg, loc_edge_km, 
     ne = L * A * ifov**2 * t_exp * rad['lam'] / (6.62607015e-34 * 2.99792458e8) * rad['tau_qe']
     airy = 1.22 * wavelength_nm * 1e-9 * h2 * 1000.0 / (aperture_mm / 1000.0)
     frame_km = min(nx, ny) * ifov * h2
-    return dict(gsd_m=gsd, t_exp_s=t_exp, snr=math.sqrt(ne) if ne > 0 else 0.0, airy_ratio=airy / gsd,
+    return dict(gsd_m=gsd, gsd_steer_radial_m=gsd_r, gsd_steer_cross_m=gsd_c, t_exp_s=t_exp, snr=math.sqrt(ne) if ne > 0 else 0.0, airy_ratio=airy / gsd,
                 frame_km=frame_km, frame_margin=frame_km / (2 * loc_edge_km))
 
 

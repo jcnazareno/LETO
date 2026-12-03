@@ -10,7 +10,9 @@ ranges of the Monte Carlo (SCEN) and the triangular sampling. What is generalise
   * 95 % error radius r95(d)   -> geometry.r95_of_range (focal length, attitude, orbit knowledge);
   * confirmation pixel scale   -> max(new-image nadir GSD at h2, archive GSD) (OTE §4.3);
   * imaging access by latitude -> geometry.access_profile (h2, steering, Sun window, imaging-phase length);
-  * sites selected for imaging -> energy cut scaled with the confirmation pixel scale.
+  * sites selected for imaging -> energy cut scaled with the confirmation pixel scale and the design variable
+                                  img_cut; the cut now also applies to the true pairs (S14 applied it to sites
+                                  and false pairs only, which counted pairs at sites that are never imaged).
 The yield per unit watched share and year is computed on the S14 grid of crater index s and confirmation factor
 k (5 x 5) and interpolated for each Monte Carlo draw, exactly as yields.rate_samples() does.
 """
@@ -27,7 +29,7 @@ from . import geometry as G
 
 import joint_model as jm            # noqa: E402
 
-VERSION = 'S14-generalised-2'
+VERSION = 'S14-generalised-3'
 NDRAW = 20000
 _POP = {}
 SG = np.linspace(2.8, 3.6, 5)
@@ -51,8 +53,9 @@ def terms(pop, pf, w, acc, r95, gsd, s=jm.S_NOM, n10=jm.N10, k=3.5, cmax=jm.CMAX
     lam = unrelated_rate(s, n10, k, gsd, cmax) * math.pi * r95**2 * jm.ARCHIVE_YR
     pc = jm.p_crater(pop['y'], k, gsd, cmax)
     scale = n10 * avail * p_loc * f_before / jm.norm10(s) / len(pop['x'])
-    true_pairs = (w * pf * acc * pc * np.exp(-lam)).sum() * scale
+    # one target-selection rule for pairs, false pairs and sites (S14 applied the cut to sites and false pairs only)
     imaged = pop['x'] >= math.log(e_img)
+    true_pairs = (w * pf * acc * imaged * pc * np.exp(-lam)).sum() * scale
     false_pairs = (w * pf * acc * imaged * (1 - pc) * lam * np.exp(-lam)).sum() * scale
     sites = (w * pf * imaged).sum() * scale / f_before / p_loc
     flashes = (w * pf).sum() * scale / f_before / p_loc
@@ -68,7 +71,8 @@ def rates(case, dz, route):
                   N=round(dz['f_number'], 3), heads=int(dz['n_heads']), focal=round(dz['focal_mm'], 2),
                   loc=[dz['centroid_px'], dz['attitude_urad'], dz['orbit_knowledge_m']],
                   gsd=round(dz['gsd_conf_m'], 4) if route == 'own' else 0.9,
-                  access=[round(float(x), 4) for x in dz['access_share']] if route == 'own' else None)
+                  access=[round(float(x), 4) for x in dz['access_share']] if route == 'own' else None,
+                  cut=round(float(dz.get('img_cut', 1.0)), 4))
 
     def run():
         pop = population()
@@ -80,7 +84,7 @@ def rates(case, dz, route):
             acc = np.interp(np.abs(pop['lat']), dz['access_lat'], inputs['access'])
         else:
             acc = np.ones(len(pop['x']))
-        e_img = jm.E_IMG * (gsd / 0.9) ** (1 / jm.ALPHA)
+        e_img = inputs['cut'] * jm.E_IMG * (gsd / 0.9) ** (1 / jm.ALPHA)
         grid = [[terms(pop, pf, jm.weights(pop, s_), acc, r95, gsd, s=s_, n10=jm.N10, k=k_, cmax=1.0, avail=1.0,
                        p_loc=1.0, f_before=1.0, e_img=e_img)['pairs'] / jm.N10 for k_ in KG] for s_ in SG]
         nom = terms(pop, pf, jm.weights(pop, jm.S_NOM), acc, r95, gsd, e_img=e_img)

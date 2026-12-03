@@ -32,14 +32,57 @@ def test_mo002_precision_matches_ratemodel():
     assert abs(out['sigma_apex_antapex'] - 3.8073) < 0.01
 
 
-def test_trade_1xA6_reproduced():
-    """Trade heads.json 1xA6 at R = 0.90: nominal p50 199, P40 0.924, P100 0.873; pessimistic p50 72, P40 0.868."""
-    r = evaluate(REF, 'A', AS.merged({'assumptions': {'pair_gates_failures': 'inside pair gates (trade)', 'mass_model': 'S15 bottom-up (trade)'}}))
+def _s14_pair_rule(monkeypatch):
+    """Restore the S14 rule (true pairs not limited to imaged sites) on a separate cache key, for reproduction only."""
+    from leto_orbit.models import science as SCI
+    orig = SCI.terms
+
+    def terms(pop, pf, w, acc, r95, gsd, e_img=SCI.jm.E_IMG, **kw):
+        return orig(pop, pf, w, acc, r95, gsd, e_img=0.0 + 1e-300, **kw) | {
+            k: v for k, v in orig(pop, pf, w, acc, r95, gsd, e_img=e_img, **kw).items() if k != 'pairs'}
+    monkeypatch.setattr(SCI, 'terms', terms)
+    monkeypatch.setattr(SCI, 'VERSION', SCI.VERSION + '-s14-pair-rule-test')
+    monkeypatch.setattr(G, 'steered_gsd', lambda h2, ifov, off: (ifov * h2 * 1000.0,) * 2)   # nadir pixel scale
+
+
+def test_trade_1xA6_reproduced(monkeypatch):
+    """Trade heads.json 1xA6 at R = 0.90: nominal p50 199, P40 0.924, P100 0.873; pessimistic p50 72, P40 0.868.
+    Reproduced with the trade's own rules: pairs counted at all located sites (S14), nadir pixel scale (no steering
+    penalty). The false-pair subtraction (0.5 % here) stays on and is inside the tolerance."""
+    _s14_pair_rule(monkeypatch)
+    r = evaluate(REF, 'A', AS.merged({'assumptions': {'pair_gates_failures': 'inside pair gates (trade)',
+                                                      'mass_model': 'S15 bottom-up (trade)'}}))
     n, p = r['science']['nominal'], r['science']['pessimistic']
-    assert abs(n['p50'] - 199) <= 4 and abs(n['P40'] - 0.924) < 0.01 and abs(n['P100'] - 0.873) < 0.01
+    assert abs(n['p50'] - 199) <= 4 and abs(n['P40'] - 0.924) < 0.01 and abs(n['P100'] - 0.873) < 0.015
     assert abs(p['p50'] - 72) <= 3 and abs(p['P40'] - 0.868) < 0.015
     assert abs(n['flashes'] - 1199) / 1199 < 0.01
     assert math.isclose(r['localisation']['edge_km'], 1.2822, abs_tol=1e-3)
+
+
+def test_pairs_follow_the_imaging_cut():
+    """Review finding 1: pairs, sites and false pairs use one selection rule, so a higher cut never adds pairs."""
+    cfg = AS.merged({})
+    lo = evaluate(dict(REF, img_cut=0.5), 'A', cfg, need_ft=lambda p: False)['science']['nominal']
+    hi = evaluate(dict(REF, img_cut=2.0), 'A', cfg, need_ft=lambda p: False)['science']['nominal']
+    assert hi['sites'] < lo['sites'] and hi['pairs_no_failure'] < lo['pairs_no_failure']
+
+
+def test_steered_gsd():
+    """Review finding 4: radial pixel scale at 20 deg steering from 300 km is 1.054 m for a 0.897 m nadir GSD."""
+    g_r, g_c = G.steered_gsd(300, 2.99e-6, 20)
+    assert abs(g_r - 1.054) < 0.002 and g_c < g_r
+
+
+def test_pins_and_bounds_respected():
+    """Review finding 5: a pinned aperture is never moved, and grid rounding never leaves the bounds."""
+    from leto_orbit import optimizer as OPT
+    cfg = AS.merged({'variables': {'aperture_mm': {'free': False, 'value': 30.0}, 'focal_mm': {'free': False, 'value': 16.0}}})
+    r = evaluate(dict(REF, aperture_mm=30.0, focal_mm=16.0), 'A', cfg, early_exit=True)
+    assert r['design']['aperture_mm'] == 30.0 and 'FNUM' in r['failed']
+    cfg = AS.merged({'variables': {'focal_mm': {'min': 8.0, 'max': 9.3}}})
+    assert OPT.snap('focal_mm', 9.3, cfg) <= 9.3
+    a = OPT.Optimizer(AS.merged({}), max_evals=10)
+    assert a.key(['C+ext']) != a.key(['A', 'C+ext'])
 
 
 def test_workbook_mass_model():

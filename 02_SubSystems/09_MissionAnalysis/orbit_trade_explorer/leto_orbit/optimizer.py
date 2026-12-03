@@ -14,7 +14,8 @@ Method, in the order the log reports it:
   5. Local-optimum check. At the end every one-step move from the optimum has been evaluated; the result lists
      what each move would cost or which gate it would break. That table is the evidence that the design is a
      local optimum on the search grid. It is not a proof of a global optimum.
-  6. Confirmation. The optimum is re-evaluated with the full-resolution coverage step.
+  6. Confirmation (--full). The optimum, the best 5 screening results and every neighbour of the optimum that passes
+     or misses by less than 5 % are re-evaluated at full resolution; the cheapest that passes there is reported.
 Results are stored per configuration (cache/runs/), so the same question is answered instantly the next time.
 """
 import hashlib
@@ -32,11 +33,13 @@ from .architectures import ARCHITECTURES
 from .evaluate import evaluate
 from .paths import CACHE
 
-VERSION = 'opt-3'
+VERSION = 'opt-4'
 VSPEC = {v['key']: v for v in AS.VARIABLES}
 REFERENCE = {v['key']: v['value'] for v in AS.VARIABLES}
 PRIMES = [2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43]
 MAX_EVALS = 1200
+SHORTLIST = 5          # screening results re-checked at full resolution
+NEAR_MISS = 0.05       # neighbours within this summed relative gate violation are re-checked too
 
 
 # ---------------------------------------------------------------- variable encoding
@@ -62,7 +65,9 @@ def snap(k, x, cfg):
     if s['type'] == 'int':
         return int(round(x))
     st = s['step']
-    return round(round((x - lo) / st) * st + lo, 6) if hi - lo > st else lo
+    if hi - lo <= st:
+        return lo
+    return min(round(round((x - lo) / st) * st + lo, 6), hi)     # never round past the upper bound (finding 5)
 
 
 def base_design(arch_id, cfg):
@@ -115,6 +120,14 @@ def _worker(args):
         return dict(error=f'{type(e).__name__}: {e}', design=design, arch=arch_id)
 
 
+def _worker_full(args):
+    design, arch_id, cfg, fidelity = args
+    try:
+        return evaluate(design, arch_id, cfg, fidelity=fidelity, need_ft=lambda p: True)
+    except Exception as e:  # noqa: BLE001
+        return dict(error=f'{type(e).__name__}: {e}', design=design, arch=arch_id)
+
+
 def short(r, keys):
     if r.get('error'):
         return 'error: ' + r['error']
@@ -138,6 +151,7 @@ class Optimizer:
         self.workers = workers or max(1, min(4, os.cpu_count() or 1))
         self.max_evals = max_evals
         self.pool = None
+        self.warm = {}
 
     # one batch of designs -> results (memoised per architecture)
     def batch(self, arch_id, designs, memo, phase, keys):
@@ -164,6 +178,21 @@ class Optimizer:
                 self.emit(kind='eval', arch=arch_id, text=f"#{self.n} {short(r, keys)}" + (' [cache]' if hit else ''),
                           data=dict(self.history[-1], cache_hit=hit))
         return [memo[dkey(d, keys)] for d in designs]
+
+    def shortlist(self, memo, cur, cur_r, nb, rs, keys):
+        """Designs re-checked at full resolution: the best SHORTLIST simulated screening results (passing first, then
+        near misses) and every neighbour of the optimum that passes or misses by less than NEAR_MISS."""
+        sim = [r for r in memo.values() if not r.get('error') and not r.get('screened_out')]
+        sim.sort(key=rank)
+        picks = [cur] + [r['design'] for r in sim[:SHORTLIST]]
+        picks += [x[2] for x, r in zip(nb, rs) if not r.get('error') and (r['feasible'] or r['violation'] < NEAR_MISS)]
+        out, seen = [], set()
+        for d in picks:
+            k = dkey(d, keys)
+            if k not in seen:
+                seen.add(k)
+                out.append(d)
+        return out
 
     def neighbours(self, d, keys, steps):
         out = []
@@ -206,7 +235,7 @@ class Optimizer:
             for j, k in enumerate(keys):
                 d[k] = from_unit(k, (radical_inverse(i, PRIMES[j % len(PRIMES)]) + shift[j]) % 1.0, cfg)
             designs.append(d)
-        warm = warm_starts(arch_id, keys, cfg) if cfg['assumptions']['warm_starts'] == 'on' else []
+        warm = self.warm.get(arch_id, [])
         designs[1:1] = warm
         self.emit(kind='phase', arch=arch_id, text=f"Screening: {n0} designs spread over the bounds "
                   f"(scrambled Halton sequence), the reference design and {len(warm)} optima of earlier stored runs "
@@ -264,22 +293,42 @@ class Optimizer:
                               cost=None if r.get('error') else r['cost']['total'], feasible=bool(r.get('feasible')),
                               failed=r.get('failed', []),
                               delta_cost=None if r.get('error') else r['cost']['total'] - cur_r['cost']['total']))
-        # 6. confirmation at full fidelity
-        full = cur_r
+        # 6. confirmation at full fidelity: a shortlist, not only the cheapest (review finding 2)
+        full, confirmed = cur_r, []
         if self.fidelity == 'full':
-            self.emit(kind='phase', arch=arch_id, text='Confirming the optimum with the full-resolution coverage step.')
-            full = evaluate(cur, arch_id, cfg, fidelity='full', need_ft=lambda p: True)
-            self.emit(kind='note', arch=arch_id, text=f"full fidelity: {short(full, keys)}")
-        out = dict(best=full, screen_best=cur_r, history=self.history, neighbours=neigh,
+            short_list = self.shortlist(memo, cur, cur_r, nb, rs, keys)
+            self.emit(kind='phase', arch=arch_id, text=f"Confirming {len(short_list)} shortlisted designs (best "
+                      f"{SHORTLIST} screening results plus the optimum's neighbours within {NEAR_MISS:.0%} of passing) "
+                      f"with the full-resolution coverage step.")
+            args = [(d, arch_id, cfg, 'full') for d in short_list]
+            res = list(self.pool.map(_worker_full, args) if self.pool else map(_worker_full, args))
+            for d, r in zip(short_list, res):
+                self.emit(kind='note', arch=arch_id, text=f"full fidelity: {short(r, keys)}")
+                confirmed.append(r)
+            ok = [r for r in confirmed if not r.get('error') and r['feasible']]
+            if ok:
+                full = min(ok, key=lambda r: r['cost']['total'])
+            else:
+                full = min(confirmed, key=rank)
+                self.emit(kind='note', arch=arch_id, text='No shortlisted design passes at full resolution.')
+        out = dict(best=full, screen_best=cur_r, confirmed=[dict(design=r.get('design'), feasible=bool(r.get('feasible')),
+                   cost=None if r.get('error') else r['cost']['total'], failed=r.get('failed', [])) for r in confirmed], history=self.history, neighbours=neigh,
                    explanation=explain(cur, cur_r, neigh, keys, cfg), at_bounds=at_bounds(cur, keys, cfg),
                    free=keys, evals=self.n, seconds=time.time() - t0)
         self.emit(kind='phase', arch=arch_id, text=f"Done after {self.n} evaluations in {time.time() - t0:.0f} s: "
                   f"{short(full, keys)}")
         return out
 
+    def key(self, arch_ids=None):
+        """Run key for these architectures; also fixes the warm-start designs used by the run."""
+        arch_ids = list(arch_ids or self.cfg['architectures'])
+        self.warm = {a: (warm_starts(a, free_vars(a, self.cfg), self.cfg)
+                         if self.cfg['assumptions']['warm_starts'] == 'on' else []) for a in arch_ids}
+        return run_key(self.cfg, self.fidelity, arch_ids, self.max_evals, self.warm)
+
     def run(self, arch_ids=None):
-        arch_ids = arch_ids or self.cfg['architectures']
-        key = run_key(self.cfg, self.fidelity)
+        arch_ids = list(arch_ids or self.cfg['architectures'])
+        key = self.key(arch_ids)
         old = load_run(key)
         if old:
             self.emit(kind='phase', arch=None, text='This exact configuration was optimised before: loading the stored '
@@ -295,8 +344,13 @@ class Optimizer:
         self.pool = None
         feas = {a: r for a, r in res.items() if r['best'].get('feasible')}
         winner = min(feas, key=lambda a: feas[a]['best']['cost']['total']) if feas else None
+        sens = mass_sensitivity(res, self.cfg, self.fidelity)
+        for a, row in sens.items():
+            self.emit(kind='note', arch=a, text='Same optimum under the other mass models: ' + '; '.join(
+                f"{m}: ${v['cost']:.1f}M, {v['wet_kg']:.0f} kg" for m, v in row.items()))
         out = dict(run_key=key, version=VERSION, created=time.strftime('%Y-%m-%d %H:%M:%S'), config=self.cfg,
                    fidelity=self.fidelity, elapsed_s=time.time() - t0, winner=winner, architectures=res,
+                   mass_sensitivity=sens,
                    cache=cache.summary())
         save_run(out)
         self.emit(kind='phase', arch=None, text=('Winner: ' + winner + f" at ${feas[winner]['best']['cost']['total']:.1f}M")
@@ -305,6 +359,28 @@ class Optimizer:
 
 
 # ---------------------------------------------------------------- explanation
+SENS_MODELS = ['auto, interpolated', 'auto by payload mass', 'S15 bottom-up (trade)']
+
+
+def mass_sensitivity(res, cfg, fidelity):
+    """Cost and wet mass of each architecture's optimum re-priced under the other mass models (review finding 3).
+    The designs are not re-optimised; the science is unchanged, so this shows only how much the ranking depends on
+    the mass model."""
+    out = {}
+    for a, r in res.items():
+        d = r['best'].get('design')
+        if not d or r['best'].get('error'):
+            continue
+        row = {}
+        for m in SENS_MODELS:
+            c = json.loads(json.dumps(cfg))
+            c['assumptions']['mass_model'] = m
+            e = evaluate(d, a, c, fidelity=r['best'].get('fidelity', fidelity), need_ft=lambda p: False)
+            row[m] = dict(cost=e['cost']['total'], wet_kg=e['spacecraft']['wet_kg'])
+        out[a] = row
+    return out
+
+
 def at_bounds(d, keys, cfg):
     out = []
     for k in keys:
@@ -352,8 +428,11 @@ def explain(d, r, neigh, keys, cfg):
 
 
 # ---------------------------------------------------------------- stored runs
-def run_key(cfg, fidelity):
-    return hashlib.sha256(json.dumps([VERSION, fidelity, cfg], sort_keys=True, default=float).encode()).hexdigest()[:16]
+def run_key(cfg, fidelity, arch_ids=None, max_evals=None, warm=None):
+    """Everything that changes the result: model version, fidelity, configuration, the architectures actually run,
+    the evaluation budget and the warm-start designs (finding 5)."""
+    return hashlib.sha256(json.dumps([VERSION, fidelity, cfg, sorted(arch_ids or []), max_evals, warm],
+                                     sort_keys=True, default=float).encode()).hexdigest()[:16]
 
 
 def _rundir():

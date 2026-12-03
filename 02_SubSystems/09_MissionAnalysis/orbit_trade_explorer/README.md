@@ -115,6 +115,26 @@ switched off, a run depends only on its seed and settings. Running two or three 
 a cheap check on whether the search found more than a local optimum. Each seed is stored as its own run, and
 designs that were already evaluated come from the cache.
 
+### Fixes after the external review (3 Dec 2026, of commit 53c53b2)
+
+1. **One target-selection rule.** S14 applied the imaging energy cut to sites and false pairs but not to true
+   pairs, so pairs were counted at sites that are never imaged. The cut now applies to all three, and the cut is a
+   design variable (*Imaging cutoff*, relative to S14) for A and C+ext. Since a lower cut costs C+ext nothing
+   otherwise, the external orbiter has a site allocation (assumption, 1000 sites [TBR]).
+2. **Full-resolution confirmation of a shortlist.** `--full` re-checks the optimum, the best 5 screening results
+   and the optimum's neighbours within 5 % of passing, and reports the cheapest that passes there.
+3. **Mass-model sensitivity.** Every run re-prices each optimum under the interpolated workbook model, the stepped
+   workbook model and S15, shown as extra rows in the comparison table.
+4. **Pixel scale at the steering limit.** Crater confirmation uses the radial pixel scale at the steering limit
+   (about 1.05 m for 0.90 m at nadir at 20 deg from 300 km), not the nadir value. (The MR-002 and MR-009 gates the
+   review asked for were removed by team decision; false pairs are subtracted from the pair count instead.)
+5. **Pins and bounds.** The f-number repair only moves free variables inside their bounds; otherwise the new gate
+   FNUM fails. Grid rounding never leaves the bounds. The run key includes the architectures, the evaluation budget
+   and the warm-start designs.
+
+The trade reproduction test now restores the trade's own rules (pairs at all located sites, nadir pixel scale) to
+check the model against the trade; with the corrected rules the same 1xA6 design gives fewer pairs.
+
 ## Limits
 
 * Spacecraft mass comes either from the workbook's reference missions or from the S15 allocations. Neither

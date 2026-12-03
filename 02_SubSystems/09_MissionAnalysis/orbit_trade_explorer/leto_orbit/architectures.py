@@ -13,7 +13,7 @@ ARCHITECTURES = {
         description='One spacecraft watches from the high orbit, then lowers its orbit and images the flash sites '
                     'with its own crater camera (S15 Option A; the SRR baseline concept).',
         kinds=['A'], n_watch=1, cameras=1, route='own',
-        variables=['h1_km', 'cols', 'rows', 'orient', 'focal_mm', 'aperture_mm', 'watch_years', 'imaging_years', 'h2_km',
+        variables=['h1_km', 'cols', 'rows', 'orient', 'focal_mm', 'aperture_mm', 'watch_years', 'imaging_years', 'img_cut', 'h2_km',
                    'imager_focal_mm', 'imager_aperture_mm', 'imager_detector', 'star_tracker'],
         flags=[]),
     'C+ext': dict(
@@ -21,6 +21,6 @@ ARCHITECTURES = {
         description='One spacecraft without a crater camera only watches. The craters are imaged by an orbiter '
                     'outside the project (S15 Option C; trade option 1xC6+ext).',
         kinds=['C'], n_watch=1, cameras=0, route='ext',
-        variables=['h1_km', 'cols', 'rows', 'orient', 'focal_mm', 'aperture_mm', 'watch_years', 'star_tracker'],
+        variables=['h1_km', 'cols', 'rows', 'orient', 'focal_mm', 'aperture_mm', 'watch_years', 'img_cut', 'star_tracker'],
         flags=['Depends on an imaging asset outside the project (trade gate G6, not applied).']),
 }
