@@ -119,6 +119,13 @@ ASSUMPTIONS = [
          value=0.5, unit='-', kind='number', min=0.05, max=1.0, step=0.05, tbr=True,
          note='The trade ran 0.2, 0.5 and 0.8. No agreement with an external orbiter exists.', source='AT §5.3'),
     # --- propulsion and mass
+    dict(key='mass_model', group='Propulsion and mass', label='Spacecraft mass model', value='auto by payload mass',
+         unit='', kind='choice', options=['auto by payload mass', 'Ekpo (payload < 15 kg)', 'Trailblazer (15-30 kg)',
+                                          'LADEE (> 30 kg)', 'S15 bottom-up (trade)'], tbr=True,
+         note='Workbook models: bus = payload x reference bus/payload ratio (Ekpo 7.47, Lunar Trailblazer 3.93, LADEE 2.59), '
+              '5 % harness, Ekpo subsystem split, +20 % payload / +10 % bus maturity, +20 % ESA system margin, 2 % propellant '
+              'residuals. "auto" picks by payload mass. S15 bottom-up reproduces the architecture trade (no system margin).',
+         source='MASS1 (team workbook, sheet 03), ESA-SREPA2011097'),
     dict(key='isp_s', group='Propulsion and mass', label='Specific impulse', value=300.0, unit='s', kind='number',
          min=200, max=330, step=5, tbr=True, note='Biprop reference. Hydrazine is about 220 s.', source='S15, SRR'),
     dict(key='v_inf_kms', group='Propulsion and mass', label='Arrival hyperbolic excess speed', value=0.8,

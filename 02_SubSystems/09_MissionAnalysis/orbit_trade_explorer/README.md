@@ -70,11 +70,12 @@ actually used. `ASSUMPTIONS.md` lists the defaults with their sources.
 | Event-camera head mass | 0.9 kg flat | 0.5 kg fixed + lens scaled with SMAD (K R³, 0.4 kg at 25 mm) | 0.9 kg at 25 mm by construction |
 | Crater camera | TriScape200 fixed | focal length, aperture and detector free; mass scaled with SMAD from 12.1 kg at 190 mm | TriScape200 values reproduce the explorer (GSD 0.90 m, SNR 15-16) |
 | Orbit keeping | 30 m/s/yr everywhere | 30 m/s/yr in the watch orbit; low orbit max(30, 130 (50 km/h₂)^0.82) | joins LRO (50 km) to the S15 allocation (300 km) |
+| Spacecraft mass | S15 bottom-up, no system margin | switch: team workbook parametric models (Ekpo < 15 kg payload, Lunar Trailblazer 15-30 kg, LADEE > 30 kg, or auto by payload mass; ESA margins incl. 20 % system margin) or S15 | `tests/` reproduces the workbook (20 kg, 1400 m/s, 300 s: ratio 3.93, 132.5 kg dry) |
 | Power | not traded | +1 W per head above six, star-tracker power, 0.13 kg/W | S15 power-subsystem ratio |
 | Operations cost | not costed | 11 % per year of development + production cost | NASA life-cycle cost paper (OPS1) |
 | Survival | R over 3.5 yr | constant rate per year (0.97035 = 0.90 over 3.5 yr) | identical at 3.5 yr |
 
-**Reproduction of the trade.** The trade's 1xA6 design at R = 0.90 gives:
+**Reproduction of the trade.** With failures inside the pair gates and the S15 mass model (the trade's settings), the trade's 1xA6 design at R = 0.90 gives:
 
 | | Trade (`heads.json`) | This package |
 |---|---|---|
@@ -87,7 +88,7 @@ actually used. `ASSUMPTIONS.md` lists the defaults with their sources.
 | Detected flashes | 1199 | 1201 |
 | MO-002 σ (pole/equator, apex/antapex) | 0.094 / 0.110 | 0.094 / 0.110 |
 | False triggers (measured sensor) | 0.18/h | 0.18/h |
-| Wet mass | 190 kg | 187 kg (lighter 16 mm heads under the SMAD lens scaling) |
+| Wet mass (S15 mass model) | 190 kg | 187 kg (lighter 16 mm heads under the SMAD lens scaling) |
 
 ## Optimizer
 
@@ -108,8 +109,9 @@ cache so that teammates reuse your runs.
 
 ## Limits
 
-* All spacecraft-level masses follow S15 allocations plus the scalings above. Structure, thermal and tank sizing
-  do not respond to payload changes beyond the S15 bus deltas.
+* Spacecraft mass comes either from the workbook's bus/payload ratios (default, auto by payload mass) or from the
+  S15 allocations. Neither sizes structure, thermal or tanks bottom-up; the ratio models jump at 15 kg and 30 kg
+  payload when 'auto' switches reference mission.
 * The archive (before-image) GSD is a fixed assumption (0.9 m). It caps the value of a better crater camera.
 * Data volume and downlink are not modelled, so a larger detector costs nothing except through mass.
 * Detection tables at f-numbers far from f/1 are reached by background scaling and clamped at the edges of the

@@ -26,6 +26,9 @@ SOURCES = {
              'about 11 m/s per month at 50 km mean altitude. https://ntrs.nasa.gov/citations/20070021535',
     'ADCS1': 'CHEOPS in-flight AOCS performance, ESA GNC-ICATT 2023: star-tracker-to-instrument offset corrected to '
              '< 5 arcsec; thermo-elastic compensation up to 20 urad.',
+    'MASS1': 'Team workbook initialMassBudgetEstimation.xlsx (3 Dec 2026): sheet 02 source numbers (Ekpo 2019 '
+             'Table VII bus split; Lunar Trailblazer, Ehlmann et al. 2022; LADEE, Elphic et al. 2014; ESA margin rules '
+             'ESA-SREPA2011097) and sheet 03 five-step mass calculator. Implemented in leto_orbit/models/parametric_mass.py.',
     'Arney & Wilhite': 'D. Arney and A. Wilhite, cost estimating relationships for spacecraft bus and scientific '
                        'instruments, as used in architecture_trade/duration_cost.py [C1].',
 }

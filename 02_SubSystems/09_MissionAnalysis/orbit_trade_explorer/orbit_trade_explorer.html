@@ -409,7 +409,7 @@ function archDetail(a, R, win){
   h += '</div></div></div>';
   h += '<h3>Gates</h3>' + gateTable(b.gates);
   h += `<h3>Cost: $${fmt(b.cost && b.cost.total, 1)}M (2023)</h3>` + stackBar(b.cost && b.cost.lines, '$M');
-  h += `<h3>Mass: ${fmt(sc.wet_kg, 1)} kg wet, ${fmt(sc.dry_kg, 1)} kg dry, ${fmt(sc.propellant_kg, 1)} kg propellant</h3>` + stackBar({'Payload (with 20 % margin)': isNum(sc.payload_kg) ? 1.2 * sc.payload_kg : null, 'Bus (with 10 % margin)': isNum(sc.bus_kg) ? 1.1 * sc.bus_kg : null, 'Propellant': sc.propellant_kg}, 'kg');
+  h += `<h3>Mass: ${fmt(sc.wet_kg, 1)} kg wet, ${fmt(sc.dry_kg, 1)} kg dry, ${fmt(sc.propellant_kg, 1)} kg propellant</h3>` + (sc.mass_lines ? stackBar(sc.mass_lines, 'kg') : stackBar({'Payload (with 20 % margin)': isNum(sc.payload_kg) ? 1.2 * sc.payload_kg : null, 'Bus (with 10 % margin)': isNum(sc.bus_kg) ? 1.1 * sc.bus_kg : null, 'Propellant': sc.propellant_kg}, 'kg')) + (sc.mass_model ? `<p class="muted">Mass model: ${sc.mass_model}</p>` : '');
   if (isNum(sc.power_w)) h += `<div class="small">Payload power considered: ${fmt(sc.power_w, 1)} W</div>`;
   h += `<h3>Delta-v: ${fmt(sc.dv_ms, 0)} m/s</h3>` + stackBar(sc.dv_lines, 'm/s');
   // why

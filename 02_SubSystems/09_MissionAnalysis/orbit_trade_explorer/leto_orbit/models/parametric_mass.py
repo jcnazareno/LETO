@@ -1,0 +1,58 @@
+"""Parametric spacecraft mass models from the team workbook initialMassBudgetEstimation.xlsx (3 Dec 2026),
+sheet 03_LETO_Mass_Calculator, with the constants of sheet 02_Source_Numbers_&_Margins.
+
+Five steps, one spacecraft at a time (the workbook's own procedure):
+  1. nominal bus = payload x (bus / payload ratio of the chosen reference mission)
+  2. wiring harness = 5 % of the nominal dry mass (payload + bus), ESA R-M1-7
+  3. bus minus harness split over the subsystems with Ekpo 2019 Table VII shares
+  4. maturity margins: payload +20 %, bus +10 % (R-M1-4); then +20 % ESA system margin (R-M1-1)
+  5. propellant: Tsiolkovsky with 2 % residuals (R-M1-6)
+Ratios (unmargined, so the ESA margins are not counted twice):
+  * Ekpo 2019:       71.01 kg bus / 9.5 kg payload = 7.47   (small payloads, < 15 kg)
+  * Lunar Trailblazer: 3.93, from 210 kg wet, ~1000 m/s hydrazine (Isp 225 s), 20 kg payload  (15-30 kg)
+  * LADEE:           2.59, from 240.7 kg dry, 49.6 kg payload                                 (> 30 kg)
+"""
+import math
+
+G0 = 9.80665
+EKPO = {'Structure & mechanisms': 22.38, 'Electrical power': 16.42, 'Propulsion (dry)': 11.27, 'ADCS': 7.81,
+        'TT&C': 5.23, 'OBDH': 5.23, 'Thermal': 2.67}
+EKPO_PAYLOAD = 9.5
+M_OTS, M_BUS, M_PL, HARNESS, M_SYS, RESID = 0.05, 0.10, 0.20, 0.05, 0.20, 0.02
+
+
+def _ratio_trailblazer():
+    dry = 210.0 / (1 + (math.exp(1000.0 / (225.0 * G0)) - 1) * (1 + RESID))
+    return ((dry / (1 + M_SYS)) - 20.0 * (1 + M_PL)) / (1 + M_BUS) / 20.0
+
+
+def _ratio_ladee():
+    return ((240.7 / (1 + M_SYS)) - 49.6 * (1 + M_PL)) / (1 + M_BUS) / 49.6
+
+
+RATIOS = {'Ekpo': sum(EKPO.values()) / EKPO_PAYLOAD, 'Trailblazer': _ratio_trailblazer(), 'LADEE': _ratio_ladee()}
+
+
+def choose(model, payload_kg):
+    """'auto' picks by payload mass as the workbook's Note 3 and the team decision of 3 Dec 2026."""
+    if model != 'auto':
+        return model
+    return 'Ekpo' if payload_kg < 15.0 else ('Trailblazer' if payload_kg <= 30.0 else 'LADEE')
+
+
+def estimate(payload_kg, dv_ms, isp_s, model='auto', extra_bus_kg=0.0):
+    """Returns the workbook's mass breakdown. extra_bus_kg: nominal bus additions outside the ratio
+    (power for extra heads, star-tracker difference), added before the margins."""
+    m = choose(model, payload_kg)
+    ratio = RATIOS[m]
+    bus_nom = payload_kg * ratio
+    harness = (payload_kg + bus_nom) * HARNESS
+    split = {k: (bus_nom - harness) * v / sum(EKPO.values()) for k, v in EKPO.items()}
+    bus_nom_total = harness + sum(split.values()) + extra_bus_kg
+    pl_m = payload_kg * (1 + M_PL)
+    bus_m = bus_nom_total * (1 + M_BUS)
+    dry = (pl_m + bus_m) * (1 + M_SYS)
+    prop = dry * (math.exp(dv_ms / (isp_s * G0)) - 1) * (1 + RESID)
+    return dict(model=m, ratio=ratio, bus_nominal_kg=bus_nom_total, harness_kg=harness, subsystems_kg=split,
+                payload_margined_kg=pl_m, bus_margined_kg=bus_m, system_margin_kg=dry - pl_m - bus_m,
+                dry_kg=dry, propellant_kg=prop, wet_kg=dry + prop)

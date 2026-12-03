@@ -34,9 +34,18 @@ def test_mo002_precision_matches_ratemodel():
 
 def test_trade_1xA6_reproduced():
     """Trade heads.json 1xA6 at R = 0.90: nominal p50 199, P40 0.924, P100 0.873; pessimistic p50 72, P40 0.868."""
-    r = evaluate(REF, 'A', AS.merged({'assumptions': {'pair_gates_failures': 'inside pair gates (trade)'}}))
+    r = evaluate(REF, 'A', AS.merged({'assumptions': {'pair_gates_failures': 'inside pair gates (trade)', 'mass_model': 'S15 bottom-up (trade)'}}))
     n, p = r['science']['nominal'], r['science']['pessimistic']
     assert abs(n['p50'] - 199) <= 4 and abs(n['P40'] - 0.924) < 0.01 and abs(n['P100'] - 0.873) < 0.01
     assert abs(p['p50'] - 72) <= 3 and abs(p['P40'] - 0.868) < 0.015
     assert abs(n['flashes'] - 1199) / 1199 < 0.01
     assert math.isclose(r['localisation']['edge_km'], 1.2822, abs_tol=1e-3)
+
+
+def test_workbook_mass_model():
+    """Sheet 03 for 20 kg payload, 1400 m/s, 300 s with the Trailblazer ratio: 3.93 and 132.5 kg dry."""
+    from leto_orbit.models import parametric_mass as PM
+    r = PM.estimate(20, 1400, 300, 'Trailblazer')
+    assert abs(r['ratio'] - 3.93) < 0.01 and abs(r['dry_kg'] - 132.5) < 0.5
+    assert abs(PM.RATIOS['Ekpo'] - 7.47) < 0.01 and abs(PM.RATIOS['LADEE'] - 2.59) < 0.01
+    assert PM.choose('auto', 10) == 'Ekpo' and PM.choose('auto', 20) == 'Trailblazer' and PM.choose('auto', 40) == 'LADEE'
