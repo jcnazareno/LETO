@@ -13,6 +13,8 @@ and its own bus/payload ratio.
 """
 import math
 
+from . import keeping as KEEP
+
 from .. import paths  # noqa: F401
 from . import geometry as G
 from .hardware import STAR_TRACKERS, smad_scale
@@ -22,7 +24,22 @@ from . import quickcost as QC
 import yields as Y                 # noqa: E402  architecture_trade/yields.py (bus tables)
 import duration_cost as DC         # noqa: E402  architecture_trade/duration_cost.py (CERs)
 
-PROC_KG = 3.0                      # event-camera processing and bias source (S15)
+S15_LINES = ('prop', 'adcs', 'power', 'dh', 'tel', 'thermal', 'harness', 'structure')
+
+
+def s15_bus(arch, a):
+    """S15 nominal bus (Option A or C), from the editable line items (defaults = yields.BUS_A / BUS_C)."""
+    return sum(a[f's15_bus_{arch}_{k}'] for k in S15_LINES)
+
+
+def cer(a, kind, m):
+    """Arney & Wilhite CERs (duration_cost.py), editable: (development, first unit) in $M 2023."""
+    return (a[f'cer_{kind}_nr_a'] * m ** a[f'cer_{kind}_nr_b'], a[f'cer_{kind}_t1_a'] * m ** a[f'cer_{kind}_t1_b'])
+
+
+def launch(wet_kg, a):
+    """Rideshare launch floor [$M 2023], editable (duration_cost.launch defaults)."""
+    return a['launch_factor'] * (a['launch_base_musd'] + a['launch_per_kg_musd'] * max(0.0, wet_kg - a['launch_base_kg']))
 
 
 def head_mass(aperture_mm, a):
@@ -35,8 +52,8 @@ def imager_mass(aperture_mm, a):
 
 
 def keep_low(h2, a):
-    """Orbit keeping in the imaging orbit [m/s per yr]: power law through the LRO value, floored by the watch value."""
-    return max(a['keep_ms_per_year'], a['keep_low_ref_ms'] * (a['keep_low_ref_km'] / h2) ** a['keep_low_exp'])
+    """Orbit keeping in the imaging orbit [m/s per yr]: power law through the LRO value (no floor)."""
+    return a['keep_low_ref_ms'] * (a['keep_low_ref_km'] / h2) ** a['keep_low_exp']
 
 
 def adcs_delta(dz, a):
@@ -53,51 +70,55 @@ def spacecraft(kind, dz, a):
     this spacecraft ('I' uses 'mission_years', its time in the imaging orbit)."""
     heads = dz['n_heads'] if kind != 'I' else 0
     m_head = head_mass(dz['aperture_mm'], a)
-    keep = a['keep_ms_per_year']
     if kind == 'I':
+        # dedicated imager: captured directly into h2, low-orbit keeping for the whole mission (no watch orbit)
         cap = G.capture_dv(dz['h2_km'], a['v_inf_kms'])
-        lines = dict(capture=cap, keep_low=keep_low(dz['h2_km'], a) * dz['mission_years'], corrections_disposal=40.0)
+        lines = dict(capture=cap, keep_low=keep_low(dz['h2_km'], a) * dz['mission_years'],
+                     corrections_disposal=a['dv_corrections_ms'])
     else:
+        keep = KEEP.keep_watch_ms_per_year(dz['h1_km'], a, years=dz['watch_years'])     # derived per altitude (KEEP2)
         cap = G.capture_dv(dz['h1_km'], a['v_inf_kms'])
-        lines = dict(capture=cap, keep_watch=keep * dz['watch_years'], corrections_disposal=40.0)
+        lines = dict(capture=cap, keep_watch=keep * dz['watch_years'], corrections_disposal=a['dv_corrections_ms'])
     if kind == 'I':
         cam = imager_mass(dz['imager_aperture_mm'], a)
         pl = cam
         bus = sum(Y.BUS_I.values())
     elif kind == 'A':
         cam = imager_mass(dz['imager_aperture_mm'], a)
-        pl = heads * m_head + PROC_KG + cam
-        bus = sum(Y.BUS_A.values()) - 0.5 * (6 - heads)
+        pl = heads * m_head + a['proc_kg'] + cam
+        bus = s15_bus('a', a) - a['bus_kg_per_head'] * (a['heads_baseline'] - heads)
         lines['lowering'] = G.hohmann_dv(dz['h1_km'], dz['h2_km'])
         lines['keep_low'] = keep_low(dz['h2_km'], a) * dz['imaging_years']
     else:
         cam = 0.0
-        pl = heads * m_head + PROC_KG
-        bus = sum(Y.BUS_C.values()) - 0.5 * (6 - heads)
+        pl = heads * m_head + a['proc_kg']
+        bus = s15_bus('c', a) - a['bus_kg_per_head'] * (a['heads_baseline'] - heads)
     # payload power above the 6-head baseline and star-tracker differences cost power-subsystem mass
     # (the imager keeps the allocated star trackers and has no event-camera heads)
     d_adcs_kg, d_adcs_w = adcs_delta(dz, a) if kind != 'I' else (0.0, 0.0)
-    d_power_w = a['head_power_w'] * (heads - 6) + d_adcs_w if kind != 'I' else 0.0
+    d_power_w = a['head_power_w'] * (heads - a['heads_baseline']) + d_adcs_w if kind != 'I' else 0.0
     d_power_kg = a['power_kg_per_w'] * d_power_w
-    dv = 1.10 * sum(lines.values())
-    lines['margin_10pct'] = dv - sum(lines.values())
+    dv = (1 + a['dv_margin']) * sum(lines.values())
+    lines['margin'] = dv - sum(lines.values())
     model = a.get('mass_model', 'S15 bottom-up (trade)')
     pm = None
     if model.startswith('S15'):
         bus += d_adcs_kg + d_power_kg
-        dry = 1.2 * pl + 1.1 * bus
+        dry = (1 + a['margin_payload']) * pl + (1 + a['margin_bus']) * bus
         wet = dry * math.exp(dv / (G.G0 * a['isp_s']))
         used = 'S15 bottom-up'
-        mass_lines = {'Payload (+20 %)': 1.2 * pl, 'Bus (+10 %)': 1.1 * bus, 'Propellant': wet - dry}
+        mass_lines = {'Payload (margined)': (1 + a['margin_payload']) * pl, 'Bus (margined)': (1 + a['margin_bus']) * bus,
+                      'Propellant': wet - dry}
     else:
         pm = PM.estimate(pl, dv, a['isp_s'], model=('interp' if model.startswith('auto, interp') else
                                                     'auto' if model.startswith('auto') else model.split()[0]),
-                         extra_bus_kg=d_adcs_kg + d_power_kg)
+                         extra_bus_kg=d_adcs_kg + d_power_kg, c=PM.margins(a))
         bus, dry, wet = pm['bus_nominal_kg'], pm['dry_kg'], pm['wet_kg']
         used = f"workbook, {pm['model']} ratio {pm['ratio']:.2f}"
-        mass_lines = {'Payload (+20 %)': pm['payload_margined_kg'], 'Bus (+10 %)': pm['bus_margined_kg'],
-                      'ESA system margin (+20 %)': pm['system_margin_kg'], 'Propellant (+2 % residuals)': pm['propellant_kg']}
-    return dict(kind=kind, head_kg=m_head, camera_kg=cam, payload_kg=pl, event_payload_kg=(heads * m_head + PROC_KG) if kind != 'I' else 0.0, bus_kg=bus,
+        mass_lines = {'Payload (margined)': pm['payload_margined_kg'], 'Bus (margined)': pm['bus_margined_kg'],
+                      'ESA system margin': pm['system_margin_kg'], 'Propellant (with residuals)': pm['propellant_kg']}
+    return dict(kind=kind, head_kg=m_head, camera_kg=cam, payload_kg=pl,
+                event_payload_kg=(heads * m_head + a['proc_kg']) if kind != 'I' else 0.0, bus_kg=bus,
                 dry_kg=dry, wet_kg=wet, power_delta_w=d_power_w, power_delta_kg=d_power_kg, adcs_delta_kg=d_adcs_kg,
                 propellant_kg=wet - dry, dv_ms=dv, dv_lines=lines, mass_model=used, mass_lines=mass_lines, parametric=pm)
 
@@ -126,7 +147,7 @@ def cost_quickcost(scs, dz, a):
     lines['Ground systems (6 %)'] = 0.06 * sat
     for s in scs:
         key = (names[s['kind']] + ' launch (rideshare floor)') if len(scs) > 1 else 'Launch (rideshare floor)'
-        lines[key] = DC.launch(s['wet_kg'], a['launch_factor'])
+        lines[key] = launch(s['wet_kg'], a)
     lines['MO&DA (5 % per year)'] = 0.05 * sat * dz['mission_years']
     return dict(total=sum(lines.values()), lines=lines, model='NASA QuickCost 5.0 (2004 $ x %.3f)' % k, inputs=inputs)
 
@@ -139,23 +160,24 @@ def cost_arney(sc, dz, a):
     names = {'A': '', 'C': '', 'I': ''} if len(scs) == 1 else {'A': 'Combined spacecraft ', 'C': 'Watcher ',
                                                                'I': 'Imager '}
     lines = {}
+    mp = 1 + a['margin_payload']
     for s in scs:
         pre = names[s['kind']]
-        bus_m = s['dry_kg'] - 1.2 * s['payload_kg']
-        nr, t1 = DC.bus_cost(bus_m)
+        bus_m = s['dry_kg'] - mp * s['payload_kg']
+        nr, t1 = cer(a, 'bus', bus_m)
         lines[pre + 'bus development (NR)'] = nr
         lines[pre + 'bus flight unit'] = DC.units(t1, 1, a['learning_curve'])
         if s['kind'] != 'I':
-            nr, t1 = DC.instr_cost(1.2 * s['event_payload_kg'])
+            nr, t1 = cer(a, 'ins', mp * s['event_payload_kg'])
             lines['Event-camera payload development (NR)'] = nr
             lines['Event-camera payload flight unit'] = DC.units(t1, 1, a['learning_curve'])
         if s['kind'] in ('A', 'I'):
-            nr, t1 = DC.instr_cost(1.2 * s['camera_kg'])
+            nr, t1 = cer(a, 'ins', mp * s['camera_kg'])
             lines['Crater camera development (NR)'] = nr
             lines['Crater camera flight unit'] = DC.units(t1, 1, a['learning_curve'])
     for s in scs:
         lines[names[s['kind']] + 'launch (rideshare floor)' if len(scs) > 1 else 'Launch (rideshare floor)'] = \
-            DC.launch(s['wet_kg'], a['launch_factor'])
+            launch(s['wet_kg'], a)
     lines = {k[0].upper() + k[1:]: v for k, v in lines.items()}
     hw = sum(v for k, v in lines.items() if 'aunch' not in k)
     lines['Operations'] = a['ops_fraction_per_year'] * hw * dz['mission_years']

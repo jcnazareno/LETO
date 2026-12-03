@@ -26,30 +26,39 @@ EKPO_PAYLOAD = 9.5
 M_OTS, M_BUS, M_PL, HARNESS, M_SYS, RESID = 0.05, 0.10, 0.20, 0.05, 0.20, 0.02
 
 
-def _ratio_trailblazer():
-    dry = 210.0 / (1 + (math.exp(1000.0 / (225.0 * G0)) - 1) * (1 + RESID))
-    return ((dry / (1 + M_SYS)) - 20.0 * (1 + M_PL)) / (1 + M_BUS) / 20.0
+DEFAULT = dict(m_pl=M_PL, m_bus=M_BUS, m_sys=M_SYS, harness=HARNESS, resid=RESID)
 
 
-def _ratio_ladee():
-    return ((240.7 / (1 + M_SYS)) - 49.6 * (1 + M_PL)) / (1 + M_BUS) / 49.6
+def margins(a):
+    """Margin and harness rules from the assumptions (defaults = the workbook values above)."""
+    return dict(m_pl=a['margin_payload'], m_bus=a['margin_bus'], m_sys=a['margin_system'], harness=a['harness_share'],
+                resid=a['prop_residuals'])
 
 
-RATIOS = {'Ekpo': sum(EKPO.values()) / EKPO_PAYLOAD, 'Trailblazer': _ratio_trailblazer(), 'LADEE': _ratio_ladee()}
+def ratios(c=None):
+    """Reference bus/payload ratios, back-calculated from each mission with the same margin rules."""
+    c = c or DEFAULT
+    dry_tb = 210.0 / (1 + (math.exp(1000.0 / (225.0 * G0)) - 1) * (1 + c['resid']))
+    return {'Ekpo': sum(EKPO.values()) / EKPO_PAYLOAD,
+            'Trailblazer': ((dry_tb / (1 + c['m_sys'])) - 20.0 * (1 + c['m_pl'])) / (1 + c['m_bus']) / 20.0,
+            'LADEE': ((240.7 / (1 + c['m_sys'])) - 49.6 * (1 + c['m_pl'])) / (1 + c['m_bus']) / 49.6}
 
 
-def anchors():
-    return [(EKPO_PAYLOAD, EKPO_PAYLOAD * RATIOS['Ekpo']), (20.0, 20.0 * RATIOS['Trailblazer']),
-            (49.6, 49.6 * RATIOS['LADEE'])]
+RATIOS = ratios()
 
 
-def bus_interp(payload_kg):
+def anchors(c=None):
+    R = ratios(c)
+    return [(EKPO_PAYLOAD, EKPO_PAYLOAD * R['Ekpo']), (20.0, 20.0 * R['Trailblazer']), (49.6, 49.6 * R['LADEE'])]
+
+
+def bus_interp(payload_kg, c=None):
     """Nominal bus mass [kg] interpolated between the reference missions (see module note)."""
-    pts = anchors()
+    R, pts = ratios(c), anchors(c)
     if payload_kg <= pts[0][0]:
-        return payload_kg * RATIOS['Ekpo']
+        return payload_kg * R['Ekpo']
     if payload_kg >= pts[-1][0]:
-        return payload_kg * RATIOS['LADEE']
+        return payload_kg * R['LADEE']
     for (x0, y0), (x1, y1) in zip(pts, pts[1:]):
         if payload_kg <= x1:
             return y0 + (y1 - y0) * (payload_kg - x0) / (x1 - x0)
@@ -62,24 +71,25 @@ def choose(model, payload_kg):
     return 'Ekpo' if payload_kg < 15.0 else ('Trailblazer' if payload_kg <= 30.0 else 'LADEE')
 
 
-def estimate(payload_kg, dv_ms, isp_s, model='auto', extra_bus_kg=0.0):
+def estimate(payload_kg, dv_ms, isp_s, model='auto', extra_bus_kg=0.0, c=None):
     """Returns the workbook's mass breakdown. extra_bus_kg: nominal bus additions outside the ratio
-    (power for extra heads, star-tracker difference), added before the margins."""
+    (power for extra heads, star-tracker difference), added before the margins. c: margin rules (margins())."""
+    c = c or DEFAULT
     if model == 'interp':
         m = 'interpolated'
-        bus_nom = bus_interp(payload_kg)
+        bus_nom = bus_interp(payload_kg, c)
         ratio = bus_nom / payload_kg
     else:
         m = choose(model, payload_kg)
-        ratio = RATIOS[m]
+        ratio = ratios(c)[m]
         bus_nom = payload_kg * ratio
-    harness = (payload_kg + bus_nom) * HARNESS
+    harness = (payload_kg + bus_nom) * c['harness']
     split = {k: (bus_nom - harness) * v / sum(EKPO.values()) for k, v in EKPO.items()}
     bus_nom_total = harness + sum(split.values()) + extra_bus_kg
-    pl_m = payload_kg * (1 + M_PL)
-    bus_m = bus_nom_total * (1 + M_BUS)
-    dry = (pl_m + bus_m) * (1 + M_SYS)
-    prop = dry * (math.exp(dv_ms / (isp_s * G0)) - 1) * (1 + RESID)
+    pl_m = payload_kg * (1 + c['m_pl'])
+    bus_m = bus_nom_total * (1 + c['m_bus'])
+    dry = (pl_m + bus_m) * (1 + c['m_sys'])
+    prop = dry * (math.exp(dv_ms / (isp_s * G0)) - 1) * (1 + c['resid'])
     return dict(model=m, ratio=ratio, bus_nominal_kg=bus_nom_total, harness_kg=harness, subsystems_kg=split,
                 payload_margined_kg=pl_m, bus_margined_kg=bus_m, system_margin_kg=dry - pl_m - bus_m,
                 dry_kg=dry, propellant_kg=prop, wet_kg=dry + prop)

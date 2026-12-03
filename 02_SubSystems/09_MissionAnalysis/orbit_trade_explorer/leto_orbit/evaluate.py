@@ -135,6 +135,7 @@ def evaluate(design, arch_id, cfg, fidelity='screen', log=None, need_ft=None, ea
     att, att_src = attitude_urad(design, a)
     dz = dict(design, n_heads=n_heads, f_number=design['focal_mm'] / design['aperture_mm'],
               watch_years=W, imaging_years=Ti, mission_years=M, centroid_px=a['centroid_px'], attitude_urad=att,
+              centroid_floor_px=a['centroid_floor_px'], centroid_cap_px=a['centroid_cap_px'],
               orbit_knowledge_m=a['orbit_knowledge_m'])
     loc = G.localisation(design['h1_km'], design['focal_mm'], a['centroid_px'], att,
                          a['orbit_knowledge_m'], a['emission_max_deg'])
@@ -146,11 +147,17 @@ def evaluate(design, arch_id, cfg, fidelity='screen', log=None, need_ft=None, ea
         ifov2 = det['pitch_um'] / design['imager_focal_mm'] * 1e3       # urad
         img = G.imager_checks(design['h2_km'], ifov2, design['imager_aperture_mm'], det['nx'], det['ny'],
                               a['sun_min_deg'], loc['edge_km'], a['imager_wavelength_nm'],
-                              a['off_nadir_deg'])
+                              a['off_nadir_deg'],
+                              dict(refl=a['rad_refl'], tau_qe=a['rad_tau_qe'], eband=a['rad_eband_wm2'],
+                                   lam=a['rad_lam_nm'] * 1e-9, smear_px=a['rad_smear_px']))
         img.update(ifov_urad=ifov2, detector=design['imager_detector'], pitch_um=det['pitch_um'], nx=det['nx'], ny=det['ny'],
                    f_number=design['imager_focal_mm'] / design['imager_aperture_mm'])
         # crater confirmation uses the worse (radial) pixel scale at the steering limit, not nadir (review finding 4)
-        dz['gsd_conf_m'] = max(img['gsd_steer_radial_m'], a['archive_gsd_m'])
+        # diffraction blur widens the effective pixel scale relative to the optics behind k = 3.5 (replaces DIFF)
+        r, r0 = img['airy_ratio'], a['optics_ref_airy_ratio']
+        img['optics_factor'] = max(1.0, math.sqrt(1 + r * r) / math.sqrt(1 + r0 * r0))
+        img['gsd_effective_m'] = img['gsd_steer_radial_m'] * img['optics_factor']
+        dz['gsd_conf_m'] = max(img['gsd_effective_m'], a['archive_gsd_m'])
     log(f"geometry: {n_heads} heads at f/{dz['f_number']:.2f}, edge localisation {loc['edge_km']:.3f} km"
         + (f", crater-camera GSD {img['gsd_m']:.2f} m nadir / {img['gsd_steer_radial_m']:.2f} m at the steering limit, SNR {img['snr']:.1f}" if cam else ''))
     g_on = cfg['gates']
@@ -167,11 +174,8 @@ def evaluate(design, arch_id, cfg, fidelity='screen', log=None, need_ft=None, ea
 
     # design-only gates first: they need no simulation
     add('FNUM', fnum_violation(design, arch, a))
-    add('HEADS', n_heads)
     add('SNR', img['snr'] if cam else None, limit=a['imager_snr_min'], applies=cam)
-    add('DIFF', img['airy_ratio'] if cam else None, limit=a['diffraction_ratio_max'], applies=cam)
     add('FRAME', img['frame_margin'] if cam else a['ext_frame_km'] / (2 * loc['edge_km']))
-    add('LIFE', dz['mission_years'], limit=a['max_mission_years'])
     pre = summarise(rows)
     if early_exit and pre['failed']:
         log('design-only gates fail (' + ', '.join(pre['failed']) + '): simulations skipped')
@@ -218,7 +222,7 @@ def evaluate(design, arch_id, cfg, fidelity='screen', log=None, need_ft=None, ea
     route = 'own' if cam else 'ext'          # the yield terms of a dedicated imager are those of an own camera
     t_img = W - Ti if ded else W             # dedicated: flashes in the last lag before the end are not imaged
     for c in need:
-        r, hit = SCI.rates(c, dz, route)
+        r, hit = SCI.rates(c, dz, route, a)
         hits[f'yield_{c}'] = hit
         # false pairs (unrelated fresh craters inside the error circle) are subtracted from the true pairs:
         # each one is treated as cancelling a good pair in the energy-diameter sample
@@ -268,8 +272,6 @@ def evaluate(design, arch_id, cfg, fidelity='screen', log=None, need_ft=None, ea
     if separate and len(arch['kinds']) > 1:
         rows[-1]['wip'] = next(d['wip'] for d in AS.ASSUMPTIONS if d['key'] == 'rel_two_sc')
         rows[-1]['label'] += f" ({a['rel_two_sc']})"
-    if a['max_wet_mass_kg'] > 0:
-        add('MASS', sc['wet_kg'], limit=a['max_wet_mass_kg'])
 
     cov_out = {k: v for k, v in cov.items() if k not in ('range_edges_km', 'range_weights')}
     res = dict(arch=arch_id, design=design, repairs=notes, fidelity=fidelity, n_heads=n_heads,
@@ -285,13 +287,20 @@ def evaluate(design, arch_id, cfg, fidelity='screen', log=None, need_ft=None, ea
     if run_ft:
         ft, hit = DET.false_triggers(n_heads, dz['f_number'], v_px)
         hits['false_triggers'] = hit
-        add('G5', ft['per_hour'])
+        fl_day = sci['nominal']['flashes'] / max(W * 365.25, 1e-9)
+        trig_day = ft['per_hour'] * 24.0 + fl_day
+        gbit_day = trig_day * a['trigger_packet_mbit'] / 1e3 + a['watch_overhead_gbit_day']
+        cap_day = a['downlink_mbps'] * a['contact_h_per_day'] * 3600.0 * a['link_efficiency'] / 1e3
+        data = dict(false_triggers_per_day=ft['per_hour'] * 24.0, flashes_per_day=fl_day, gbit_per_day=gbit_day,
+                    downlink_gbit_per_day=cap_day, ratio=gbit_day / cap_day)
+        add('DATA', data['ratio'])
         res['false_triggers'] = ft
+        res['watch_data'] = data
         log(f"false triggers ({'cache' if hit else 'computed'}): {ft['per_hour']:.2f} per hour over {n_heads} heads "
-            f"at {v_px:.2f} px/s")
+            f"at {v_px:.2f} px/s; watch-phase data {gbit_day:.2f} of {cap_day:.1f} Gbit/day")
     else:
-        row = gate_row(spec['G5'], None, g_on['G5']['limit'])
-        row.update(on=bool(g_on['G5']['on']), skipped='not computed: the design already fails another gate or costs '
+        row = gate_row(spec['DATA'], None, g_on['DATA']['limit'])
+        row.update(on=bool(g_on['DATA']['on']), skipped='not computed: the design already fails another gate or costs '
                    'more than the best feasible design')
         rows.append(row)
         res['false_triggers'] = None

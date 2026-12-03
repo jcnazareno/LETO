@@ -205,7 +205,11 @@ function srcText(s){ if (!s) return ''; const full = S.cfg.sources || {}; return
 function renderAss(){
   const el = $('#p-ass'); let g = null;
   let h = '<p class="small">Every number the optimizer holds constant. Edit a value to change it for the next run; <span class="badge tbr">TBR</span> marks values the team has not confirmed. Hover ⓘ for the full reference.</p><table><tr><th>Assumption</th><th class="n">Value</th><th>Unit</th><th>Source</th><th></th></tr>';
+  let tier = null;
   for (const a of S.cfg.assumptions){
+    if (a.tier !== tier){ tier = a.tier; g = null; h += tier === 'fixed'
+      ? '<tr><td colspan="5"><h3 style="margin:18px 0 4px">Model constants (likely fixed)</h3><div class="small">Literature, reference-mission and calibration values inside the model chain. Editable, but change them only to test a sensitivity.</div></td></tr>'
+      : '<tr><td colspan="5"><h3 style="margin:8px 0 4px">Assumptions to tune</h3></td></tr>'; }
     if (a.group !== g){ g = a.group; h += `<tr class="grp"><td colspan="5">${esc(g)}</td></tr>`; }
     const v = S.cur.assumptions[a.key]; const chg = JSON.stringify(v) !== JSON.stringify(S.def.assumptions[a.key]);
     let inp;

@@ -177,6 +177,26 @@ designs that were already evaluated come from the cache.
 The trade reproduction test now restores the trade's own rules (pairs at all located sites, nadir pixel scale) to
 check the model against the trade; with the corrected rules the same 1xA6 design gives fewer pairs.
 
+### Changes of 3 Dec 2026 (evening)
+
+* **Watch-orbit keeping is derived per altitude** (`models/keeping.py`, study `validation/keeping_study.py`,
+  table `validation/data/keeping.json`, figure `validation/keeping.png`). Circular polar orbits from 100 to
+  30000 km were propagated for 1-5 yr with J2, J3, C22, the Earth (6.68 deg) and the Sun tide, with a deadband
+  eccentricity controller. The result is 5.1 m/s/yr at 3000 km (S2: 0-9), 26 at 7000 km and about 200 at 30000 km.
+  Below about 1500 km the LRO-based low-orbit law is larger and is used. Values above 15000 km are indicative only,
+  and the orbit plane is not controlled. The watch altitude range is now 100-30000 km.
+* **Diffraction enters the yield.** The DIFF gate is gone. The confirmation pixel scale is the steered GSD times
+  max(1, sqrt(1 + r^2) / sqrt(1 + r0^2)), with r = Airy radius / GSD and r0 = 1.39 for the optics behind S14's k = 3.5.
+* **Centroiding error scales per flash** as 1/sqrt(signal) from the value at the median detected flash.
+* **The false-trigger gate (MR-005) is replaced** by a watch-phase data check: (false triggers + detected flashes)
+  per day x data per trigger + housekeeping, against the daily downlink.
+* **Removed gates:** HEADS, LIFE and MASS, with their assumptions. Star tracker is free by default. 7 more crater-camera
+  detectors. Fastest crater-camera f-number is f/1.
+* **Every model constant is an editable assumption**, listed below the tuning assumptions as "Model constants
+  (likely fixed)": the S14 relation, rates and Monte Carlo ranges, radiometry, mass-model details and margins, the
+  S15 bus allocations, the cost estimating relations and launch prices. Not exposed: physical constants (lunar
+  radius, GM), the precomputed event-camera detection tables and the coverage grid, which need new simulations.
+
 ## Limits
 
 * Spacecraft mass comes either from the workbook's reference missions or from the S15 allocations. Neither
