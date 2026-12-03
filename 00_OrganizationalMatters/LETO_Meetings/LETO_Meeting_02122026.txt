@@ -1,0 +1,1961 @@
+Meeting in General-20261202_143249-Meeting Transcript
+December 2, 2026, 1:32PM
+3h 35m 30s
+
+Jesse Christian Nazareno started transcription
+
+Niklas Schöttmer   0:03
+Yes.
+Only, and that will determine the minimum thrust, or not, I don't know yet.
+Yeah.
+
+Gordon Hahmeyer   0:15
+Okay, but...
+
+Jesse Christian Nazareno   0:17
+Do you think it's realistic?
+
+Gordon Hahmeyer   0:17
+Do you think it's realistic to have the electrical proportion, or is it completely word out?
+
+Jesse Christian Nazareno   0:21
+to have the electrical proportion or is it completely rolled out?
+
+Niklas Schöttmer   0:27
+I'd be cautious with it, just because, alone with the with the boost orbit boost alone or the lowering, it takes forever in terms of how many orbits, and I'm just not sure that that'll fit with our timeline anyways, because if we require like...
+I know, I don't remember the exact number, but it was like a couple of 100 or thousands of orbits.
+if I'm not mistaken, that we need.
+And that might just be way too high.
+
+Gordon Hahmeyer   1:04
+Okay, so...
+That's good to know.
+Lewis is not in here now.
+You were on the mission analysis as well. Who was the third person?
+Or will it trust you too?
+Okay, I love you too.
+It was kind of chaotic, 'cause I thought he said he was gonna work on it before the weekend, and then he's gonna have the first time on the second one, and I think he ended up answering just yesterday, so I, I generally only...
+looked at the trade-offs again, thinking of what to even put in a matrix for that, for the constellation that we actually do, the two orbits instead of two satellites. So that part, and I think he simulated constellations.
+Right.
+But I, I don't have his data, because it's not on there's no branch on Gitrid yet, right? No, I asked him to commit it and push it yesterday, and yeah, I'm not sure if that's been accepted, unless he committed it on main, I don't exactly know if he probably knows that.
+The man was also digit 3 days ago. OK.
+Yeah, because I was wondering because...
+Last week, we even discussed one of those trade-offs. Would it even make sense to do simulations or calculations and reasoning instead of simulating a bunch of different orbit constellations? Simulations are just simulations.
+In the computer.
+
+Niklas Schöttmer   3:00
+I was, I was actually...
+
+Gordon Hahmeyer   3:00
+Nothing so long.
+
+Niklas Schöttmer   3:03
+I was actually thinking about the trade-off thing earlier. Does it make sense to assume that we have the same instruments independent of?
+The actual constellation of satellites.
+That, where we had, we'd have a baseline on the orbits we need and all that, and sort of assume that no matter what is chosen, there's an optimization path, so...
+Okay, I'm getting ahead of myself. But like the idea would be to say, okay, look, no matter what architecture we have, we're going to assume this set of instruments. That way we can we the architecture.
+
+Gordon Hahmeyer   3:43
+I mean, the two payloads, yes, but they can be either on one satellite or on two separate systems, and that would, I mean, so far we only really talked about the costs, right? So, but I would probably like, I would really put a metrics table and also put...
+
+Niklas Schöttmer   3:49
+Yeah, yeah, of course, of course.
+
+Gordon Hahmeyer   4:03
+In stuff like, OK, so different lounge mass and stuff like this, and...
+
+Niklas Schöttmer   4:08
+Yeah.
+Also failsafe, um, that's actually something, another thing.
+
+Gordon Hahmeyer   4:11
+Yeah.
+This is one example.
+
+Niklas Schöttmer   4:16
+In terms of fail-safe, the two satellites versus one satellite, I think it is actually a toss-up there too, because assuming one satellite, if we have a critical failure, the mission is that's a mission failure. If you have two satellites, we need both for the mission success, so if we have a critical failure, it's also...
+still a mission failure, right? So the one versus two side lattice should be.
+
+Gordon Hahmeyer   4:39
+Yeah.
+
+Niklas Schöttmer   4:44
+And then we got also a toss up.
+while being heavier and more expensive.
+Ohh no.
+
+Gordon Hahmeyer   4:53
+Well, with two satellites, I agree with the reasoning, but I actually think in that regard with reliability, the two satellite case loses, because I think it's standard practice to assume like a 90% success rate. And if you have two satellites, you're going to have two 90% success rates.
+Thing that's...
+
+Niklas Schöttmer   5:15
+Yeah, true, then worse, yeah, but then again, like that, that would be the only case would then be for a constellation. Obviously, we're going to have to include all of the options, but the only real case would be for the constellation, because then again, we have enough redundancy that a failure doesn't lead to critical.
+
+Gordon Hahmeyer   5:32
+We were also pretty short planning in the lower orbit anyway, right? I think that's also like a significant factor, is it even worth it to build a whole other system just for...
+
+Niklas Schöttmer   5:38
+Yeah.
+
+Gordon Hahmeyer   5:44
+Like, how many months was it? Six months. For 6 months. Well, that could be longer. We would probably launch on the same launch vehicle and then just have it chill there for like 2 years.
+
+Niklas Schöttmer   5:44
+I mean, the large, the large, yeah.
+But I think...
+Yeah, but I think the large benefit of having both is that we could do imaging before and after the flashes. So we would be independent of the lunar recurrence orbit.
+
+Gordon Hahmeyer   6:00
+Yeah.
+But I actually don't think that this works because we need a pretty good resolution to image and with that resolution we can't cover the whole moon.
+
+Niklas Schöttmer   6:15
+Okay.
+That's a fair point.
+
+Gordon Hahmeyer   6:18
+We could maybe focus on the regions we think are most active. That would be possible, but I think that increases our complexity significantly. So I think we should rather focus on the main idea of the trade-off instead of looking at these specifics. And the main idea is that
+
+Niklas Schöttmer   6:33
+Yeah.
+Okay, also.
+
+Gordon Hahmeyer   6:37
+each individual satellite is going to be easier and simpler because it only has one payload and it doesn't have to change orbits. But we have to compare to the cost of manufacturing and developing 2 separate spacecraft.
+
+Niklas Schöttmer   6:42
+Yeah.
+Also, a satellite that's in that's for two years in the low orbit is gonna need a lot more to have a budget for station keeping.
+
+Gordon Hahmeyer   7:00
+Yes, but it doesn't have to change the orbit, so it'll probably have less delta V anyways.
+
+Niklas Schöttmer   7:07
+Of course, but...
+Yeah, I mean, I was I was thinking, but in terms of like what kind of failure modes there are and how they affect the mission.
+But I think that could be a way to argue, or a good way to compare.
+
+Gordon Hahmeyer   7:20
+Yep, that's definitely one of the biggest things.
+
+Niklas Schöttmer   7:21
+In terms of.
+And I mean, obviously, I'm thinking more mostly about propulsion, and that's in that case, from my perspective, and assuming a separate imaging orbiter, if there's a propulsion failure, it will be orbiter in a matter of maybe weeks.
+Um...
+And that means that the propulsion failure and that kind of mission is already a mission failure. It's the same for one satellite, of course.
+But it'll spend a lot less time in the lower orbit, so that's probably going to give some images that I'd be able to do.
+Sort of before the failure, if you will, that's what you want to.
+That makes sense at all.
+
+Gordon Hahmeyer   8:11
+Yeah, our main things to look out for are not the details, but it's the satellite mass, it's the satellite reliability, and then it's how much we get out of it compared to the mission objectives.
+Like what is the lowest mass, lowest cost, and highest reliability way to achieve the mission objectives?
+
+Niklas Schöttmer   8:35
+Yeah, yeah, yeah.
+So, we just assume, like, for any for any orbiter of a failure rate of...
+Or, yeah, have a rate of 10%, if you will.
+As a fixed number, and then if it's two, that'll be it.
+
+Gordon Hahmeyer   8:50
+The failure rates we also put in the matrix. I had like kind of want a start of like what we could trade off against.
+Because I think also with two satellites, also the communication part becomes a lot more difficult. For example, if you have to communicate with two different satellites and different orbits, like, also, I think she was stand by, right? Yeah, yeah, you can just, like, but there were other ones I think, yeah.
+But, yeah, that's the question, so they definitely the the payload utilization. I mean, that's the thing they mentioned last week with that that mouse, they, but that's not a that's like not payload utilization is not a trade-off value, that's.
+No, that's preference. But yeah, yeah, does it still not explain there because they already asked about why we would do one satellite and then not use the one camera for the first half of the mission and then not use the second one for the... But it is not a decision criteria.
+
+Niklas Schöttmer   9:57
+Also, the same with your salads.
+
+Gordon Hahmeyer   9:57
+It.
+I mean, I would weigh it low, probably, but I wouldn't just leave it out. But there's an objective reason why this is better.
+Ohh.
+If there's no objective criteria attached, then it doesn't matter.
+Yeah, that's the question. I mean, if you, if you had two satellites, you'd be able to image continuously. This, I mean, maybe these two points are the kind of same thing, just because you always use your camera. Yeah, but this is continuous imaging needed. No, it's not. Then also, it's not a benefit.
+Especially on the structural side, because then it adds that away, um, to if if we're using, mm, two set events.
+Actually, regardless of two satellites, we just...
+Actually.
+Yeah, yeah, that's a good question. I think you can replace operational complexity with reliability.
+And that will be requirement with Mars.
+And...
+That's your two metrics, and this is not this.
+
+Niklas Schöttmer   11:10
+But doesn't it does it not make sense to have that to be separate?
+
+Gordon Hahmeyer   11:12
+And science return is also not the real, because it must be the same if both satisfy the mission. Yeah, that's true.
+
+Niklas Schöttmer   11:22
+Um, does it not make sense?
+
+Gordon Hahmeyer   11:23
+That would only be an issue for you. Yes, Nicholas. Well, having this, so this is the.
+
+Niklas Schöttmer   11:26
+Does that make sense to have Delta V still separate? Because obviously Mars is the deciding criteria for launch. But operationally, I think Delta V is a good indicator of like operational complexity, if you will.
+
+Gordon Hahmeyer   11:36
+Utilization.
+What are the payload utilization behind for a one satellite instead of a two? But I think it's not a real part of the...
+
+Niklas Schöttmer   11:41
+And how dependent we are on the propulsion system, or generally on...
+
+Gordon Hahmeyer   11:50
+be part of the trade-off how complex division is, because we can't know that beforehand, really. That's why we just have to fix, assume the fixed reliability.
+
+Niklas Schöttmer   11:57
+Delta V.
+
+Gordon Hahmeyer   12:08
+Sorry, it's regardless if it's on one or two satellites, right? Because if it, even if it's on one satellite, one, at least one camera is on the music, but you have to also get your terminology straight, monitoring as flashes, not...
+Not can one. Yeah.
+So it would be continuous imaging to be consistent? And then also continuous imaging, is it required by the mission objectives? Wait, let's hang on. Will it be both continuous imaging and continuous flash monitoring? In one spacecraft case, no.
+
+Niklas Schöttmer   12:28
+Okay.
+
+Gordon Hahmeyer   12:47
+In 2 space of cases, yes.
+But.
+
+Niklas Schöttmer   12:52
+How does, how does the constellation approach fit into all that? Like, how would we?
+
+Gordon Hahmeyer   12:58
+Can you put the translation's not in? I think both trade-offs are definitely independent. You can...
+Yes, so deciding between one spacecraft and two spacecraft, and then you can just adding more spacecraft for either option would be the constellation case. On one spacecraft because you have two payloads. How do you estimate yourself with the payload?
+
+Niklas Schöttmer   13:19
+Yeah, good, but I think at a large enough constellation.
+We could make it so at the end would make sense to do it in such a way that one side doesn't do as much science.
+
+Gordon Hahmeyer   13:30
+Yes, then add a fixed term, yeah, for the rest, and then Delta V.
+But it's not big, yeah, for one for one satellite, it's 14 kilograms because of two payloads, roughly for the other one, it's split only 7 kilogram payload.
+Okay, I was like, on the top of my head.
+I mean, if it's not a significant difference between the two of them, it is a significant difference. Seven kilograms is a lot for satellite, because you have to add like...
+800% to account for the rest. So yeah, 14 turns into at least.
+14 kilograms turns into at least 215 kilograms wet mass. Consume consumption be a criterion.
+You have two satellites. Again, I don't think fuel consumption matters. It's the mass that matters. Mass that matters. And fuel is mass. For me, here's one one said that you have to have fuel extra for the orbit transfer and for two, if you would extend the lower orbit, you'd need more fuel.
+
+Niklas Schöttmer   14:29
+Also, fuel consumption depends on the proportion device.
+
+Gordon Hahmeyer   14:43
+Because you have to keep the lower over it longer. Wouldn't this be nice to see as a criterion?
+
+Niklas Schöttmer   14:52
+But that would be as though to read that, not as.
+
+Gordon Hahmeyer   14:53
+It is.
+But again, it's not really a criterion. Both result in some kind of mass, and that's the decision point.
+Yeah. You can just, I mean, you can do, you can run the numbers, how much it's going to weigh. It's just a straight up calculation. Because we don't care about how big the fuel tank is, we care about how much it's going to weigh in the end.
+And, so, every, every, yeah, I do some changes also, like, but assume that we would launch both of them.
+The launcher, for example, that this would be high. Yeah, I think that's a good assumption to make. Yeah, yeah, otherwise the cost might be, yeah, way too high.
+Yeah, I mean, go faster, go to something. Yep, that's a assumption you stated at the start. We assume same launch vehicle.
+Yep, and you have to count every row that you add in this table.
+Becomes like...
+A whole simulation that you have to account for. I will definitely shorten the chair. So, yeah, I think you are, maybe some are just more details for a different point that's already there or something, so yeah, I will, I would focus on on just the mass and the reliability is kind of our decision, yeah, but including it would kind of show what...
+what differences are. So I would guess you are 80% reliability, 90%, 95% reliability.
+At least that's how I would do it.
+Okay.
+And then cost would also be a factor, but cost can be proportional to mass. So, but you can you can account for cost separately. Yeah. So it's cost mass. Well, depends. I mean, with higher large mass, because it's two, so that's, yeah, definitely more expensive.
+And also, yeah, that's a fixed term when going from one to two spacecraft to account for the, you know, development overhead.
+So, that's why cost is an extra term, because cost is dependent on Mars, but if you choose to do spacecraft, you have a fixed cost increase.
+
+Niklas Schöttmer   17:18
+Also, with more spacecraft, the development cost doesn't increase, so that's only a production then.
+
+Gordon Hahmeyer   17:23
+Only increment, incrementally, yeah.
+But, but yeah, with with two separate spacecraft, development cost increases, but if you go to a constellation, then development cost doesn't increase in that in that trade-off, but that's a separate trade-off.
+
+Niklas Schöttmer   17:31
+Yeah, yeah, of course, but if you go beyond...
+
+Gordon Hahmeyer   17:40
+Yes.
+
+Niklas Schöttmer   17:49
+Okay, but again, how do we assess reliability in the constellation case? Because as far as, like, what I'm imagining for constellation would be something where the individual satellite doesn't have to do all the science, essentially. Like, you need like X amount of...
+Tell us minimum to satisfy our admission objectives.
+And in that case...
+The.
+Reliability would depend on.
+how reliable each individual is, which we assume to be 90%.
+but then also how many we need for the minimum.
+The objectives, and...
+
+Gordon Hahmeyer   18:36
+How to change?
+Ohh, where are we saving PowerPoint to? It's on the Teams, yeah, and I thought we also already had, or we just continuing this document for this. I was in the process of uploading it, but I...
+
+Niklas Schöttmer   18:40
+Of how?
+How lucky they are.
+You so I suppose.
+
+Gordon Hahmeyer   18:55
+I mean, adding, we can always adopt it to whatever template, so it's just getting, I'm gonna upload it once I have time, yeah, like I just put everything in, it's not the structure, this is just the draw, yep, everything we just put inside there and then what's going on.
+Customer.
+Everybody can also just add down. I don't care for cohesiveness and yeah, just do whatever you need feedback on.
+And don't spend too much time on it.
+Okay, but...
+Can you work with this mission analysis-wise? Do you need more? There are some problems in there. Yes, I think the cost part probably not. Fine, you can just send me a message. I can give you a number, but yeah, I do.
+I do realize it's quite hard to translate.
+Translate these cases; that's why there are some simulation tools on the repo, yeah, which which might help with that. Yeah, one item I wanted to bring up is that I think we should probably change two of the mission objectives.
+Um...
+I think because they're too specific to...
+To our initial idea and the sort of the system requirements as well.
+Nine and 10, yeah, we the ones that I've added, the ones that I've added 'cause those were only added so that they can address one of the state leaders regarding some, but...
+Yeah, system requirements might change a bit anyways, depending on what we settle. But mission requirements and objectives determine what we decide in the trade-off. Were there any, I'm pretty sure there are solution effectives for the system requirements, or were they not affected by them? By what?
+System.
+not affected but derived from them.
+Can access them anymore.
+I think I forgot my password.
+Oh, reset my password, but there's no option to reset my password.
+You have to try putting us your username, just your term ID.
+I, I also listen to you.
+And is the password not sync with? It's your turn password. Yeah, it's about to. It's your turn password always. I mean, it's changed recently.
+Initially, ohh.
+Just always use your ID. Where was it?
+A change of those breaks.
+It runs slow to the compile.
+For me, I had to be changing the DNS because it won't go through any sites that I want to go through.
+It will let me access Gemini, for example.
+Okay, cool. None of the mission objectives were affected by only the mission requirements. That's where I derived it from.
+Yeah, but I, did you mean in the mission objectives? I, I was first changing two of them. No, that's that's just posted. I suggest you change it now, so that at least, yeah, that's what I was getting at.
+At least we can talk about it. MO002. This more than 306 hours per year over 2 1/2 years. I think this is unnecessarily specific. For mission success.
+Could you in an objective? Yeah, I think it's unnecessarily specific. It should be this. As long as we get the pairs, it should never know how long exactly this one. Yeah, the 002 is important because it covers imaging the whole moon, which is a concept requirement.
+Um...
+In terms of better definitions.
+I haven't come up with a better definition yet, but I would maybe just, so that we don't focus too much on this part, I would just call this out slash remove this 306 hours per year for now, and this also tracks to the mission requirements to MR003.
+which also has the same 306 hours per year. Yeah, it's not...
+Not actually that important.
+Slash the numbers kind of arbitrary.
+That's something we can change right now, or we have to.
+Yeah, since I don't have a better thing, I think I would just change it now to...
+Survey the dark part of the survey.
+So be the dark part of the entire lunar surface with the vent cameras, measurable success criteria, every latitude band including both poles, watched in darkness.
+TB done.
+And then change mission requirement 003 to the mission shall observe.
+To be done of the entire lunar surface and darkness.
+To be done.
+And then the second thing is just a minor revision. So the mission requirement 001 right now it has 30 pairs and 80 pairs for full, but that was actually a kind of number mistake. It should be 40 and 100 for the.
+Um...
+For minimizing the error in the luminous efficiency to.
+Better than it is today.
+Forty pairs and and what and 100? OK, yeah.
+And where those numbers come from, once you have that, it's not limited anymore by the number of pairs slash the relationship that exists. It's now limited by the uncertainty that exists in the
+It's actually limited by the depth of the crater, which we...
+Can't really.
+do that exactly anyways.
+OK, so those are the two fixes to the mission objectives, which is important for the trade-off, but...
+No.
+Was it also possible for a tool to just change the mass, or is it just change the mass? The mass is derived, yeah, but you can.
+You can.
+you can remove that. That's just an optimization threshold. You can change it. You can try disabling it and just uncheck the tick box. And now if you run the optimizer again, it will propose a heavier mission.
+But I can't enter like half the payload or something to see where it comes out, because I saw you also had a delta V calculation somewhere here. Ohh, you, I mean it's fine, right? You're you're true, there's no option to split it into two.
+But honestly, I think that might just be an easy fix.
+That's a good idea. In the code of this tool. Yeah, because this tool is not computing anything, it's just using a database of stuff that was computed beforehand.
+It's down here, 204, yeah.
+Yeah, but that's fire anyway, we're interested in lower, and then for each of it separates, I guess, but yeah, maybe that's, but the numbers are there in the in the simulations already, it's not a big hassle to, yeah, split it, but...
+This visualization doesn't include it yet.
+But that's a good point. I'll send you a version which can separate it both.
+Okay, if there's no like further feedback, I would just, I would just.
+I was still, I wasn't, I didn't really have time to work on the power, but I was wondering generally, it is not, because you guys just also talked about electrical propulsion and stuff, we're planning to only use the power subsystem for...
+Like everything on board except propulsion to rock, so we're not using solar panels to also.
+I don't know, keyboard overt, or should we not to transfer properly? Nikos, do you know on the top of your head how much power draw a chemical propulsion system might need?
+
+Niklas Schöttmer   30:18
+Uh, not on top of my head, but I know where to look up. Give me one second.
+
+Gordon Hahmeyer   30:23
+Yeah, you can just get get back with with that number, then you have an idea, but I would say the mission analysis is much more important right now, yeah, compared to the power.
+
+Niklas Schöttmer   30:27
+Yeah.
+
+Gordon Hahmeyer   30:32
+I was just thinking about it, yeah, yeah, I was just wondering, because technically you can, if it were also part of the proposed system, you can integrate it into GMAT, and we have that section completely empty now, so I was just wondering, yeah, if you would add something there, Nicholas, we have to do it from the start for this.
+Um...
+Or, if we have...
+Fuel, anyway, I would prefer not to do that, yeah.
+
+Niklas Schöttmer   31:03
+I have some numbers around the largest I'm seeing here is about 41 watts.
+
+Gordon Hahmeyer   31:13
+How about?
+
+Niklas Schöttmer   31:13
+But, but I don't think that's continuous.
+
+Gordon Hahmeyer   31:17
+Okay.
+
+Niklas Schöttmer   31:18
+Uh, it was like for operation.
+
+Gordon Hahmeyer   31:19
+Less than follow most big.
+
+Niklas Schöttmer   31:22
+So, I mean, this is this is for solid noise, I believe, um, so...
+I assume that they're normally closing, so that would mean...
+While the promotion system is running, you have to have 41 words continuous.
+And then none for the closed state.
+
+Gordon Hahmeyer   31:43
+And how long would the propulsion system be running at this 41 watts?
+
+Niklas Schöttmer   31:47
+I can give you a number of that, actually. One second.
+That is good.
+The longest is about...
+6000 seconds for insertion.
+
+Gordon Hahmeyer   32:11
+Okay, I think that's enough. The other one is not going to be longer than 6,000. So your worst case is 6,000 times 40. It's probably going to be much lower.
+
+Niklas Schöttmer   32:11
+So.
+Yeah.
+
+Gordon Hahmeyer   32:21
+But that's your worst case. Yeah.
+
+Niklas Schöttmer   32:24
+Yeah, that's also the worst of these three that I've looked at. So the better ones have latching.
+
+Gordon Hahmeyer   32:25
+Interesting.
+
+Niklas Schöttmer   32:33
+What's it called? A glatching?
+Actuators, and then a lot less things like 9 words now, is it 6 words for for large?
+And 7 and 9 was doing.
+Sort of state change, if you will.
+So, can I be not better?
+
+Gordon Hahmeyer   33:08
+So, yeah, one more.
+And.
+Okay, can you now work with that for the trade-off? I think so. Can you get a decision done by...
+We need it before Tuesday, I think. On the weekend. Yep. Sunday latest. Yep. You can also send me your stuff and I can have a look at it on Sunday evening, I guess, or Friday if you have it by then already.
+And, of course, the cost costs of, yeah, I can just also give you that.
+But if you want some numbers right now, I would batch it around 60 million.
+For developing a completely different bus, and if it's only a slight modification, I would budget.
+So, for.
+Let's say the most optimistic estimate, 20 million.
+Yeah, that sounds like, but, but not per case, this is a delta between.
+So like 20 to 60 million extra for the two bus. Oh, okay. Development-wise, yeah.
+I'll probably also change like the formatting, but I can get you some much better estimates if you send me your mouse, yeah.
+And then I have a few things to just regarding the SRR.
+We.
+First and foremost.
+We.
+Be removed.
+Stakeholders is 048.
+completely necessary regarding international planetary protection.
+documenting any biological hazards that could happen that could contaminate, that could cause contamination and affect other missions on the moon merely there because it's under regulatory governance. Other than that, there's something else that could replace it, which is the...
+I think we have the licenses here as well for the frequency bands, which is much more relevant, but is also wrongly, wrongly worded.
+This would then be able to remove system requirement 9.
+Any adjustable system requirement, and...
+Or if you want to completely remove it as a whole, I don't think it will affect the entire thing.
+Except probably the...
+Subsystem with telecommunications or whatever most common.
+But do you know if there is regulation for recording the final spacecraft orbit disposal state?
+I just know everything should be on the cost bar.
+At least I found the documentation regarding. So what? Can you again summarize what you propose changing about the stakeholders? Removing this cost bar thing entirely. Okay. And fixing the frequency authorities part, because at least it would provide something for the one of the subsystems to work with.
+Um, regarding...
+Communication of data, downloading and documenting. Don't we have 004B with the frequency authority? Exactly, so using that and then just changing it to...
+And completely removing 004A. But if we remove 004A, do we track the cost per regulations? Would you need to? I'm not an expert in this. I don't know, but if you propose removing it, then I think it's good to know whether we do need it.
+I'm not an expert in this, but looking at this, it seems like a secondary type of thing to me, and it's not really a priority.
+And Cost Bar is more of a...
+an organization that provides suggestive rules. So it doesn't mean you have to, doesn't mean that the government has to, for example, mandate it as a rule. It's just a suggestive thing.
+And so. Well, it might, there might be some secondary effect that by just maybe we don't get a launch approval from SpaceX if we don't comply with the regulation. Maybe ESA is going to refuse. There should, there are surely more regulations than this, because this is the only one that I've searched so far, and I'm pretty sure there are more than that, which means that this entire list would grow.
+That's true.
+But it would be good to have an inventory of all the regulations which we need to follow, because if we don't know what exists, then we can't follow it.
+This is definitely something that...
+That were.
+Like, how's it called?
+Something that becomes obvious that we just missed regulations that we should have followed.
+For sure, but um...
+Do you think?
+this documentation of biohazardous materials. I think it's kind of, yeah. Right. So surely there are more important regulations. I agree with that. So maybe we can keep it at rewriting 004. I would suggest keeping 0045.
+a 00 for B because that seems much more relevant to me. Keeping that, yeah, but I'm not confident about removing A without having a suitable replacement. All right.
+I think it might be very well the case that Costa doesn't apply at all.
+But there might be other regulations. And if, I mean, if you can tell me that there are no other regulations that apply, then I'm definitely happy with removing it entirely. But until we know, I think we shouldn't remove it.
+I got a comment on top of it. Sounds good.
+Are all of the comments currently resolved? Most of them are tried to resolve. I think there are still some that are unresolved.
+To which I provided a comment to.
+I think one of them I can see here. I also think we need to cut down on text in this table. Yeah, but I think that is all you can resolve that, yeah.
+That was before the revision on.
+And then, where do you plan to add the new truth analysis? Right after section currently 2.3 mission requirements. Then add a whole session, section mission analysis, and then start with
+system design, system requirements.
+Um, I have the template ready, but it's...
+Yeah, yeah, so maybe you wanna copy your comment and add it once I...
+Yeah, that's only one comment. Yeah, yeah, I wanted to do it earlier, but it wasn't working. I'll try again now so we have it fixed. Has anybody else also online made any progress? He wants to share or has questions that need answers?
+I have progress to report on.
+
+Tarik Emre Acar   42:01
+Yeah, I got the questions.
+By the way, is my voice okay, because I'm in like a public space, so not sure, right? So, I took a look at the terminal, you know, analysis stuff, and we can get around the Simscape thing, because I guess it's like an...
+
+Gordon Hahmeyer   42:07
+Yep, that's good.
+
+Tarik Emre Acar   42:23
+Extra tool on Matlab, but there things are pretty crazy easy, so even in like a Matlab script it is okay to use, so that's fine, but it needs like a substantial inputs from you guys, because in the analysis everything changes, right? And if our requirement changes and even...
+Even the blankets stuff changes, so, and also I also tried to look at the maximum minimum requirements, and when I just do that simulation or calculations, the like overall range should be fine, right? But I also wrote you, right?
+Because I took a look at the 200 kilometer, you know, orbit and 260 kilometer orbit, so it also changes, but it is doable, but I need, I guess, more inputs to do that, and I can also come up with the subsystem requirements, right?
+They're pretty much easy, but like I said, it still needs more inputs from like in general.
+
+Jesse Christian Nazareno   43:31
+I have a question, Tarek.
+
+Gordon Hahmeyer   43:35
+On.
+
+Jesse Christian Nazareno   43:36
+The general process would still remain the same. So the only thing that would ever change are your input variables, right? But your number of input variables would probably stay the same as well. So the only things changing are what their values are. Do you have a general template already available to just...
+
+Gordon Hahmeyer   43:37
+The general process would still remain the same. So the only thing that would ever change are your input variables, right? But your number of input variables would probably stay the same as well. So the only things changing are what their values are. Do you have a general template already available to?
+
+Tarik Emre Acar   43:53
+Nothing like you.
+
+Gordon Hahmeyer   43:57
+just change those things. I mean, if the entire general process doesn't change, it's not so critical, right?
+
+Jesse Christian Nazareno   43:58
+change those things. I mean, if the entire general process doesn't change, it's not so critical, right?
+
+Tarik Emre Acar   44:06
+I don't have it particularly, but I got I got a roadmap to it because I use some dummy values too, so in order to just get a number on if this system can, you know, provide sufficient protection.
+
+Jesse Christian Nazareno   44:11
+Okay, because like...
+
+Gordon Hahmeyer   44:11
+OK, for example, I...
+
+Tarik Emre Acar   44:25
+For this mission or not, but I use some donor values for that.
+
+Gordon Hahmeyer   44:34
+I think also we are not at the point yet where we can run a good thermal simulation. You're definitely right about this. But I mean, yeah, laying the groundwork, do as much as you can. And when you're stuck, work on the stuff that you can work on. Like, for example, writing the
+subsystem requirements, making the tables, listing all the components. Of course, the full thermal model is also going to need the component placement, which we don't have yet. And it's going to need some very specific values. But yeah, do as much as you can now. And when you're stuck, leave it as a.
+to be determined input in your simulation slash in your documentation. That way, once we have a better number, you can update your simulation along the way.
+
+Tarik Emre Acar   45:21
+Yeah.
+Yeah, exactly. By the way, do you guys have you guys started to create a presentation or are just working on your individual stuffs?
+
+Jesse Christian Nazareno   45:40
+There is a presentation draft, I would say, PowerPoint in the general channel.
+
+Gordon Hahmeyer   45:41
+So, um, I would say, no problems, but you can generate long.
+
+Jesse Christian Nazareno   45:48
+You can put your stuff there.
+
+Gordon Hahmeyer   45:48
+You can put very good stuff there.
+
+Jesse Christian Nazareno   45:51
+And then I think we'll transfer everything to the template that Gordon has when once he has uploaded it.
+
+Gordon Hahmeyer   45:51
+And then I think we'll transfer every time, um, to, so, once here is uploaded.
+
+Tarik Emre Acar   46:05
+Okay, got it. But I guess the deadline is for next week, right?
+
+Gordon Hahmeyer   46:10
+Yes.
+
+Tarik Emre Acar   46:11
+So, we have to kind of fix something. OK, got it.
+Okay.
+And you guys share all your stuff in both the teams and the GitHub, right? I checked, I checked it up like consistently, but I guess, because I also want to be updated on this.
+
+Jesse Christian Nazareno   46:32
+I...
+
+Gordon Hahmeyer   46:33
+Right.
+Yeah.
+
+Jesse Christian Nazareno   46:37
+Yeah.
+
+Tarik Emre Acar   46:38
+Just 2 sources, right?
+
+Jesse Christian Nazareno   46:42
+I mean, I try to update everything on GitHub, and I also try to merge pull requests from other people on the on on on GitHub as well. Actually, there weren't anyone so far, except one, but I would, as I've also stated last week, suggests...
+
+Gordon Hahmeyer   46:42
+I, I've been checking to update everything on GitHub, and I also tried to.
+On GitHub, as well, actually, I would, as Rosa stated last week.
+
+Jesse Christian Nazareno   47:05
+Putting most of your updates into...
+
+Gordon Hahmeyer   47:05
+Putting most of your GitHub.
+Oh, I've been muted. Okay, thank you. Oh, have I muted you for everyone? I think so. Yeah. Can you, I think you can enable it again yourself. I don't know if you can still me from here, Tarek.
+
+Tarik Emre Acar   47:25
+Yeah, I can hear you. That's fine.
+
+Gordon Hahmeyer   47:28
+Yeah, what do you say, Gordon? I mean, I would take everything from GitHub just because I have at least an LLM that's able to read everything there in the repository just in case it finds anything new because it's kind of hard to understand where the new things are coming from and if there are new things.
+
+Tarik Emre Acar   47:29
+Oh.
+
+Gordon Hahmeyer   47:46
+And so it's quite helpful for me if also everyone. Yeah, I agree. Put it all, everything, put it on your own branch of on GitHub. And once you have something halfway presentable, just put a merge request in. There are some files, mainly.
+the PowerPoint presentation, which makes sense to have on the teams.
+Because then everybody can edit it on the teams, but...
+All of all of the other stuff just put it on it.
+
+Tarik Emre Acar   48:20
+Okay, and for the presentation, I guess we should have a section for every subsystem, right? Not just subsystem, but also we shouldn't stop. For example, me and Alex should work on conops, right?
+
+Gordon Hahmeyer   48:32
+This is a bit difficult, yeah.
+Exactly. It's 15 minutes, so I don't know. I personally believe we don't think we can address all subsystems within 15 minutes. So I would not say that. I would go with what Gordon suggested and just simply providing the, first of all, the introduction to it.
+which includes our mission statements and the added value in comparison to the previous ones, and then stating the mission objectives. And what else was it? I think I missed something. Did you mention the trade-offs? The trade-offs and your analysis, right? Because...
+Yeah, I would maybe batch it.
+Two minutes for introducing into the topic slash showing our mission statement.
+And then...
+Yeah, the mission objectives maybe another 3 minutes.
+Maybe you can also add 2 minutes in between for the stakeholders.
+
+Tarik Emre Acar   49:44
+Yes, so in general, it's like a presentation similar to SRL, right? It's not very complicated.
+
+Gordon Hahmeyer   49:44
+It's probably not.
+Yeah, but it should go further.
+Thank you for being too much, so, and can we already got feedback on that, more content of new stuff than the...
+
+Tarik Emre Acar   49:53
+And.
+Make us a proper.
+
+Gordon Hahmeyer   50:06
+And now, trade-offs, maybe, how long you're gonna spend on this, 5 minutes? I think that's what they're most interested in, right? Yeah, so definitely. I mean, thinking about the feedback that they gave us.
+
+Tarik Emre Acar   50:19
+Yeah, they wanna see the selection criteria.
+
+Gordon Hahmeyer   50:22
+Yeah.
+Should we also use some trade-off of why exactly this orbit hides?
+
+Tarik Emre Acar   50:29
+Finish.
+
+Gordon Hahmeyer   50:30
+Like, should we also?
+Yeah, definitely, so there's like a bunch of different trials just for the orbits, I guess.
+But it said enough, so like 3-3 things there, so...
+On first one or two satellites with separate pillars are combined, then the...
+Mission with.
+all in one, but make it a constellation. We're not thinking about constellations that are...
+Separate pillows, where are we?
+Um, not really, uh, so that's like, that's that's just what the few numbers on, and then, ohh yeah.
+Also, I think when talking about constellations.
+We pretty much only ever need one imager which takes the images. So when talking about constellations, it mainly means multiple event camera satellites. Yeah, and if those include the camera or not. Yeah.
+Yeah.
+That depends on the other trade-off.
+Yeah.
+Well, technically, it sounds a lot more complicated to do orbit transfers on a constellation and then depend on every single of them. But why is it complicated? It's the same procedure.
+It was just the community matter, because then if it doesn't work on one, then you still have the other one transferring to the right orbit. That's the main, yeah, that's the main argument for for having multiple, because then you have more redundant, because I'm the simulation.
+They showed that one satellite would be enough to collect enough samples.
+Adding more satellites then comes down to higher reliability, like higher mission success probability, and having just more samples in general.
+Okay, well, maybe from my side.
+the structures parts.
+Show purpose.
+I think you've already seen the subsystem requirements for the structures part. I reviewed them, yes. Half of them, mainly just everything that's already been calculated for the last budget that you provided in Section 4.
+And those are just initial values. Again, they're also can be used. Exactly. And what else? Right, simulation and analysis. Cannot do that yet.
+And then there comes another part regarding the structures.
+It's the.
+It's always what they find interesting seeing this different type of alternatives in terms of architecture. That's also what I've currently been doing right now. At least what they've stated in the lecture and what I've asked them last week after the session was, how should I continue with this on the structure side? And they said to simply look at the lecture. Oh.
+Thank you. Very helpful information.
+And if you look at it.
+The things that I've done so far is what you will see is, for example, an Excel file regarding morphological matrix, but there are a lot of processes that come before making that, and I've had to include a lot of research on or projects or developments.
+And what I did was I tried to find two similar lunar missions in the same mass category in order to find different types of alternatives and also to get an idea of different alternatives of
+possible structural architecture combinations, including different types of materials as well, which then all contribute them to developing KPIs, or no, not KPIs, but deliverable system functions, subsystem functions for the structures.
+to create a morphological matrix for that, which has already been, which you already can see there.
+The only thing now left to do is to create three to four of these alternatives in order to satisfy.
+Satisfy what exactly?
+They already satisfy basically the deliverable subsystem functions, but now in order to evaluate the three to four alternatives that we would come up with, it would have to satisfy what integrates with the other subsystems in order to find one that's best fitting.
+And then with that, I would at least also be able to create a CAD model of it at the same time, because then we would need that for, would you say, a static load analysis and also vibrational analysis as well.
+I have prepared a VBA script for it.
+Um...
+I don't think it will help very well, though, because it's mostly used for aircrafts, but...
+I, I should think the same should apply for satellite.
+I would probably love to create a new audience for it.
+I don't know exactly about the structure stuff, but I did some of them for satellites in the course. You basically have your cut of the satellite, you load it into your favorite FEM server, create a mesh, and then you get the static loads and the vibration load.
+Yeah, no, my point was that I don't want to waste my time creating a CD model of a satellite that we don't even know how it looks like yet. Yeah, definitely. So what I did was I created a script for it to provide an initial structure of the satellite in terms of basic geometry, like cylinders and boxes.
+to represent boxes to represent the payload, for example, and a cylinder to represent the volume of the launchers, the launchers payload volume limits, and so on, just so we have a general structure of it first, so that when I then input the actual data, so the actual dimensions of it.
+the actual mass and so on, it would be able to just immediately change the shapes by itself.
+via VBA code. That's what has been implemented so far, has not been committed yet to any branch at all, just because I still need to adapt it for astronautical applications.
+But main points, I'm trying to create the process to be as seamless as possible, so...
+I'm not pretty much stuck anywhere. It's kind of the same thing that you have with your things, Eric. You don't have the initial values yet, so that it can run a pretty good thermal simulation. Right now, I also just have dummy things to work with, and as long as I have this general process with me, I'll be interested.
+Make sure that missed the count for something that I don't have to.
+that I don't have to wait for the values for a long time and then start doing it once they're actually there.
+Um...
+
+Tarik Emre Acar   59:07
+Yeah, yeah, I used dummy values to do some calculations or simulations, but I guess if the SRR if you wrote that for the hour, it's like 14.4, that's right.
+
+Gordon Hahmeyer   59:14
+Yeah.
+
+Tarik Emre Acar   59:22
+Ohh.
+
+Gordon Hahmeyer   59:23
+What?
+
+Tarik Emre Acar   59:24
+As far as I can remember, it we used 14.4 as like a power in the Sr. right?
+
+Gordon Hahmeyer   59:37
+Where is your?
+
+Tarik Emre Acar   59:37
+Yeah, because I was OK, so for the bus thermal heaters for the imaging phase or the observation phase, we use 14.4, yeah, for power budget, yeah, I did some dummy simulations and...
+
+Gordon Hahmeyer   59:50
+There, OK.
+Yeah.
+
+Tarik Emre Acar   59:57
+I got like maybe like twenty-six watts or something for, like, for all for protection.
+
+Gordon Hahmeyer   1:00:00
+Yeah, I mean.
+
+Tarik Emre Acar   1:00:05
+That's why I was just wondering if maybe we can...
+
+Gordon Hahmeyer   1:00:05
+Okay, this.
+The numbers on the SRR are like made-up. It's an estimate. It's not a reference.
+
+Tarik Emre Acar   1:00:13
+Okay, got it.
+
+Gordon Hahmeyer   1:00:16
+It's, hey, this might be a nice number.
+What you get as results, that that's what matters.
+
+Tarik Emre Acar   1:00:22
+OK, so.
+OK, I'll just look into that, because it also depends on, like, you know, the material, you know, values, factors, things, so I'll just use some values that I can find from the SRR, and I'll also look at the GitHub and do some simulations or simulations, and...
+If I don't have the value, I'll just put some TBD or stuff like this, and I'll let you guys know.
+
+Gordon Hahmeyer   1:00:58
+Yeah.
+Yeah, my idea was kind of the same. So I developed basically what's inside this black box and tried to adapt it in a way that it accepts any possible values as input so I can get the results that I need in the end.
+
+Tarik Emre Acar   1:01:18
+Yeah, exactly, yeah, yeah, by the way.
+
+Gordon Hahmeyer   1:01:22
+And the speaking of which?
+Yeah.
+
+Tarik Emre Acar   1:01:27
+Yeah, I was just thinking out loud. We maybe we could also meet up before Wednesday next week, but we're not presenting next week, so I guess that should be fine. But we will submit next week, so maybe we should talk about it before we submit the presentation.
+
+Gordon Hahmeyer   1:01:47
+Yeah, I'm down for it anyways.
+Yeah, I'm also think it's a good idea. But from what I'm hearing from you, you did a lot into looking into the stuff and making it modular so you can get right away at work when you have more complete stuff, right? Right. Maybe it's smarter if you get together with mission analysis and support.
+in getting the mass estimates right, because mass is a big factor. And you now have a lot of ideas about references, and maybe you can use that knowledge to help in the trade-off. Yeah, so as kind of the mass budget estimate that's on the...
+SRR is super.
+Because, I mean, we know the payload mass, so it differs, and then the bus, is it just the factor? That's just extrapolated from the payload.
+Yeah, so, but, but it's a rough estimate, so if, if you can come up with a better estimate, it would actually be a nice, because we could just like change it in this part and change the mountain. OK, because the data that I have right now is specifically for two different satellites of the same category, so...
+Let me ask you, would I be able to use their their last budgets as estimates to be able to give it to them? Definitely.
+One of the smart one, for example, from the ASA, I've read that it contains new technologies, which is basically one of our satellites using an event camera. It's not a new technology that is said. And the other one is the NASA Lunar Trailblazer, which is used to measure, I believe, the...
+gravity fields on the afternoon, it was way back in 2002, no 2003. But those are the only values that I have right now from them. The other values that I have are mostly data sheets coming from NASA's SOA.
+Which is kind of nice, actually, because it gives me an entire data of materials they've analyzed for space applications, but it's way too large, way too large.
+Yeah, to be honest with with dry masses, I only ever, like, on the CubeSat level, it's kind of easy if you look at ready, like, off-the-shelf buses, and you just know your payloads and then you just select one, but we're bigger than right where are we?
+Still CubeSat size, we're not we're not nearly CubeSat size that the current design.
+But if we would separate payloads, would we be just so? Where is the CubeSat size way smaller than? I mean, the CubeSat? The Lumio, the Lumio is a, that's a CubeSat. It's A 25 kilogram CubeSat.
+I think it's 16 U cube, so that's the reference for what is what is design. Can we match this? Gonna be hard. Payload is already, the camera that I had in mind is already, I think it was 8 kilograms.
+And you kind of mentioned that 6 or 15 with cameras. Yeah, 6 to 15 of the event cameras.
+Um...
+But hang on.
+This is it is still within the.
+Micro, macro category. It is just about 200 kilograms and 200 kilograms is the separation point for. Was it for micro or macro?
+I'm not sure. I have to look up the table. Because the emissions that I'm relating it to right now is present.
+
+Niklas Schöttmer   1:06:02
+So, current.
+
+Gordon Hahmeyer   1:06:03
+Well, you can still relate it to these machines because everything below 500 is considered a small set in some capacity, but it's right on the threshold between micro and mini.
+Right now.
+
+Niklas Schöttmer   1:06:15
+I think current mass with propulsion and everything is like 260 to 290.
+
+Gordon Hahmeyer   1:06:23
+Yes, I agree. So a single satellite mass, the best estimate I can give you for that would be 215 kilograms.
+
+Niklas Schöttmer   1:06:23
+With.
+
+Gordon Hahmeyer   1:06:37
+If we split it into two payloads.
+It's harder to say, but it's definitely going to be micro-class if we split it into two.
+Two 115 for one big satellite, and if we split it into two, it's gonna be two of 100 each, I guess, yeah, maybe 130 or...
+So these are anchor numbers, you have to still do like all the estimation yourself.
+If you get way off these numbers, I would be surprised.
+But, by refining the mass estimates, which, which you could help, we could get like better decision for the trade-off. Also, the SRR document now compiled, so it should, ohh, ****, put it on the wrong one.
+But while I know now that it works, so you have not edited the SRR since like 30 minutes ago, right? Me, no, it was just a comment. Okay, then I will go ahead and nuke it.
+So how would I do this? And I have the last budgets for both missions and I just simply insert the values to fit what. You can look at how the missions differ from.
+How does it differ from our mission? And then you can see, okay, why is it different? Yeah, I mean, that is already clear, but once I know how they're different, I also know their similarities, and therefore I can use those values to help estimate the...
+Mass budget for certain.
+Uh, units.
+And then what, because what differs then adds to the mass or could decrease the mass rate?
+Well, if you have better estimates of what the two architectures will roughly weigh, then you can make a better decision.
+I mean...
+I would just have to find out.
+exactly what is different between both of them.
+Reduce that part of it.
+obtain the baseline of that mass, and then use that baseline to pretty much add up what is missing still, which is the differences between our missions and the other missions. And that addition would be the mass of the...
+satellite imaging cameras and the event cameras, right? Yeah. Okay.
+And then nothing else. Everything else I can use as a baseline estimate.
+Yeah, you would have to, I guess. Other than that, I mean, you can consider what kind of orbit we're in.
+Because that might change how much the ADCS and the thermal will weigh.
+Okay then.
+You could also.
+If you want to get fancy about it, estimate the size of the solar panels.
+But yeah, that that's that may be even too complex, yeah, complex already, because then you would not need to know the power difference between the two cases, and that's still in the air.
+Yeah, just analogy, how much is it going to weigh? Why is it different?
+And.
+Yeah, what parts are different, what parts are the same?
+And why it doesn't maybe the phone, alright?
+Maybe you can, for example, find one which has a payload that weighs 10 kilograms, and then you can find one that has a payload that weighs 20 kilograms. And then you can see the differences between them and how this could apply to us. I replaced the Sr. in place.
+Can the guys online still hear us? Everything alright?
+
+Niklas Schöttmer   1:11:41
+Yeah, we can hear.
+
+Gordon Hahmeyer   1:11:46
+I've also looked at 2 launchers, by the way.
+Was the.
+Might be mixing up the names now.
+The space exploration, yes, and the are we on the?
+Are we on MLS?
+Was it? I found their user guides online to see what the volume of their accommodations were and what orientations you could store your payload in. Because I think that's one of the important factors regarding the load analysis that we would have to do, right?
+I think how it works with the SpaceX right trim manual is you get a lot of volume. Yeah, but yeah, anyways, because that's still something that I have to show, right, why we choose it.
+It's under.
+The Sr. on the shared analytics right normally was to report guidelines. So it also has most of the text from them on there.
+The way I see it is that...
+Component placement is largely going to be driven by center of gravity. Yeah, center of gravity, propulsion, probably other side of the camera, or like at least at 90 degrees from each other.
+Yeah, so just start with camera, how it looks.
+And then build on top of it, have the send-off mask with the proportion in the middle. Should we also still do trade-offs for cameras? Because you already had like data sheets in the origin as are. I was like, I guess for the event camera, there's no event camera pretty much, but the other one.
+Yeah, in the orbit explorer, you can you can see that you can vary all of the values. Basically, the only thing that's kind of being optimized now is...
+Here on the left side, you can completely... Oh, the custom stuff. Yeah, but in the to escape, this is just a preset. You can change all of these values. This is just one example camera which does exactly this. Yeah.
+There's some argument about, I think another optimal case was using like a camera with twice the focal length and half the pixels.
+The TryScape 200 is just one option which you can buy right now, which would satisfy.
+I mean, generally.
+If we went to a higher orbit with this, because we have a better camera.
+With, like, higher resolution from, yes, would that benefit us better, or would that be too much mass? I mean, you can see that, and you can raise the imaging orbit, and at the very top, you can just double this.
+I cannot double-check the environment.
+I, I thought you could, but maybe you can't.
+Maybe not for every volume, but if you just plug it to 600 and then you set this value to fixed.
+Yeah, just press press on the free, and now you can go over to the camera and you can basically you can just enter this as free instead of fixed.
+Yeah, and now you can, well, the ones you want, so, yeah, who's responsible for the first?
+Yeah, you can just set as many as you want free.
+
+Jesse Christian Nazareno   1:15:53
+You just set as many as you want, please.
+
+Gordon Hahmeyer   1:15:59
+You can also hover them to an explanation of what they are, and once you have set all of them free, yeah.
+And then you will see what kind of camera you need to satisfy this, or if it's possible. Does it say the weight of the payload? Yes, it does. It estimates this based on the...
+It might be on this right side, to be honest, but yeah.
+
+Jesse Christian Nazareno   1:16:34
+You can, but you might do something.
+
+Gordon Hahmeyer   1:16:57
+Perfect.
+And then you can see what you left on free.
+Yeah, I just sent those two.
+It's already, so this is the that wasn't the previous. It hasn't changed. I would have figured that with you. Well, maybe the imaging camera is not properly. Have you set it on, maybe because you have still the trash game selected, maybe you have to go to custom.
+Yeah, yeah, maybe now it works. Let's see. If it doesn't, then that's a bug.
+Uh, it's still the same, but what has actually changed the focal length, change the pitch pixel pitch, uh...
+The do the are these values correlated?
+I only know from astronomy that these are dependent. That's why, for example, I meant you might want to leave the pixel bit fixed because then you might come up with stupid results.
+It's still the same one.
+OK, then maybe that that's fixed for now, but I actually did for the concept definition. I did think I looked at how the E how how the SMAT calculates. Yeah, so it's just the aperture diameter if you give that other change to then. OK, so probably scales off of aperture.
+Yes.
+Okay, that kind of makes sense, right? You cannot just scale up the focal length without anything else, just that like that's not the only factor for the orbit, right? Or can you just, I mean, without changing the...
+Or is there just no camera like that, that would just scale up this, but, but no, if you like...
+If you have the aperture and the focal length 3 and you change that, that's basically the same as just taking the optic off and putting on a different one. Yes, yes. That's why now these two and it looks like it makes some sense, but just leaving that, that's why just leaving the focal length alone on three, I don't think that makes sense, right? Yeah, that's why I why I said.
+You might end up doing something stupid, actually. Yes, so yeah, yeah, but I am sometimes you can do stupid stuff. It doesn't prevent you from doing stupid stuff. Yeah, yeah, of course.
+But.
+Yeah.
+But then, yeah, now the question is, what does it gain us that we have a twice as high orbit? Not much, I think, right? But yeah, I think that's exactly what we also need to put in the trade-off, these numbers. But 300 is already. You might go down to 150.
+It gets a bit...
+Yeah, gets a bit complicated.
+That's off.
+I mean, mess, it's not the mess right now.
+Um, and now you have to have those two fixed, yeah, but yeah, we should have to figure again, alright, no, if you otherwise that would, that's just uh, yeah.
+Did it take the previous message I just now have? So different. I always keep on discard, so I'm wondering why I now have the one I. Only if you hit apply, it will actually change anything. Yeah, but I wanted to discard because I wanted to compare to the 300. Why is it now 200?
+Eight, that's that's interesting. No, it's now 190. Yeah, yeah, now it's 50, but I thought I thought it was already below 200 for this. I think you had you had one apply one earlier where you changed it. You also there's a button to reset to baseline.
+At the very top, yeah.
+Now, every, but also now the fixed values are recent. That's true, and those are, and you have to fix that one.
+There's a there's a check, but you can disable it.
+Yeah.
+Wait, that has to be unfixed, right? Yeah, otherwise I will change it.
+Then the ADCS simulation might not be entirely.
+How come it previously generated 199 kilograms, even now we have this on free, this on free, and this on fixed on this mass?
+Does it is it not consistent on every try? It is not consistent on every try because it is a gradient descent local minimal.
+There's no guarantee for global minima.
+But these are actually the more important values because these tell you why the thing is like it is.
+Also, you have to check, or you always have to check your constraints, because there might be a stupid constraint in there, and then you're optimizing against a stupid constraint.
+But right now it looks like the main problem you have.
+Is the every disk radius?
+The signal-to-noise ratio.
+And the localization is optimal.
+This line image or signal to the noise at the low standard elevation is a bit complicated, but it basically tells you how much.
+How good the illumination is going to be?
+If you have enough light to actually image what you want to image.
+That item might need to be checked independently again because I don't understand it myself.
+But apparently it's...
+It is not a good idea to go below 10.
+This.
+And I'll try to keep the UI similar as possible while adding the option to split it into two. Yep. Yeah.
+I think that would be very valuable. I also, I have a...
+I have a document which walks you through every calculation that the Arbitrate Explorer thingy does.
+I will put it on pocket because honestly I forgot.
+Yeah.
+But just a heads up, that's a bit...
+That's a bit locked, calculation-wise.
+It's, as I said, no single calculation is complicated, but training 50 calculations together.
+Is a long document.
+Okay, so...
+I think we cut off somebody. Does anybody still have something that he wants addressed question-wise or progress-wise? Anything you need feedback on, like something you have to review, like subsystem requirements or...
+Any questions here for the people doing mission analysis?
+Or any idea where the missing people are that we haven't heard from? No, it's Lewis and Alex. Lewis is not really missing though. Yeah, but he didn't say he's not coming today or it being online. That's true. That's an interpretation issue.
+
+Niklas Schöttmer   1:25:48
+No, this is.
+
+Gordon Hahmeyer   1:25:56
+But he has been doing things, yeah, that's true, but we also don't have his things, except, has anybody talked to Alex since last week? That message, that's kind of concerning, like, like last time I think, did she at least read the new messages, 'cause I don't even know that, 'cause...
+I also saw that she was like on unread during the session. She has read my message about the meeting.
+Well, somebody on the first meeting of the seminar when we didn't have the group said she was also going around thinking of switching groups and saying that sometimes she's not available Wednesdays, but she can do a lot remotely. I think she was on a...
+I said that, right?
+I mean, that is, but I just would like to know if the work is getting done, so, yes, that we don't know either, because she is, I should remind you guys, responsible for two things, yes.
+She has quite a critical role.
+Yep.
+Um, Nicholas, are you still there?
+
+Niklas Schöttmer   1:27:17
+Yeah, I'm here.
+
+Gordon Hahmeyer   1:27:18
+I have provided you with some information regarding 2 launchers that I've looked at. I'm not sure if it's going to be helpful information for you.
+
+Niklas Schöttmer   1:27:23
+Yeah.
+
+Gordon Hahmeyer   1:27:27
+But it's only ever there so that you can actually provide reasoning, or in other words, a trade-off analysis as to why, for example, a specific...
+
+Niklas Schöttmer   1:27:37
+Yeah.
+There's also probably more than those two, I mean, in terms of...
+
+Gordon Hahmeyer   1:27:45
+Yeah, so I don't know if the information there that I've found so far are helpful, but...
+All big are the trailers for launchers. I don't think that's too much because you have like the mouse and the... Correct me if I'm wrong, it depends on the... because it is your... you don't really design your... correct me if I'm wrong, but you don't really design your satellite.
+satellites dimension yet until you know your launchers. Sorry, it's also really dependent on your Mars, right? Right, so then it becomes then a choice of which launcher can accommodate that much amount. Yeah, you can just.
+
+Niklas Schöttmer   1:28:30
+Yeah, I think we mostly...
+
+Gordon Hahmeyer   1:28:33
+Yeah, we're not gonna be limited by mass; it's gonna be a question of availability, yeah, mainly in cost, and I can tell you from experience.
+
+Niklas Schöttmer   1:28:33
+I mean...
+Yeah.
+
+Gordon Hahmeyer   1:28:46
+A lot of satellites get designed without a launcher in mind. OK. Yeah. For example, the event set from the Chef Spacecraft Systems was designed without the launch. The Move 3 from Tom was designed without a launch. And also the new lead.
+
+Niklas Schöttmer   1:28:52
+As.
+
+Gordon Hahmeyer   1:29:06
+To near know the Lumino, the Lumio mission that still doesn't have a launch. I mean, that's true, yeah, for most, like you notice the small ones build even for me. You can design a whole satellite without knowing the launcher, so it doesn't become surprising that's for the launcher in general, no, no, for these normal satellites, not.
+
+Niklas Schöttmer   1:29:18
+FS.
+
+Gordon Hahmeyer   1:29:26
+Thank you.
+
+Niklas Schöttmer   1:29:27
+If it's small enough that it can be accommodated by a common launchers, there's no point in trying to optimize it for any single one.
+
+Gordon Hahmeyer   1:29:28
+Which is of even producing the hardware, yeah, in companies and not having to switch to the launcher because one doesn't exist anymore, yeah, also these things can launch like 20 tons, so yeah, your your tiny fella is not gonna.
+
+Niklas Schöttmer   1:29:47
+Yes, but...
+
+Gordon Hahmeyer   1:29:48
+with a bunch of other stuff. Because in my mind, my thinking was find out which launchers are there, look at their accommodating payload, and then look at our mass and also volume estimates and see if they're able to fulfill that design driver. And then from there, you can. But is there any orbit definition of where we.
+You have to get at least with the launcher, like, ohh, 'cause we're covering, so maybe Nicholas can can say about that.
+
+Niklas Schöttmer   1:30:13
+TLI.
+Yeah, I mean, as we're designing right now, we need the launch to get us to TLI. The question is, does it does the launch do that by itself, or is there another that is either provided by the launch company as well that we design ourselves? That is another option, but...
+
+Gordon Hahmeyer   1:30:28
+T.I. means.
+And.
+Yeah.
+
+Niklas Schöttmer   1:30:37
+We we somehow need to get on that transduner induction trajectory.
+
+Gordon Hahmeyer   1:30:44
+Alright, understood.
+
+Niklas Schöttmer   1:30:45
+That's the main goal, because everything else we can do ourselves, like the, as the mission is laid out right now, we do the capture on the moon ourselves and all the transfer stuff.
+So, yeah, that's a transfer that we need to get to, and that's also what makes it a bit more tricky, because most launchers that are...
+
+Gordon Hahmeyer   1:30:59
+Okay.
+
+Niklas Schöttmer   1:31:07
+Does that in flow right now are optimized for North orbit?
+Um...
+But we need that actually to be for the T.I. that is not necessarily a given.
+Um...
+So yeah, I know that the Falcon 9 has done lunar missions before.
+Um...
+I think also the first launch of New Glenn, I believe, was a Mars mission. So also, I think they also went outside of orbit.
+with Vulcan, I'm not sure.
+Ion 6 is optimized for geostationary as far as I know.
+So that would also blend us well, because that's similar in terms of delta V.
+And other than that, there's not a lot of...
+Good options, I mean, maybe, so it was better now, I don't think.
+So is this a real option for us or any of the Russian ones?
+
+Gordon Hahmeyer   1:32:10
+I don't think that competes with SpaceX anymore.
+
+Niklas Schöttmer   1:32:14
+Sorry.
+
+Gordon Hahmeyer   1:32:15
+I don't think that competes with SpaceX anymore, cost-wise.
+
+Niklas Schöttmer   1:32:19
+Yeah, so they're not really an option. I don't think there's any.
+
+Gordon Hahmeyer   1:32:21
+Yeah.
+
+Niklas Schöttmer   1:32:23
+Code creation in there right now, for good reason, but yeah, so...
+I need pretty much any of the medium to heavy lift rockets.
+10, I should probably be able to do to do that missions.
+But I think what makes sense is to see for which it's sort of fits well into the into the payload range, if you, if you will, like if we fill up.
+Something like, if I can learn very nicely, and in the sense that the mask they can do to TLI is matches our satellite mask mask quite well, that is probably sensible.
+What would make it more sensible than, I don't know, some kind of rideshare stuff?
+Like where they they would launch two satellites or whatever, and one of those are...
+
+Gordon Hahmeyer   1:33:18
+Okay, because the way I designed the Excel was merely from, was merely from the point of view of a structured side, specifically the criteria that I look at is to see what their requirements are in terms of, for example, dimensions, so actual dimensional quantities.
+but also load capability, quantities, and like, what else was there? I don't remember exactly. The other things that we've discussed so far, like the orbit to which it can be launched off to or something.
+that I haven't considered yet in the Excel file, for example. So there's a lot of missing things there. I just wanted to know.
+
+Niklas Schöttmer   1:34:04
+Yeah, that also makes the largest difference generally, because I don't know if you look, if you look at just Falcon 9, the difference between between payload to GTO and to LEO is, I think, like a multiple, like I think it's containing a multiple of the geo mask to GTO mask to.
+Orbit, so that is like critical.
+
+Gordon Hahmeyer   1:34:27
+OK, the other question.
+Driver is not, will our box fit on this rocket? The main question driver is, how can this launcher get us into a translunar orbit? Yeah, I think that would be one of the factors to drive one of the subsystem requirements, right?
+
+Niklas Schöttmer   1:34:41
+Exactly.
+
+Gordon Hahmeyer   1:34:50
+Well, for structures, you're talking about launcher selection, basically, or not for structures? I need to know, basically, not that part of what you guys are talking about right now, right? I just need to know what their requirements are, and yeah, you just can't, what's the launcher?
+And they're not just gonna have a menu for the requirements.
+
+Niklas Schöttmer   1:35:08
+Yeah, I mean that that determines that determines vibrational environment and all that, right? Like launch environment, so you need to.
+
+Gordon Hahmeyer   1:35:15
+Yeah, for structure subsystem, all you need to know who is our launcher. And that launcher has a manual with all of the requirements you need. Right, and that's what I've been looking at. But are you working on selecting a launcher or are you? No, I'm just providing information, so data that is in this user manual.
+Putting them in an Excel file.
+and seeing, putting the different options there, just for your facilitation, Nicholas, because that's not my responsibility.
+
+Niklas Schöttmer   1:35:46
+Yeah, yeah, no, no, no.
+
+Gordon Hahmeyer   1:35:49
+Because I also would need to know on the structural side, because that would also be important for me, not only for the dimensioning, but also for the modeling as well, and the simulation and analysis.
+Yeah, and you will get those values. Okay.
+But it, yeah, we're still stuck on the mission analysis part.
+All right, I guess I'll just leave that alone then.
+Yeah, that's why I was thinking that it might be the best use of your time if you had a bit on the mission analysis mass estimation.
+
+Niklas Schöttmer   1:36:25
+I mean...
+
+Gordon Hahmeyer   1:36:35
+And then once we, ideally before next week, we have decided on how the cell is going to look split or how many. And constellation wise, I think we're considering like one, two, maximum three. How much to do?
+He just typed it right, but also just to be realistic, like...
+Like if one satellite is almost enough, then like the question isn't, do we go for 30? The question is more like, do we go for one or two?
+So, why, why three? Yeah, that just as an option to consider.
+
+Niklas Schöttmer   1:37:19
+Yeah, but doesn't the constellation make more sense if it's a lot more and each one does a lot less individually for the mission, just in terms of reliability?
+
+Gordon Hahmeyer   1:37:21
+This.
+Oh, did he just look at that insert? Yeah, that's true generally for constellations. The problem is that, not really the problem, but...
+The kind of question is launching a swarm of small satellites in lunar orbit.
+
+Niklas Schöttmer   1:37:49
+Of course, yeah, but but that's the outcome we're making, right?
+
+Gordon Hahmeyer   1:37:50
+That that has not been done before.
+
+Niklas Schöttmer   1:37:53
+But that's kind of the argument we need to make, right? We need to show that that is not an not a viable option because it is so expensive and all that.
+
+Gordon Hahmeyer   1:37:55
+Thanks.
+It sounds incredibly expensive because you have to do all the proportion yourself.
+
+Niklas Schöttmer   1:38:07
+To capture it, well, I don't know.
+The capture, yes, not necessarily a TLI.
+I mean, it would only make sense if there's there was a launcher that could get the entire large quantity of satellites at one set to TLI, so something like or something like that, I don't know.
+
+Gordon Hahmeyer   1:38:18
+Yeah, but but the capture and...
+Yeah, but then each of the satellites would have to do its own capture and it would also have to get into the orbit it wants to be.
+because if you have a lot of them, they're probably going to be in the same orbit. So you have to do orbit change maneuvers around the moon. That sounds so expensive.
+
+Niklas Schöttmer   1:38:36
+Ohh, yeah, right.
+
+Gordon Hahmeyer   1:38:42
+Stop.
+
+Niklas Schöttmer   1:38:44
+That is not even, yeah, but that's, yeah, yeah, that's fair.
+
+Gordon Hahmeyer   1:38:46
+I guess, and then we have our one specifically, yeah, or sufficiently enough yet to be able to be compared with other missions. Well, that's the thing, you just look at what's out there, and then you can...
+put it into context. For example, you might find the biggest constellation around the moon is, for example, 3 satellites, and then that's...
+Already, like, it's not a direct comparison, but then we know, okay, more than three has never been done. Why is that? And that's the type of stuff. Okay.
+And there are also not infinite numbers of satellites on the moon.
+It would be like looking at all existing missions which use radar on satellites. Of course, it's a lot, but it's not like an infinite possibility space. You're just looking at what's out there. And in the same manner, you could be looking at, hey, what's out there in terms of missions around the moon.
+And that's what you can compare against. And also you can control into how much detail you go always. So if you have a lot of missions, you don't need to go into detail to everyone. Yeah, that's kind of a problem right now. Yeah, filtering out.
+So if you have a lot, then maybe it's better to look at the bigger picture until you can narrow it down. Okay.
+And ideally by next week we have it never done. Should already have been done this week, but we fell a bit behind.
+Yeah, part, partially on me, I, no, I, I, we, we don't have to still finishing the poster that I had on Monday, which like the simulation, and now, no, I already got a grad, so, so, so, so, I, I, I think it's just pass/fail, so, and then I pass.
+Um, yeah, um, what credits, all the actually, uh, Tarek, you said you were stuck on the thermal simulation.
+
+Tarik Emre Acar   1:40:57
+Oh yeah, mostly last week I just took a look at the design simulation stuff.
+
+Gordon Hahmeyer   1:40:59
+Are you also working on on a on a different system or area?
+You gotta listen.
+OK, have you out back? No, she literally just wants to.
+The whole list.
+
+Tarik Emre Acar   1:41:20
+Also, I guess I can take a look at the hover, but I guess the Maria is already doing a lot of stuff there.
+
+Gordon Hahmeyer   1:41:28
+Oh, at columns, you are in the list, the main responsible though.
+
+Tarik Emre Acar   1:41:31
+I have.
+
+Gordon Hahmeyer   1:41:33
+According to the list here, right, everybody has to have two main responsibilities, so...
+
+Tarik Emre Acar   1:41:33
+I thought.
+Yeah, yeah, I, I'm the second name; you're the first name, so I just, I was gonna say that, but if you need any help or any like supports we can discuss, you can also take a look at that.
+
+Gordon Hahmeyer   1:41:51
+Yeah, you are main responsible.
+From the list.
+
+Tarik Emre Acar   1:41:56
+Pam.
+
+Gordon Hahmeyer   1:41:58
+Um, yeah, we we are also a bit stuck on power, so that's not the, but conos would maybe be interesting, um...
+You can already look into, like, um...
+When, when can we emerge? When can we transmit?
+Kind of split the orbit into different sections. We probably you can find the stuff on the SRR or in like a little little bit in the SRR, just derived from the like mission objectives, and you can you can find some references on the git for for that, but basically splitting into...
+in the orbit into, okay, we probably want to image mostly during on the dark side, monitor, sorry, not image, monitor, monitor on the dark side of the moon, image on the bright side of the moon. And then when do we transmit data? When can we do that? That would be interesting.
+Like, usually, I mean, if you're in low Earth orbit, you can always also have the option to transmit to higher satellites, and then they, like, through constellation, transmit down or directly down. Like, are there any options like that for the moon, for example?
+Not sure. Yeah, that might be a bit more silicon, but for ConOps, it's important to define what happens when in our mission and what other states of our satellite. Like, we have an imaging state, we have a monitoring state. How do these states differ? We need a safe mode. What is important in safe mode for Lunar? All of those
+things would already give us a good idea. If we have a general structure to know, okay, how this is going to look, because thermal is a bit stuck because we're not far enough yet into the design. Same goes with power. CONOPS is a little bit more general, where it's maybe more interesting to look at.
+Hey, how do lunar missions usually do this? And also we already have defined that we have the imaging and...
+
+Tarik Emre Acar   1:44:05
+Yeah, yeah.
+
+Gordon Hahmeyer   1:44:07
+Monitoring.
+
+Tarik Emre Acar   1:44:11
+Yeah, exactly. Yeah, I can take a look at that. Yes, for the end of the weekend, I can put something for thermal, that this is a placeholder. And for conals, maybe I can come up with some stuff that you guys can also read and we can discuss further.
+
+Gordon Hahmeyer   1:44:30
+Yeah, just to get a general idea of how we want the conops to look like in the end, that would be good. And yeah, be sure if you have thermal stuff, just commit it to the git. I did review thermal simulations before, so I know what to look out for.
+
+Tarik Emre Acar   1:44:31
+Yeah, sounds good to me.
+Yeah, alright.
+
+Niklas Schöttmer   1:44:53
+Um, Gordon, quick question to you.
+Because so you're doing orbital stuff, right?
+
+Gordon Hahmeyer   1:44:56
+Yes.
+Right now, I'm looking into the payload side mainly. I'm not doing much of the orbit stuff, but I know about the orbit stuff if you have a question.
+
+Niklas Schöttmer   1:45:13
+But you know, do you know what Gmail can do and what count by account, right? OK.
+
+Gordon Hahmeyer   1:45:16
+Yeah, but um, you, you are the expert for GMAT related stuff. Yep, me and Lewis.
+
+Niklas Schöttmer   1:45:25
+Oh yeah, sorry.
+
+Gordon Hahmeyer   1:45:26
+The customer is responsible there, but yeah.
+
+Niklas Schöttmer   1:45:27
+Okay, I have to get, I have to open my door real quick. I'll be back in 2 minutes.
+
+Gordon Hahmeyer   1:45:32
+But if you have two-minute questions, you can probably answer them. Yeah, perfect.
+Go say.
+Don't do much with, except propagating all this.
+But yeah, the I guess the the mass estimates is kind of the main thing for the changes in all these stuff. I mean, it's just like what we have, and yeah, yeah, this week, if I see it's always better to ignore it if you save the problem, yeah, it's better, it's not the software to do all of those.
+Stuff, it's good for all that, well, good in the quotation marks, honestly, yeah.
+Yeah, so from the payload side, I haven't made any breakthroughs. I've spent stuff making sure that what I put on the git is accurate. As I said, in terms of errors, I wanted to address the mission objectives, one or two, which we kind of agreed upon.
+I will fix that in the...
+In the SRI I just uploaded, I just put in my proposed wording.
+
+Niklas Schöttmer   1:46:51
+Okay, sorry, delivery guy, Kim.
+
+Gordon Hahmeyer   1:46:51
+Based on what we discussed.
+Wait, was it?
+
+Niklas Schöttmer   1:46:56
+Right, because of GMAT, can to what extent can GMAT model propulsion?
+What does it my proportion?
+
+Gordon Hahmeyer   1:47:04
+Um...
+Ohh, we don't even have tanks in here. I thought we had one. There was type of fuel, so like...
+Fuel mass, density, and you can put in temperature and reference temperature and pressure, and then also volume, and you can select a pressure model, and that's basically it.
+In GMAT.
+
+Niklas Schöttmer   1:47:32
+Okay.
+
+Gordon Hahmeyer   1:47:33
+But I think that's honestly still a longer list than for if you would put in power.
+Yeah.
+I guess it just goes from the mass and density and all of it to how long does your fuel last for this orbit or something like that.
+
+Niklas Schöttmer   1:47:55
+So, does it have like a does it properly model proportion as of the?
+The thruster has a force, so that is is it more like, okay, I'm probably gonna need to maintain this orbit I need.
+That X amount of delta V, and then...
+
+Gordon Hahmeyer   1:48:09
+Probably more than a second, but I'm actually not 100% sure.
+Yes, so far I have mostly simulated without fuel at all and then just lower missions and whenever it goes down in orbit it does and just burns.
+And you just use so before then, but yeah.
+I would guess there's not much behind it except for it somehow goes from the mass to how long you can hold your orbit.
+
+Niklas Schöttmer   1:48:46
+OK, OK, OK, because I am considering where it makes sense to try and simulate so the proportion side of it a bit more, but that is obviously very much directly related to the orbit, so...
+I was wondering how much of that treatment already does.
+
+Gordon Hahmeyer   1:49:06
+What I'm also not sure about actually one section about GMAT, the ground station part that would only consider the main body you select in GMAT, right? Because I've also never contact events fall, yeah, to.
+I'm not sure. I would assume probably not.
+Um...
+But maybe, yeah, maybe just Google this, maybe, maybe in one of the newer versions, yeah.
+
+Tarik Emre Acar   1:49:43
+Hi, everyone. I have to leave early today, but for the thermal stuff, the con ops, I'll just add some stuff for GitHub. You can check it out. And for the next week, before the presentation, maybe to meet up, like I said, and I guess we'll be in touch from to for the group.
+
+Gordon Hahmeyer   1:49:45
+Bye.
+
+Niklas Schöttmer   1:49:49
+But.
+
+Gordon Hahmeyer   1:49:54
+Yep.
+
+Tarik Emre Acar   1:50:02
+What's appropriate?
+
+Gordon Hahmeyer   1:50:03
+Meet up as in a day before or the Tuesday, 'cause technically my Tuesdays are pretty packed, so not a date for not the day before, 'cause if we decide to do something, just we might need some time for those changes. Yeah, it's, I mean, so even earlier, you say, so not like the weekend, yeah, Sunday, yes, that's.
+
+Tarik Emre Acar   1:50:09
+Mhm.
+Yeah, I guess I guess we can decide later on.
+You know.
+
+Gordon Hahmeyer   1:50:24
+I would like to address also the Thursdays of academic holidays, so...
+So, it is true, I have no lecture tomorrow, so I can work. It's a holiday, it's an academic holiday.
+Yes, I was glad I don't have to get up at 6:20 tomorrow, so it's...
+Yes, OK, so, but tomorrow is for people to get stuff done, then, yes, probably, probably not to meet most likely again already, yeah, so perfect. Tomorrow we can have a done mission analysis.
+I mean, I do also have to go. What a blessing at the top of the day. But yeah, sure, for the morning. Usually my lecture is only this long, so this is the time I get out of this. That's 1 1/2 hours. That's a pretty long lecture on Fridays. Yeah, that's not accurate. They just.
+
+Niklas Schöttmer   1:51:02
+So.
+
+Gordon Hahmeyer   1:51:21
+It's labs and it's usually a block somewhere, but we get an e-mail like 2 days in advance when it is. Yeah, but it's way shorter, like 2 hours maybe. If I haven't told you already, I committed 2 files next to the orbit, explo HTML on Git. I pulled it from origin and committed it to my branch.
+
+Niklas Schöttmer   1:51:28
+Yeah.
+
+Gordon Hahmeyer   1:51:42
+That's where he pushed it in my garage.
+This is quite important, by the way. If you're still working on your branch, please pull from origin and then push in your branch if you still want to work in your branch.
+Just so it stays updated and also clean in terms of comments.
+But if not, because if at some point I did delete a file in the main branch and it's an important file.
+And then you're still looking at it in your branch.
+Yeah.
+OK, so...
+General practice to...
+Rebase often.
+I have feature branches, yeah, 'cause the main point is that the main branch is always updating one.
+Well, if everybody got in PRs regularly, that would kind of fix itself. Oh, um, yeah.
+I mean, just try to do it. It's not a critical thing. I have a contingency plan set for it, just in case something wrong happens.
+But for best practice.
+I made a mistake once.
+Just update your local branches to match main every once in a while.
+Or literally every time you open your IDE. That's also a good idea, but...
+
+Niklas Schöttmer   1:53:21
+Not sure.
+
+Gordon Hahmeyer   1:53:27
+Can't expect people to know how to do skits from the get-go. No.
+I have no further points from my side, by the way. I could maybe reserve a slide in which I could present.
+specifically the stakeholders. That would be cool.
+Should we, so now your slides only go to the machine analysis. Should we still have, like, we set not a slide for every subsystem, but should we have a general slide for what we have so far for subsystems? I think that would be nice because then the last session would be to state that, oh, we're not just stopping and we are actually going to continue doing some other stuff.
+Like, this is what we intend to do. Is that included in the future work? Yeah, wrongly worded. Did anyone have requirements already for a subsystem? Like, should we go? Yeah, we got the structures. I had I uploaded ADCS requirements and Taylor's requirements.
+I wouldn't put the requirements in there, to be honest, because those are gonna be too hard to read, I think, but just say what kind, where you at, like, "Hey, this is the payload we think we're going to use, we use it because of this, and our current challenge is this very short with, yeah, to me, the trade-off.
+Regarding the machine analysis is much more important, yeah, so I guess I also wouldn't make this the main point of the presentation, yeah, like I wouldn't work correct, right, 'cause like, I wouldn't make any sense, these are the options without that.
+About the.
+You on the Sr.
+So, we have to rename it now to report, change the.
+Like different payloads, so on the shared analytics report, there's the stop for mission analysis section, 3.1 decision scope and candidates, 3.2 criteria evaluation.
+Yada, yada, yada, and then you can do the arbitrate and GMAT runs.
+And then in the last section, we basically say, yeah, based on all of this, we select this architecture.
+And then system requirements.
+Yeah, that's how it should have been in the 1st place.
+This is also how a real proposal would look like.
+although they aren't usually as nice as ours. And just to ensure, we have addressed all of their feedback right.
+Their feedback was, hey, it's good, but we want more trade-offs. Okay, that's the main thing. And yes, we skipped the trade-off section, but next time we're going to deliver it.
+Hang on, when is mission analysis prepared?
+Oh, that's not actual content. That's just...
+It looks kind of filled, but all of this is just...
+To do from the report.
+Yeah, I don't know what to do with that feedback, to be honest. I think it was for example, give examples to astrophysics community. Yeah, that was the main part I think that they wanted to elaborate more on.
+Yeah, to be honest, I am having that much with the stakeholders, so if you can fix it, I would be glad.
+The only thing I can do is...
+Make the stakeholder table form better.
+Yeah, another explanation mark.
+I will prioritize the mass budget estimation first, because it will run if you have it by tomorrow evening. Yeah, I guess so. I have two papers right now. I could look for more, but at the same time, I'm also lazy.
+I mean, I could also look into Zoom, but...
+But not, um, wait, what wasn't one of them ground station based?
+No, no, no.
+Um...
+Nevermind, I'll have it look again.
+Like the different options that exist right now, yeah, but this, yeah, one is just telescopes from the ground, the other one is Lumia, was that not?
+Was that not in there? Nearly written, no.
+Anyways, but Lumio is still under development, right? So can I actually use that? Yeah, if you find data, then it's fair game. I think it's face C, critical design review. Didn't they say something that not to use? You cannot depend on their data, as in the outcome of what they measure.
+Like the images and stuff, you can assume that they will be around, yes, but if they have a published CDR, then go for it.
+Because that's valuable, 'cause most of the mission information around the 2000s, yeah, all the machines, yeah.
+Yeah, I also don't know about many lunar.
+No, that's nonsense.
+Are the supervisors even walking around today or what are they doing? I was half an hour late on the mail. Maybe they...
+Maybe they... Because I would be wondering if any groups had a lot of questions this week.
+Yeah, from when I talked to one of my friends, their groups usually had a lot more questions, and they would discuss a lot, but it was mainly like...
+What are we even doing? I don't know what we're supposed to do. These types of questions.
+Yeah, it is to me a bit too flexible and too member dependent, you know what I mean? Yeah, we I also responsibilities to depend on this is really not something we can do within six within one semester. Yeah, we I we also have the same conclusion that it's really messy.
+Like also, like, especially just the amount of tasks compared to page numbers from the final report, like I had this similar.
+Report once, so also like mission analysis, and we didn't even go into the subsystem design, and we still had like something which I think like 120 pages just and stuff for that, so I think they they wanna have, yeah, the report that they gave you some examples already like 19 pages or so, yeah, they they wanna have a...
+great and awesome, super detailed report, but they're not willing to read a big report.
+In, but yeah, you can also keep you keep it short if you need to save space, especially.
+Yeah, shorter.
+Right, there are like some people that want you to describe everything you use in tables, and then you, of course, add like double the pages, yeah.
+It okay.
+We can always just start aggressively cutting stuff to make it fit. Yep.
+And then that's on them.
+Get all.
+Yeah, there you go, can have my dogs too.
+Okay, does anybody still have anything we need to discuss in the team? Otherwise, I think it makes sense to just call the meeting quits here and rather dedicate more time to focus work.
+I have nothing else to do, someone said.
+Okay, I am available still today if we want to do like some trade-offs, but...
+Other than that, I think we don't have much to discuss right now. So it doesn't make sense.
+Does anybody have questions to the supervisors? We can go and find them and ask them.
+If...
+
+Niklas Schöttmer   2:03:45
+No, not for me.
+
+Gordon Hahmeyer   2:03:48
+Okay, I think we, we it would be good if we ask them about what do they actually expect for this presentation, just so we can get our expectations aligned again. If you were a list of comments, how much they actually want from what for it, or, yeah, did you ask them today?
+No, but you just like, OK, no, I asked as well what they expect to be younger, and then they said, "I didn't know."
+That's pretty broad. Yeah, I mean, you have again with the list, and we can show them times, yeah, we can show them, we can show them our proposal, yeah, yeah, yeah, that that would be good, and also, I don't, how are we supposed to learn stuff if just, yeah, do whatever you want, this way to...
+
+Niklas Schöttmer   2:04:33
+No.
+
+Gordon Hahmeyer   2:04:36
+Chill, so...
+I VA all of its control has no problem.
+Yeah, yeah, more, more.
+I think you could make a better space mission if you had better guidance, especially for people who are not super into this stuff already. They can make the justification that we're supposed to do it this way so we can learn from our mistakes and stuff like that. I mean, we are learning from our mistakes.
+I had one with zero presentations at the beginning, and they just let you off. Oh, I have talked to this with other people as well, and they all got presentations. I mean, they are a total waste of time. Yeah, but on these ones, like if you've done other lectures in a similar direction, then like...
+Guess that helps, but I was assuming I had, like, before that I had zero experience with actually, I don't know, tuning machine learning model and stuff like that, and so I was like completely thrown in cold water, and basically, like, right now.
+Yeah. Yeah.
+I, I'm fine with this, but also I have done this before, so, ohh, I haven't, yeah, it's really, it's really unfair, like...
+So, I'm just curious about the other progress of other groups. I, I heard that. I think the East Space groups do good with the requirements, but everything that comes to simulation, I'm not sure, 'cause that we do a bunch of stuff of just like there was like a one seminar is called East Space Seminar, and we have two.
+It's just our observation, but they are just our observation groups, I guess. I heard from a buddy of mine, they have a group of only aerospace engineers, and they got pretty slammed out for writing bad requirements in the SRR. When have we ever dealt with that? I've never had a course in that.
+Yeah, that's also like, if Gorka at least talked about requirements, which she loves to do, that would have been somewhat helpful. In this course, you're just expected to be good at requirements.
+Yeah. Which you just can't expect of people. I mean, I have now played with writing requirements for like 2 years, and, you know, I still know almost nothing.
+I think, I think what they mainly want to see is less of the technical stuff and more of the process, and that's what I feel like what they want to see.
+Yeah, but but again, the group for my buddy that he said he they got really slandered about writing ****** requirements.
+And our requirements were definitely fine, but only because I know what they're supposed to look like, roughly.
+Slash, we have pretty good.
+I don't think so. I mean, everything I'm reading from their lecture slides, that's exactly why I don't find the lecture present. It was for me a waste of time because that time could have been used for some more. Hello, hi. Oh, we were actually just going to ask you a question.
+Um, as we didn't really know, what do you really know?
+So, we kind of came up with a structure of how we could present it, and based on what we've had so far, but also added on top what we are currently what we've had so far in the SRR and what we are doing right now, so that would be providing for some introduction regarding the the mission description.
+Admission so far, I mean the added value of our mission and stating the mission statement for it.
+providing very shortly the stakeholders related to it, moving on to the mission objectives. And then I wouldn't say mainly, but focusing a lot more of the dedicated time slots that we have in 15 minutes to this trade-off of the...
+Sorry, the mission analysis, yeah, the mission level, not the sub system level, but yeah, the top level, 'cause that's what you guys also got some feedback last week in the SRR. We don't exactly know what to do after that, if we should present maybe more that has already been currently.
+Then, after the SRR between sub-teams, some system, and also explaining the...
+I think this part of the presentation is for example, OK.
+72 months.
+as well.
+You were mentioning the mission. What was the first thing you would like to present? The mission description? Science introduction. Yeah. So you're not talking about like the abstract that we gave you at the beginning. That's not really. It's more of like because he said Professor Golkar will be there. He hasn't been following each.
+
+Niklas Schöttmer   2:10:18
+Mmh.
+
+Gordon Hahmeyer   2:10:35
+To you, right, so it would be nice to give them context on basically why, because that was also part of the abstract that we have an added value to previous machines, and that level just wanted to explain very shortly this context.
+So, context is basically.
+Yeah, that sounds good.
+And that's.
+I was about it with the questions, right?
+You, you were gonna refine the the trade-off later. Yeah, maybe you can you can ask if...
+Yeah, if it makes sense or what you should focus on.
+With the matrix.
+Um, I uh, give me. Yeah.
+Yeah, so, yeah, like the factors that go into the trade-off, we were thinking of, so this is just the example for the either one satellite that we had, or two satellites. We also had a as a trade-off then of a constellation.
+especially for the higher orbit, all that looks compared to 1 satellite. Yeah, and...
+So, like, because last week we basically mentioned the cost so far, I think, so that that's like a factor in, and that's yeah, also like...
+Launch mass in the mass vector, but that doesn't make sense to also.
+But, like, is the utilization of actually being able to use?
+Both at the same time actually a vector, or is this just a choice for us and it doesn't need to be in the trade-off? This last week you mentioned, of course, that mass, if we just do 2 things with the orbit change, for example, like, or do we just weigh that low because, you know?
+But.
+I think it's up to you for you to sign here.
+So I think I would think more, like what are the metrics that you have in your trailer right now? Yeah, some of them are kind of...
+Double, because like the continuous imaging and the payload utilization is kind of the same, but...
+Yeah, and this also is more like...
+Of course, it's a higher mass when you have two, you have to read it, because we do not see it, yeah, make it bigger, it's big enough, probably, yeah, so yeah, I guess some of them are really dependent on each other, 'cause yeah, I mean the architecture is...
+Figure, if you have two different buses, but also, um, yeah, the most.
+So, I guess so, I think it's going in direction, but I think you need to refine your your your quality criteria. Yeah, so what is continuous spin matching for for the?
+If we have two mission parts, we wouldn't think the imaging with both cameras for the timing mission. But how do you measure that in because also what you're doing right now? It's low and high, that's fine for the beginning. But you need to come up with numbers. Yes, it's. How do you measure the image?
+So, reliability, how do we measure it? It needs to be quantitative numbers. Yeah, yeah, yeah, that's, for example, for us, I think that's straightforward, yeah, yeah, so, yeah, we, you were gonna, like, you were gonna try to do a mass budget for it, yeah, based on existing machines, existing, or whatever you call it.
+Looking at the distinguishes, yeah, and then it's, I mean, in GMAT is like the most important input from going into the world, yeah, I guess, and...
+Then, let's talk about the criterion, so let's brainstorm. What are what are criteria or metrics for your for your mission? Ohh, that you were using the canvas to assess the architecture.
+I mean, most importantly, you have the number of buses, right? Because that's what we want to compare if we're going to use one or two or four different number of satellites for the mission. And then we have the mass estimates as well. That's also important to understand, right? And is the number of buses really a metric?
+Or is it a design and the writable?
+So, I suppose it is a design variable, but at the same time, isn't it also a metric that's sort of comparison?
+No, for example, if you have a number of what you mean, probably a number of satellites in the constellation, or what is it? Well, it's kind of the same, but technically you would have to design each subsystem differently to, right, if you did a smaller satellite, you would.
+Probably use otherwise, but you don't need to account for the team pairs, so there was a bunch of.
+So, basically, everything that's on a satellite, but not the payload. OK, we're already talking about it as well.
+OK, so we're not going to spot into our satellites in, yeah, I'm sorry, that's not.
+Okay.
+And then, so what you're saying is that...
+If you have, for example, the frame and the event camera separated, you would need to develop 2 satellites. And there would be the number of passes would be two.
+one-on-one side, one on the other, so it's a different architecture. Thank you, yes.
+And if you have both together, you have one plus, yes.
+Go to beds.
+OK, and how is that impacting your your criteria?
+Is it mass? Is it cost?
+I would say it's probably both cost and loss, but it's, yeah, maybe that's all separate criteria, because it plays in both of those, right? So, for me, yes, and then for me, number of buses is also more designed right, so something that you put into your analysis, you calculate something, and in the end, you get the number for your criteria.
+So for example, you have, let's do an easy example. We have number of satellites, not the buses, but number of satellites. And you're assessing, for example, from 1 to 10 satellites. And then of course, the mass is linear to the number of satellites. So basically you put it in when you're putting in five satellites and you
+I could add something much once I do like this to get my economically, yeah, so that, so that's that's a metric or or a criteria.
+Yeah, yeah, yeah, yeah, that's what I was thinking too, so this is, so for me, for example, I mean, so the best solution, so temporal level would be a criteria.
+Yeah, that you can measure against. Spatial resolution is, for example, like criteria, you can measure against. When we talk about spatial resolution, it depends on the altitude. The altitude would be a design arrival versus something you're putting into your calculation, although I would assume that that's a...
+Different trade-off, 'cause we're also looking at generally for that payload, would this order 'cause we already have like one, like, just would it be better to have that a bit lower or higher, and then we look at the solution within the trade-off?
+Separating the payments. I don't think that is really effective, because we already decide.
+And they all bring different, and I guess even if we changed the camera, so, so we have a higher altitude on the lower one, if it's closer to the other payload.
+Right now, it's a factor of 10 different, right? So, the one already is 3000, so 300. They say one that we get that close, so I agree, however, the best trader to have when all your metrics are connected to each other, yeah.
+And then you can have a look at arrow blocks, for example.
+To show how this training works, so these trains can be, so it would propose doing basically one trade-off for all the factors, and then I would add the other options here as well with like different rules and one giant metrics. So, so right now we kind of look at like three different cases of either.
+Separated payloads or the constellation, like if we had a constellation or a different oversight for each payload separate.
+But, yeah, maybe so, OK, so you're saying, in your opinion, you have 3 videos in your system?
+Trade of analysis. OK, yeah, trade of analysis, and from so, and every trade of analysis is what's going on trade.
+What is it? What is the tradeoff? Um, comparing different alternatives based on...
+what you have for information, right? At least the way I see it is we currently don't know what our system architecture will be. In this case, we don't know how our mission will look like. So we think we, what I thought was that we would look into different missions first of a similar.
+An alert or...
+or a comparable, a comparable description, so to say. And then once we have that, we're able to obtain an idea of how we could structure different alternatives for a mission, right? And then based on that, we compare those or sort of find a specific combination.
+And then we have alternatives, and then we do a turnoff to see which one is which one actually best suits best suits us based on a specific criteria, based on specific criteria.
+Sure, okay, okay, sorry. No, can you try again? Yeah, in the mission analysis part, I don't exactly know how it starts off, but if I were to start it off, for example, I would look at past missions or current missions or it's not happening, right? I would look at their...
+After.
+Mission description, obtain information from that and compare them with each other, or obtain an idea of what could be of use from those missions that we can use in hard ones, not specifically from.
+not explicitly obtaining or copying a mission so we say from one mission, but maybe another mission could also provide something for us that we can use to fulfill our mission, reason our mission statement or the state the mission objectives that we have derived. And then from that, we'd be able to create different
+alternatives based on those conditions. It's kind of like the morphological matrix type of thing. And then from there, we have these three or four alternatives, or maybe even more, I don't know. And then we do a simulation on those mission alternatives missions.
+structure architecture that we have derived the simulation on them, obtain data from them, and then compare them or evaluate them against a criteria that we have derived to show that this to show that this one specific alternative best suits our object mission objectives.
+Or, or are these?
+in comparison to the other alternatives that we have found. That was the case in my mind. So I think starting from having a look at different mission to understand if this is something you can learn from, it's a good approach.
+It depends a bit. I mean, what you're what you're also saying. So, so what you're saying is, like, in learning from these missions, you were coming up with the architectures that you're assessing against each other, right? Right, because I at least cannot see how I can make a completely new one without knowing what is still existing, right?
+So that's, I think, depends where you start. I'm not so sure what to.
+Basically, how you would completely start from scratch is you would look at these different, so these different missions that, so what you would want to learn from, and you would derive the design variables of these missions. So design variables can be, for example, the number of orbits. So if you're comparing missions.
+Perhaps their missions, which is that one orbit, we're having two orbits, so the number of orbits, for example, would be a design arrival, or the number of satellites on an orbit, or the number of satellites in general, so I could make a system.
+for constellation. Then also, of course, you can even go deeper and understand them. OK, what are the arbitrary? So, if it is something that the inclination is kind of important for you, you can also say, OK, if you're a designer, right, what's the inclination? So, you're saying you have one orbit and we are
+How to your and not assessing different informations of this order. You're saying, OK, 90 degrees, 80 degrees, 70 degrees.
+Then, for example, the altitude, it can be the design arrival as well. So, you're saying, OK, if we were designing, we were assessing altitudes from 100 kilometres to 500 kilometres and 100 kilometres steps.
+OK, and this is, I mean, by adding more and more design variables and alternatives, you are increasing your architectures. OK, so let's make a, let's make a, let's make example. So, so let's say we're seeing the audit.
+numbers of orbit and we say, okay, we have one to two orbit. So the alternative is going to be one orbit, two orbit. Then for the difference, you can write it down. So like orbit, numbers of orbit.
+Then you say one and two.
+Then you have the numbers of satellites on an orbit.
+So we say, also I don't even know, it's just an example, one and two. And then you say you're interested in assessing the altitude. So you're saying, OK, I'm interested in assessing 100 kilometres and 500 kilometres. So you have three design variables and each design variable says.
+two alternatives. So how many architectures would you have in total? You would assess would be 2 * 2.2. So that's then I mean, the next step would be, you would derive some, in your case, before the criteria, the literature is called metric or figure of merit.
+which would be, for example, you have the costs that can be the spatial resolution, that can be the temporal resolution, these kind of things. So basically what you're doing, you're feeding your three parameters in an orbit simulation, and you have some information about the payload and these kind of things, and you're coming on for each of these
+Two times 2 * 2 architectures with the numbers, although I guess the resolution is kind of fixed from for mission objectives, like because we need to observe the index, so it needs to put that as a fixed vector, and then by that we selected.
+Camera, and if we change the organization, we have to change the package for the camera, so that's, yeah, so, and then we need to change the maths automatically with it, and so that's why, but that's why I would say the resolution might be not fixed in a way, yeah, yeah, the resolution.
+It's more like, of course, your, your, when your resolution is, and, like, all, all the values for the camera, of course, can change in itself, but in the end, we, like, this is all.
+Field that we see unbound, and we have to see minimum amount of pixel to even observe, but I think that's the point, right? Yeah, that we have these after analyzing or analyzing all of these and having results for for these figures of errors.
+We're able to see what these eight alternatives, what resolution each of them have, and then we're able to understand which one of those could fit. Yeah, yeah, so basically, for all these alternatives, you get the resolution, and it might be the case that some alternatives drop off.
+Where they do not meet your requirement, and the resolution can be, but that's where I'm also confused is where are we using this? I mean, where are these requirements exactly, because we've derived so many right now?
+Are they? I'm just confused how to evaluate it against it. Do we evaluate it against the? This is just generally the mission requirements that we have derived, and it's just specifically that itself.
+I mean, if you're missing requirements, come from your stakeholder analysis and the needs. So somewhere you understood that your spatial resolution needs to be, I don't know, what is it? Do you have enough?
+depends on what exactly you mean with spatial resolution. Yeah, do you need it for flashes or for crater images or for like...
+Batial resolution is a bit ill-defined in this case.
+If you just want an example, localization, and you can see no flashes.
+That would be 1.3 kilometers. Yes.
+Well, the localization of your flash tells you where to look for the greater.
+Hey.
+Different.
+Yeah, for the crater, the imaging resolution would be, if you care about that, it would be 0.9 meters constantly. Yeah, resolutions.
+was just for flashing and brothers.
+It's for flashes and craters, the two camera systems. So 2 compared one for each. Two camera systems, yeah, with potentially multiple cameras.
+Yeah, the flush is still then come on.
+That's the firm camera, yeah. They do operate independently. Okay.
+They're just linked by the requirements. The figures of merits, the ones that we exactly used in order to compare these different alternatives, they're also pretty much derived from our objectives and requirements as well.
+And that's what was missing in the SRR that we submitted to you guys. Yeah, so I mean, you come up with what, so then follow that process. So we have the figure of merit. And then a trade-off is always figure of merit that are in constraint to each other.
+So for example, it costs some performance. Most of the time, it's the case that when you increase your performance, you also increase your cost. But of course, you want to maximize your performance, but you want to minimize your cost. So if you have a two figure of marriage that by optimizing and you're optimizing in the same direction,
+Then you cannot have a conflict of interest, no, or a conflict. OK, so, for example, if you have...
+Ohh.
+And, what do you minimize the things if we want to minimize, and call, and that cost is dependent on the model, so...
+So, for example, numbers of satellites, that's a lot of people. Right now, we're optimizing for minimum mass and minimum cost. If you add more variables, also the matrix kind of explodes in the military. But we're not getting any from the mass. Minimum mass and minimum cost.
+Yeah, but I mean, they track independently.
+Yeah.
+That's enough; we don't need to have other factors better, I guess, so.
+Yeah, yeah, and it's always there when you have like conflict. Yeah, but we're kind of resolving the conflict by setting a threshold for one value, which is detections, so...
+If you, we are maximizing detections and minimizing cost slash mass, yes, but we already or we decide on resolving the conflict by setting a threshold for detections that we want and then finding the minimum cost that defines this threshold.
+That's okay, but we still want to see, like, these different architectures, how they are performing in terms of numbers of observation, and that one, yeah, but then how we were selecting it, I mean, then you get probably a parade and then you, I mean, then you're saying, okay, you would need to have a specific number of observation and everything below is not acceptable, so...
+This is kind of passing your way.
+So, basically, whatever can I help you with that? Yes.
+So, the figures are independent of each other in order for us to sort of. They don't have to be independent, strictly speaking, as long as they are not one-to-one correlated.
+Just not explicitly, because the cost is the best example. So, what if I it doesn't scale linearly with math, but it is correlated, or if we do like, so wait, if I understand correctly, if we do something like an optimization between...
+considering cost and resolution, is that still, it's still related very directly with each other. But it's fine, like correlation is fine, it just can't be like a one-to-one because then there would be component.
+For example, you have observation number for the cost of the number for cost. So your speech book would be here. You want them to minimize cost, you want to maximize your observation. Then every architecture that you're assessing is one of these causes. Then what Oregon says, so you're accepting, I don't know, 27.
+minimum, I don't know, for you, whatever. So you can say a cut here. So basically, these ones are not good enough for you. That's fine in the reasoning. So then it would be one of these. And every cross here would have like a specific, for example, number of orbit would be here, I don't know, two.
+number of satellite would be here one, this one kind of number of orbit, I don't know one.
+Satellite.
+And then what you also can do if you have more.
+Then one figure, I mean, here we have two figure merit, right? Kate, I mentioned that, so if we have more than...
+Two, we can do parallel plots where you have F1, F2, F3. You are maximizing, minimizing depending on that, and you are connecting kind of your architectures in that way.
+So this would be one architecture, for example, this would be another architecture. OK.
+That's another way on how to describe those.
+So for example, this one would be...
+Costs, this one would be an observation.
+What else do we have revisiting time?
+I'm having to observation probably.
+That's the theory behind it. I don't understand the connecting part. The connecting part? Yeah, so much better. Or we can just simply, but then what does that show you? So for example, we have one architecture. Well, that's the first architecture. So here we have a scaling. I don't know from when you normalize your results of what you want.
+From 0 to one, but you can also take, I don't know, costs from zero to 9 million, I don't know.
+Sure, this way.
+So for example, one architecture would have like, I don't know, this kind of cost. And the same architecture would perform in terms of observation like this here.
+The same architecture would perform in terms of the visiting time to this port, and then we're just connecting it. So one line is showing, so this cross here, for example, would be a line in this in this guy in this. So it's kind of like a spider diagram, basically. Yeah, more or less.
+And then the other architecture, for example, I would have like hosts here, observation here, and F figure merit three, what's all over here.
+And.
+And then it's beneficial that you also, for example, costs you want to minimize, right? The recent time you also want to minimize observation, you want to maximize. So what you're doing in terms of maximization, so if you say 1 minus max equals minimum.
+Because they are easier to read when everything is maximized, so we need less. Because then you can easily say, I mean, if you're saying you're maximizing everything, then of course the lines that you have like in the upper part of the plot are your most preferred options because they are mostly maximizing your stuff.
+I think at least what we want to see is that you have at least a few architectures that you're assessing against, and reasonable bigger, but it doesn't need to be that that you're starting with, because if you can somehow justify it like these three or five architectures that were having to make sense.
+Okay, alright, let me see.
+Well, I wouldn't have any further questions on my side.
+The others are online, so I'm not sure, not sure if there's a question online, OK, yeah, so...
+It's getting cold.
+It's a lot better. Right now, my table is just two architectures, and not the rest of them. Yeah, yeah, not high and low. Yes, it needs to be natural. It was just for neutralization purposes.
+Um, but it to put into the uh what we assess here, the next one is to split the.
+The trade-offs, or should it be 1 monolithic trade-off, or like 3 successive trade-offs?
+Because we have three, we have three kind of independent trade-offs. One is whether to split the architecture into two separate payloads. That's the first trade-off. That's independent of choosing how many satellites the constellation should have for monitoring.
+That trade-off is mainly driven by...
+Observing more.
+Adding more satellites observes more. It's kind of independent of if we do it on one or two satellite buses. And then the third is kind of the exact orbit.
+But then that's just an increase of the number of points here, because then... Yeah, but now you're talking about a giant trade-off. And I think by splitting it into smaller components of trade-offs, it would be more straightforward to optimize. So for example, like set one thing...
+in the trade-off for one or two payloads on one set? Exactly, because they're not strictly related. So you're basically just combining multiple trade-offs into one, which just increases your complexity.
+I might be wrong that one giant trade-off is better, but I think presentation-wise and also work-wise, it makes more sense to have. I get where you're coming from. What if these design variables cannot be correlated in a way that with a specific design variable?
+I'm not able to find the results, sorry, with this design variable used in a specific alternative, and then calculating a result for the figure of merit for that, it's not possible because this design variable just cannot provide this a result for this figure of merit, then it would make sense to separate the tree.
+Turn off, OK.
+And these figure of merits in the end are some kind of mathematical equation. And your feed and your design variables are the variables you feed into this equation. And it can be the case that not all of our design variables contribute to a figure of merit. But they don't have to be calculations, right? They can also just be simulation. Yes, yeah.
+Thank you.
+Single patient is in which type you mentioned. Yes, I know what I said verbatim like a while ago.
+Yeah.
+Yeah, I think it still makes sense to do some set.
+I'm also dealing with topic, but for me, it seems reasonable to do a trade-off on separating, so having a trade-off and looking into separating the bug, we have one set and one bus, and then we do another trade-off on the rest of the design. For me, it sounds reasonable, but I'm not that deep in.
+But most of the time you try to have your so that your design variables all address or can all address your bigger American vendor treatment and your results much more strongly.
+It's also easier to put into your report.
+makes for nice aggress.
+At least from what I've seen.
+Thank you.
+Then sentence into the.
+Would you like to discuss the design variables, or would you do already have any? You guys already have any?
+Thank you.
+I think our design variables are pairs, greater pairs, yes, and...
+I'm still on the fence about whether to include mass as its own, as its own metric.
+Or to just use cost, because do we really care about the mass?
+I don't really care, because at the end of the day, the only reason why you're looking at it is because of the cost. Yeah, so I think our metric is cost and median pass, or just a similar pass, expected pass.
+The other, you mean these are variables? No, I mean metrics, metrics, the output variables, this can be directly related from our object, right?
+Most definitely.
+Yeah, so, and for then, then it's easy for the metrics, we decide on, we set the cutoff for pairs, depending on our...
+Objective.
+which right now is 40 slash 100 for success. And we minimize cost.
+And our input variables are now the mass, and...
+Yeah, I'm talking about the splitting it into two cases. Our input variables are basically...
+The mass.
+And...
+And how much spacecraft?
+So, the number...
+The Paris.
+Was it a number of?
+Expected pass, yeah.
+Number of pairs.
+Are we starting from a new or this is just notes at this point, but the red means the ones that we're considering now, right? Yeah.
+And then...
+Yeah, because I think input is.
+Moss. Yep, definitely.
+And input is, let's do inputs in green.
+Yeah, and the stuff we don't use, we just number of buses actually is also an input, yeah, because it's needed for the cost calculation. Number of pairs does that relate with, with, with, should I be more specific, yeah?
+Would a design variable of altitude relate to number of critter curves that can be observed?
+Yes.
+And the big factor for cost too. For cost as well, so altitude, then your mass changes because of paper changes, where you have to hold your altitude, or an animal view, either one of those.
+Yeah, in between, there's a sweet spot of not being too low for the fuel and not being too high for it. That's logical. Because camera, that's logical 'cause right now the only thing I can see being related to...
+I don't see anything right now that can be used as input in order to calculate the number of credit pairs.
+Yeah, that's all of the like. Except maybe launch mask, then it would be related to camera. Yeah, you're right. We should also include as inputs the number of event cameras. Sure.
+Um, as a design variable, so in as input, yeah, yeah.
+And the orbit.
+And actually, that to the...
+imaging and uh...
+I mean, the resolution or imaging in general, because we have monitoring altitude. That's a big import. Should we separate the altitudes? Yeah, yeah, to that.
+Mm.
+So.
+Because we're still going to end up with...
+To different, that's just negative. So, be not able to to create a question really monitoring and imaging together? No, no, they're independent. OK, well, that's then...
+That's one dimension of the alternatives. Actually, the launch mass is not an important.
+That would be a system. No, I mean, this is actually not an input. This is a kind of intermediate result, right?
+Yeah, to me, it's even an output, actually. It is an output, yeah. But it's not a metric that we evaluate, but it is an output. We could make it an output which contributes to cost, so.
+You can just leave cross there. You, you, yeah, you could also just leave it, you just make it yellow as like an intermediate, yeah, yeah, then we can track those as well.
+Yeah, and then you can go ahead and I think remove these all.
+Reliability, let's just fix it at.
+I think the requirement, the mission objective one, that already includes A reliability target. So we assume a reliability, and if this architecture can meet our reliability target, then we accept. If it doesn't, then we...
+Don't accept. Where do you get the reliability of the targets from? Well, we just have to go with what we what we defined. What we defined, okay. And another thing, imaging altitude, I guess you can find that also in other machines and monitoring altitude as well, right? No.
+No, no, they're mission specific. They're mission specific. They are 100% dependent on our problem.
+Anyone look at the images that look at craters or other? So, you would have to create that, there is one, there's one lunar image. I don't think that's specifically looking at craters, but these are these are things we don't need to compare by analogy, not like the mass.
+These are things that come from calculation. All of them? Yeah. Okay. I mean, actually, they are all, pretty much all of these are already calculated in the over trades tool. Yeah. You had open. I mean, these are basically the inputs and outputs of that one.
+This doesn't necessarily need to, 'cause they always have to match, but still get your number of pairs.
+The reliability is not properly propagated into the orbit.
+calculation, simulation, tool leafing, but that would be an easy fix.
+and splitting it up anyways into two and that could be the same step here. To get back to you on where we set the reliability.
+Move.
+I enable transcription, so I don't know if it's actually still transcribing.
+At one point I looked over and I forgot the word I said, but it broke docs instead. I didn't think it's that. I think Gordon said I love you or something.
+That was crazy, but anyways, I think it's quite nice to have this.
+On this.
+It could be really.
+I know.
+All of them.
+And what's number for that? Oh, number of event cameras. It's just all of them and definitely be related to costs. Number of creator pairs, I'm assuming these three, and also number for event cameras contribute. Yep, number of creator pairs, but then do you need the?
+Event camera.
+Focal length and aperture.
+And the creator can focal length and aperture.
+And that's let's keep it for connection aperture.
+It's not a bit of it.
+But then talk length one and two and have different ones, I guess, but...
+Search.
+Um, orbit change, um, would this be a design variable as well as in orbit phases?
+Because we are comparing different, because these are also designed by remote, right?
+But phases, can you elaborate? Well, um...
+Or, yeah, that's still part of altitude, right? Yeah, but then, but then you have the this one, for example, you guys said you would have either one satellite which does an orbit phase orbit change.
+And then if you have two satellites, you wouldn't necessarily have to do that because then you have one at a lower orbit and then you have the one at a higher orbit each doing your own work. These are...
+These, to me, are design variables, but also not design variables, because they're kind of like an architectural thing. Actually, you know, now that I think about it, they're kind of a consequence, right, to this input, the different architectures just entirely. OK, yeah.
+If you have one spacecraft, you have an orbit change. If you have two spacecraft, you don't have an orbit change.
+But yeah, having to do one just changes your mess too, so from from what I've seen in the tool, the number of event cameras and the and the focal length of the event camera, they're related.
+Um...
+And the orbit and the orbit height, so I think it collapses down to a few optimal options which we then then compare.
+So, I, I think there are like...
+off the top of my head, three local optima. So in the end, we would have like 1 spacecraft with an orbit change with six event cameras, one spacecraft with an orbit change with...
+Fifteen event cameras, 2 spacecraft.
+And then, if you want to include a fourth case, 2 spacecraft with different.
+Number, and this, these are the now four sets of inputs which will compute four sets of cost. No, I thought you also had the design variables to give you exactly how much alternatives you have, right? So, in this case, we have one, two, three, 4, or five, one, two, we know that's one.
+One, two, three, 4, 5, 6, 7, eights, and these, I assume, are also these are designed for these months. This would be then to the power of eight, which would be quite a lot of combinations. Actually, your...
+What are you assuming for the amount of allowable inputs for each of these? Minimal amount.
+These are not either or inputs where you can square them. These are...
+Continuous inputs.
+Continuous inputs. Like 0 to 10. Right, exactly. So then you would have ten of those different. So you would have number of event cameras, right, from zero to 10. And so for those represent each single integer of those represent an alternative.
+that you can combine with the others. Yes. That's how I understood it. Yeah, but not all of them are like 0 to 10.
+Oh yeah, yeah, okay then. Yeah, no, no, in general, I mean, but I mean, there could be arbitrarily this. Yeah, I could be like, I don't know. So, your number of buses, if we're only considering one or two, then that's two, then times 10 times, I don't know, X, Y, Z, and then so on. And then that pretty much, because looking at it right now, it's going to reach.
+For sure, quite a lot of combinations that you didn't have to, yeah, and that that's what I'm what I'm saying: we go ahead and we find local optima.
+And then we can compare these.
+That's what the gradient descent algorithm already does. It finds like optimal combinations. For example, we have one satellite bus at 300 kilometers imaging in 3000 kilometers. And do you want to analyze these separately, right, as to different trade-offs?
+With one satellite, and then we are involved with two satellites.
+No, this is 1 trade-off. This is 1 trade-off? Yeah, this is 1 trade-off. So what are these then?
+What do you mean with these? These represent how many satellites that we're considering, right? Well, this is not about the constellation, this is only about splitting the payload. Okay.
+Two completely separate trade-offs so that we don't actually do the whole list for this complete architecture change and not just adding a bunch of the same spacecraft. Yeah, no, that was my question, because we're considering two different ones, right?
+And I was wondering if they're corresponding to these two different types here. And that's what I'm saying. I don't think we have two different. I would rather split these into a set of inputs and then define like a few different ones, a few fixed architectures that we're comparing. Instead of making.
+editing discrete A continuous optimization space because you can knock that out already with with like simulation beforehand. We can knock it down to a few good options and then compare them in this metric evaluation.
+As I realized, if you are using only one satellite, right, it decreases the number of variables that you have by one for this case, because you wouldn't need monitoring and imaging altitude at the same time.
+Because they it would be the same, yeah.
+No, no, it wouldn't. No.
+It would still be two, right? Because 2 spacecraft, 2 orbits. Okay, yeah. It would still be two. I'm like, let's say, 99% confident that there's...
+It doesn't exist in orbital altitude where it collapses into one. Okay. Because it's just... It was so far apart. It's so far apart, yeah. You can't go much higher than the 300 kilometers and still be happy with your optic.
+Okay, well then.
+Yeah, then they're too far apart, the two options. Perhaps we could. Can we shift this to the... Actually, can we delete these two cells first and then match what outputs they're related to?
+I mean, put them somewhere where it's not a table, sure. Yeah, sure.
+Because then it would be much easier to see which input is related to which output or which input can be provided for an output. So you want to always match them then? Yeah, okay. Should we just delete these two? I guess, I mean, launch mass and mass is almost the same. We don't know.
+Just the reliability, yeah, oh yeah, reliability, interesting.
+I think it makes more sense to just assume, put it as an assumption.
+We have to assume a few things for, yeah, we can't model it out also, yeah, like we can just assume 90%. Let's compare this with...
+With.
+with this, because this is how the simulation works right now. We have, we know this. We can assume the maximum emission angle, like this angle of how we can. We can make this assumption. We don't need to like vary it, right?
+You can just assume at sixty-five, the focal length that is free.
+That we already have that.
+Aperture, we already have that.
+This is the number of event cameras. We already have that, this and this.
+They are two options here, but they're really just one. If you can always align them with the right view, that's what the order does, this one.
+You can see there are different grids if you stack them like this or like this. And auto just matches it. So it's really just one input, this one.
+The duration, that's a free input.
+I would also say we can assume this. Well, what's the duration? How long? Yeah. Okay. I would say we fix this because the longer the mission, the higher the risk.
+We can always improve this metric by just going to the right side. Higher the risk of... I mean, longer radiation exposure. Okay. The longer our stuff has to last.
+So, that gives us an output of its reliability.
+Somewhat, if we assume a fixed reliability per year. Okay, because we have to make sure that the camera survives as long as its service operation, right? We have to make sure that the imaging camera...
+For the craters survives the waiting.
+Okay, yeah.
+We could make this free and make this based on the reliability instead. That would be kind of cool.
+Repeat that. We could make this a free variable and make it dependent on the reliability. Like, okay, we are going to see double as many pairs if we double the duration, but our reliability will fall below our threshold and so it doesn't work.
+But at the same time, if you do work for a longer time, would you be able to obtain, you'd be able to obtain also more number of creator flash pairs? Yeah, exactly. That's what I'm saying. The longer the system, the better. But also with each year you add.
+You increase your failure probability, OK, because failure is calculated kind of per year, OK, or not really, right?
+And it's this is why I've had, this is why I've set this fixed, because I just, it's hard. To me, the time is related to to error, so we say, you know what I mean, 'cause with more data samples you have.
+You have more to work with decreasing the amount of error for that.
+Essentially, you're fitting.
+Yeah, but but that's like why pairs are better, more pairs are better, right? Yeah, that's the best assumption. OK, more more pairs are better, that's why we're optimizing for pairs.
+and longer duration gives you more pairs.
+But it also has a trade-off goal.
+Each year, so I could just explode, right? Can we? Is there is there something that...
+shows value of that calculation simulation data. That's not a reliable baseline because it depends. So we can't really add that. No, what like these space measures usually do, they put a probability of failure between 0.85 and 0.95.
+So we have to fix that on assumption. Yeah, I would say we just have to decide on an assumption. There's a 0.9 chance, percent chance that a 0.9.
+So, 90% chance that this works, and there's a 10% chance that something blows up. OK.
+But we could also like agree on, okay, we have a 2% chance per year in the disclosure.
+And then each year that we add increases our chance that it goes up.
+We could also do that in that case. But then it's again arbitrary on, it depends on what we set or our failure probability. We could set any number. Like, I don't think there's super good justification between 10% and 1%.
+I think it depends on the risk tolerance, to be honest.
+That's why I don't want to include it. Let's just not include this one on maybe later. Availability, this basically means...
+Yoga.
+You're going to be a certain time in the dark side of the moon, but this isn't what availability tracks. Availability tracks, okay, how much of the dark part can I actually use? And this assumes 30% of the dark side is spent wasting time, like upholding communication links.
+or waiting for power.
+Or.
+So availability as in the spacecraft is for that time completely dead, so no communication and no imaging? No availability means we are on the dark side of the moon, but we are not imaging because we have other stuff to do.
+Could be a higher, this is just an assumption you have to, you have to pick, um, the said Flash2K class is also just an assumption, you can just leave it here, um, this kind of...
+decides how good we are at detecting this stuff.
+Um...
+This is kind of where it gets a little bit more involved.
+I think we can just assume these.
+For example, if you are better at limiting your...
+Good.
+Your error and attitude, you can get away with a better estimate, and that way you can select a different object, but I think it makes sense to just assume.
+Lowering this will increase the flash creator pair, but I think it's consistent across architectures, so it's not really an architecture trade-off.
+It's more like an ADCS trade-off.
+I think we should expand on a number of creator groups.
+In what way expand? Don't you think it's too general for an output? Technically, we could match that with most of the inputs here, but at the same time, now that I'm thinking about it, the way they go down to this input via...
+a calculation or calculations.
+They output also intermediate outputs, which can be differentiated from number of crater pairs in a sufficient manner such that they would be considered as separate outputs.
+Can you give me an example? Um, let's see.
+I think monitoring altitude and imaging altitude can pretty much in a very short.
+process of calculations or simulations relate to the number of crater pairs, right? But when it comes to focal length, no, it's not. It's not? What about focal length? All of them depend.
+Number of greater pairs depends on all of these.
+How exactly?
+Okay, for example, if you...
+If you increase your imaging altitude while leaving your focal length fixed, you are going to, you can also show the visualization here to make it easier to understand. If you have the same focal length and you increase your orbiting altitude,
+You are going to watch a different share of the surface, and that way you will have worse localization accuracy.
+If you change this while leaving the others fixed, the localization gets worse.
+But the localization determines how.
+how big of an image you have to image. Right, so localization, and then how does localization relate to number of query pairs? Localization relates in the fact that when your localization is worse, you need to look at a bigger region.
+But if you have the same focal length and aperture of the imaging camera, you're already looking at the fixed region. So now you're looking at a fixed region, but you would actually need to look at a bigger region to get the maximum out of it. So now you're not...
+You're not getting as many pairs as you could.
+Just by varying one of these values, the other ones kind of get out of sync.
+For under, yes, different.
+assumptions, but those are fixed. Because I'm thinking right now if it would make sense to just put localization there instead of number of crater pairs, because then how exactly are you supposed to calculate the number of crater pairs from localization? I don't see any current method that can do that.
+Well, the way it's done here, you basically you put a limit on.
+on what exists in the archive data. So the current assumption limit is that we can resolve craters of 3.15 meters.
+That's the assumed value. What is the biggest you can get from? OK, so it's coming from a data set. This is coming from the archive of existing images. OK, then that sounds fine. This puts it at 3.15, and then you need this.
+resolution and to get this resolution.
+You need a specific combination. You need a specific combination of the area you're looking at. And yeah, so if you need to look at a big area with this resolution, you need a really good camera. If you're looking at a very small area because your localization is so good, you don't need as good of a camera.
+And yeah, that's why I'm saying instead of leaving all of these values free, it makes more sense to do a screening of what are optimal configurations. What satisfies the minimal resolution? What combination of both cameras is the minimum?
+If I now know that, I can make, let's say, three different entries for three different optima, and then compare these three optimal configurations against three optimal spacecraft configurations. And then we have six sets of inputs.
+And then we get 6 cost outputs and six number of pair outputs, and then we select the best one. For example, I can just say my focal length is fixed at this.
+Well, fixed focal length is a bad idea. We have to fix something. For example, we fix the imaging camera.
+Or, actually, we can just fix the focal length. OK, if we fix this one thing.
+We can now do a Monte Carlo to see that if this one thing is fixed, the optimal configuration would be to have 15 event cameras.
+Now, the real art lies in effect to decide which values are fixed and which are free.
+Or you could, of course, make all values free. Does it make sense to make the altitude free, or should we just consider a number of altitudes and go through a list of? I think it, well, the optimizer already handles this for you. You can just leave the altitude free.
+Okay, let's quickly decide what is free. The altitude is actually free. Emission angle is assumption. Focal length of three, F number is free, cameras are free. This is an assumption. This is an assumption. This is free. This is an assumption. This is basically how far you can tilt your camera while still having the correct resolution.
+This is an assumption. It's about the lighting of the sun.
+So the optimizer will give us then a set of local minimas for a specific design variable and then. Right now it only gives you one local minima because it doesn't look at the whole trade space, it just performs gradient descent to find one. But I could just, it's a simple fix to.
+Like, change the methodology from finding one local to all local. OK, yeah.
+And what do you say, do I still need to do a pass? Yeah, so that's where the mass estimates comes in. What this can tell you is how much your payload is roughly going to weigh. And now your part as a structural mask guy is to take the payload mass.
+and slash the size of the payload and translate it into a full system mass. And this can also tell you your delta V requirement.
+But now you kind of, you know, how much fuel you need and you know how heavy your camera is, now you need to fill in the structure and the ADCS mass and the thermal mass and the...
+Telecommunication mass.
+Some of these are fixed, for example, the telecommunication mass is fixed. It doesn't change between architectures.
+And then probably be basing it on previous mission data sets. Actually, it's not, it's actually not that complicated. If we look at the preliminary mass table, this is, it's at the very, it's in the appendix of the SRL.
+Because it's not the SRR anymore, which is online.
+But it was just for illustrative purposes anyway. So within this, the...
+You just have to come up with fixed fractions, like...
+My ADCS is going to be this heavy compared to the payload line.
+Um...
+The terminal is going to be the survey compared to the payload, because we don't have much more data to go off of except the camera. I mean, for an initial, an initial estimate, it would be fine if I base it off other similar missions.
+Definitely, yeah, yeah, yeah, 'cause then 'cause that's what I was thinking as well, that I would have to wait for the...
+values from other sub-teams to be able to get their estimate of their, no, you're doing, you're doing the initial estimates. Okay.
+Since something changed, because, like you said, the communication probably not, but the power subsystem, I think, yeah, if you have a small payload, you can definitely shrink that, because we don't need it in the power, yeah, for example.
+But then I would have to do 2 estimates, right?
+Or, no, you could just multiply it by a factor of too many. They don't directly multiply it, right? This is the reason why we don't want to end up with two sets. Yeah, it makes sense. Because it would change every single sub, like, just like for some. You have to.
+punch these numbers so we don't end up with two. No, because I assume the bus, the bus, the mass of the bus would stay the same. The only thing that's added mass to it would be whatever would support to, first of all, the cameras that you're using, and second of all, this further sub-subsystems to keep those cameras.
+Not quite, not quite. No. They're going to be in different orbits. So they have different station keeping budgets. They're going to transmit different data, so they're going to have different antennas. They are going to need different stability requirements.
+So because it's not the same, the stability, whether you're monitoring from 3,000 kilometers away or taking images from 300 kilometers away, it's two different cases. So your stability requirement is different. So they need two different ADCS systems.
+Then the gun, wholesale is gonna be different.
+I can tell you, this is why we want to integrate this, and not, could we not, but they, that's, yeah, that's what they said last time. We can't, we can't just do that, but you, you can always patch the numbers to make.
+to make it work. You can just always assume. That's what they want to see, right? So yeah. But yeah, it's kind of these, you make 1000 small little assumptions. And if you just make some of these assumptions a bit different, you can get the result you want. It's not really.
+There is no good justification whether we assume 40 million or 60 million for the development cost. Okay. That's within the error band and already this can make the difference between one and I can tell you the good the good news is that
+It looks like 2 two different satellites are always going to be...
+more heavy and more expensive than one. Even if it's just an assumption, the problem that was always there is proving it in a way that we justify we cannot do it with this set of items.
+That's.
+That is time and effort intensive.
+And then lastly, I would make it an entirely different. Once we have selected what we do, it's a new trade-off, how many satellites.
+Yeah, so, yeah, is it related enough? Yeah, the this still an information, so what, what Luis did, I think he had...
+Thanks.
+So, so he had he only looked at the high orbit, like, if we if we're considering constellations, do we consider constellations just for the event camera or also for the? From what I've been able to work out, we would only need to consider constellations for the event camera.
+Yes, and because the only thing he looked at so far, so he he only he only wrote looked at 3000 kilometers, yeah, yeah, um.
+And then he looked at the coverage, basically.
+And then, yeah, one or so playing several OC plans.
+That should be two or three, which then as a cancellation.
+Yeah.
+So, yeah, if we say it only makes sense for event cameras, so only for the higher orbit, anyway.
+Do we also have to put it in the trade-off as in we have one architecture which does it for also the imaging because it sounds like a bunch of more. I think that's kind of what I asked in this one because you have you can't do every trade-off and I think you have at some point you have to say.
+One satellite is enough.
+No matter what, so it will win against two settlers, yeah, so...
+What's this like?
+But it is actually not super straightforward for the...
+And for this for the flash monitor, that actually is kind of...
+A trade-off between one, two, or three, with the real trade-off is between one or two, because two gets you a lot more pairs for not that much more expense. You mean two event cameras on one satellite? No, no, no, no. Two imaging satellites.
+or two of the good ones, like two of the combined ones.
+It might still make sense to have two of the combined ones.
+because that buys you a lot of reliability and a lot more pairs with not that high extra cost.
+That, I think, is a real trade-off.
+Once we have decided and we're going to decide on one spacecraft, but do we have one or two of those?
+Yes. And that's not more effort for us actually. Since it's a completely different trade-off, I mean, so these factors that we have here won't matter for that one anymore, right? Like the complete part of saying, okay, this altitude or that altitude, I guess, for a constellation, if we do a separate trade-off for that, it wouldn't matter.
+Actually, that I think there's a novel interface here, but it's not that that catastrophic, because let's say we have 5, just some number, five different good combinations of these five input values, and now...
+We just say, okay, we can pair with one, two and three satellites. So now you have like 5 good combinations times 3. So you have 15 good combinations.
+which is still reasonable. And then you have here 5 different good combinations with different spacecraft. And then we have 20 different cases.
+And 20 cases sounds like a lot, but it's not that much effort to add 10 cases.
+I mean, it would be kind of a lot of effort if you had to code everything by hand, but...
+That's not realistic anyways for six months.
+You can get more familiar with the calculation basis. That would be great, because having the tools to do all of this in one click is one thing, but knowing that the output is good is another. That's kind of my worries where you need to get this black box too.
+To relate to your design variable, yeah, true, but I mean...
+I worked on this, so for me, it's not really a black box. Well, for me, yes, true, but it would always be a black box for you, right? Whether I coded it by hand or just...
+had an AI coded and I just am there to check the numbers. It will always be a black box for you unless you know you also look into it, right?
+The thermal simulation is also going to be a black box for the...
+in any case.
+As long as one person understands it, I think that's the best we can do. So, in this case, since this is kind of central, it would be really good if multiple people understand it well.
+Because.
+I'm definitely also prone to make mistakes, probably make more mistakes than Claude these days.
+Um, yeah, I put it on the gets, there's an assumptions file which checks every like assumed input.
+And there's a calculations file which runs me through the whole calculations.
+And then...
+I just feel something.
+Yeah, I committed straight to main.
+This is going to be kind of a lot of...
+Are you sure?
+I have to.
+Two hours ago, commit 389th.
+Yeah, it was 2 hours ago. Yeah. Oh, that's the one. Oh, yeah, recently just not ordered. That's really good. I forgot to commit it, so that's where it is.
+Um...
+I would be interested in going home.
+Same, because I still have to grocery shop and there's. That's a good argument. If I take the next. This is going to, the sole trade-off is going to be a lot of work, but I'm willing to help. So are you going to be around here tomorrow? Yeah, technically I am only in Otter.
+Technically, I'm only at work, but I can also go over to work on stuff if there is interest. I'm like, I would be down to come around in basically whenever and do some.
+More focus work, because if I...
+
+Jesse Christian Nazareno   3:34:59
+Because I, I...
+
+Gordon Hahmeyer   3:35:02
+Thanks.
+
+Jesse Christian Nazareno stopped transcription
