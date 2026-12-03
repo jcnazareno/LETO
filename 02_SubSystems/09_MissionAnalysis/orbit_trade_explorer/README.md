@@ -108,6 +108,13 @@ Runs are stored in `cache/runs/` and keyed by the full configuration. Stage resu
 false triggers) are stored in `cache/*.jsonl` and keyed by their exact inputs and model version. Commit the
 cache so that teammates reuse your runs.
 
+### Checking for other optima
+
+The screening sample is set by the assumption *Screening sample seed*. With *Add optima of earlier stored runs*
+switched off, a run depends only on its seed and settings. Running two or three seeds and comparing the optima is
+a cheap check on whether the search found more than a local optimum. Each seed is stored as its own run, and
+designs that were already evaluated come from the cache.
+
 ## Limits
 
 * Spacecraft mass comes either from the workbook's reference missions or from the S15 allocations. Neither

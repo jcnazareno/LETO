@@ -206,6 +206,17 @@ ASSUMPTIONS = [
     dict(key='max_wet_mass_kg', group='Propulsion and mass', label='Largest launch (wet) mass', value=0.0, unit='kg',
          kind='number', min=0, max=1000, step=10, tbr=True, note='0 switches this limit off. The SRR baseline is 229.8 kg.',
          source='SRR App. B'),
+    # --- search settings (do not change any design's evaluation, only which designs are tried)
+    dict(key='sample_seed', group='Search', label='Screening sample seed', value=20261203, unit='-', kind='number',
+         min=0, max=99999999, step=1, tbr=False,
+         note='Seed of the scrambled Halton screening sample. Same seed and settings give the same sample. Running '
+              'two or three seeds and comparing the optima is a cheap check on whether the result is only local.',
+         source='this tool'),
+    dict(key='warm_starts', group='Search', label='Add optima of earlier stored runs to the sample',
+         value='on', unit='', kind='choice', options=['on', 'off'], tbr=False,
+         note='On: up to 5 earlier optima join the screening sample, so a run can depend on what was run before. '
+              'Off: the run depends only on its seed and settings (use this for seed comparisons).',
+         source='this tool'),
 ]
 
 # ---------------------------------------------------------------- free design variables

@@ -5,7 +5,7 @@ Method, in the order the log reports it:
      pinned in the configuration are held at their value. Continuous variables are searched on their 'step' grid
      (e.g. 50 km in watch altitude), so every evaluated design is reproducible and cacheable.
   2. Screening sample. A scrambled Halton sequence spreads 16 + 4 x (free variables) designs over the bounds, plus
-     the reference design (the trade's 1xA6 values), plus up to 5 optima of earlier stored runs as warm starts. All are evaluated with the screening coverage step.
+     the reference design (the trade's 1xA6 values), plus up to 5 optima of earlier stored runs as warm starts (assumption 'warm_starts'); the sample seed is the assumption 'sample_seed'. All are evaluated with the screening coverage step.
   3. Ranking. A design that passes every gate beats one that fails any. Passing designs are ranked by cost;
      failing designs by their summed relative gate violation (each gate capped at 10).
   4. Local search. From the best three distinct screening designs, a compass (pattern) search moves one variable
@@ -198,7 +198,7 @@ class Optimizer:
                   f"Pinned: {', '.join(k for k in arch['variables'] if k not in keys) or 'none'}.")
         # 2. screening sample
         n0 = 16 + 4 * len(keys)
-        rng = np.random.default_rng(20261203)
+        rng = np.random.default_rng(int(cfg['assumptions']['sample_seed']))
         shift = rng.random(len(keys))
         designs = [base]
         for i in range(1, n0 + 1):
@@ -206,7 +206,7 @@ class Optimizer:
             for j, k in enumerate(keys):
                 d[k] = from_unit(k, (radical_inverse(i, PRIMES[j % len(PRIMES)]) + shift[j]) % 1.0, cfg)
             designs.append(d)
-        warm = warm_starts(arch_id, keys, cfg)
+        warm = warm_starts(arch_id, keys, cfg) if cfg['assumptions']['warm_starts'] == 'on' else []
         designs[1:1] = warm
         self.emit(kind='phase', arch=arch_id, text=f"Screening: {n0} designs spread over the bounds "
                   f"(scrambled Halton sequence), the reference design and {len(warm)} optima of earlier stored runs "
