@@ -1,0 +1,136 @@
+# LETO orbit trade optimizer
+
+This is the successor of the orbit trade explorer (v2, kept in `legacy/`). The explorer showed results for one
+set of slider values. The new version is a Python package, `leto_orbit`, that runs the project's simulations
+live and finds the best design for each architecture.
+
+**What it does.** You set the **fixed assumptions**, choose which **design variables** are free and within
+what range, and pick the **architectures** to compare. For each architecture the optimizer then searches for
+the **cheapest design that passes every gate**, which is a local optimum. The gates are the revised objectives
+of the architecture trade: P(≥ 40 pairs) ≥ 0.95, P(≥ 100 pairs) ≥ 0.90 and ≥ 500 flashes for MO-002, plus
+the engineering gates listed below.
+
+**How it computes.** Every number comes from the existing simulations: S1 coverage (via the architecture
+trade's `coverage_n.py`), the event-camera response model, the S14 joint yield model, the S15 mass method and
+the trade's cost CERs. Each simulation result is stored in `cache/`, so later runs never repeat a calculation.
+
+Only single-spacecraft architectures are active:
+
+* **A** is the combined spacecraft.
+* **C+ext** is a watcher whose craters are imaged by an external orbiter.
+
+Multi-spacecraft options and a dedicated imager are left for follow-up work. `leto_orbit/architectures.py`
+explains how to add them.
+
+## Run it
+
+```
+pip install -r requirements.txt
+cd 02_SubSystems/09_MissionAnalysis/orbit_trade_explorer
+python -m leto_orbit serve                 # then open http://localhost:8765
+python -m leto_orbit optimize              # same optimizer from the command line
+python -m leto_orbit optimize --full       # confirm optima with the full-resolution coverage step
+python -m leto_orbit evaluate --arch A --set h1_km=3500 cols=3   # one design, step by step
+python -m leto_orbit assumptions > ASSUMPTIONS.md                # regenerate the assumptions table
+python -m pytest tests                     # reproduction checks against the trade
+```
+
+The app shows every step as it happens: which model ran, whether the result came from the cache, and every
+evaluated design with its cost and the gates it fails. For each optimum it shows:
+
+* the design,
+* the gate margins (binding gates are highlighted),
+* the cost and mass breakdown,
+* a table of every one-step move away from the optimum, with what each move costs or which gate it breaks. This
+  table is the evidence that the design is a local optimum.
+
+All assumptions can be edited in the UI. The **Download assumptions** button writes the table with the values
+actually used. `ASSUMPTIONS.md` lists the defaults with their sources.
+
+## Model chain (one evaluation)
+
+| Step | What | Source model | Time (cold / cached) |
+|---|---|---|---|
+| 1 | Orbits, localisation (MR-006), crater-camera GSD, SNR, diffraction and frame fit | explorer v2 formulas (`models/geometry.py`) | instant |
+| 2 | Watched share, worst-band hours, range distribution and MO-002 per-flash precision | `coverage_n.py` geometry on the `bands.py` grid, Fisher information from `ratemodel.py` | 9 s (screen) / 64 s (full) |
+| 3 | Imaging access by latitude for the imaging altitude and phase length | explorer v2 access simulation, vectorised | 2 s |
+| 4 | Pairs, flashes and sites for each sensor case | S14 `joint_model.py` with this design's ranges, detection, error radius, GSD and access | 2 s per case |
+| 5 | Spacecraft failures (constant rate per year) | the trade's failure Monte Carlo, 20 000 draws | instant |
+| 6 | Mass (S15), delta-v, power, star tracker, cost (Arney & Wilhite CERs, launch floor, operations) | `yields.py`, `duration_cost.py` | instant |
+| 7 | False triggers over all heads (MR-005) | `event_response.thresholds()` and `texture_check()` for this head count, background and pixel speed | 6 s, only if all other gates pass |
+
+### What was generalised, and how it was checked
+
+| Item | In the trade | Here | Check |
+|---|---|---|---|
+| Watch altitude, focal length, layout | four fixed layouts at 3000 km | any value | coverage is the trade's model; `tests/` reproduces its numbers |
+| Range to each flash | S14 sample at 3000 km | exposure-weighted range distribution from this design's coverage run, assigned by quantile | reproduces S14 at 3000 km |
+| Detection probability | tables for 6×16, 15×25, 28×35 and 60×50 mm at f/1 | aperture² and 1/N² scaling, interpolation in ln(head count); new tables for 1, 2 and 4 heads | fresh simulations at 10×20 mm, 20×30 mm, 4×12 mm and f/2 agree within about ±5 % in pair yield (`validation/README.md`) |
+| MO-002 precision | per-flash σ for 6×16 and 15×25 mm | computed from every design's exposure map | 3.2424 / 3.8073 equals `rate_model.json` exactly |
+| Event-camera head mass | 0.9 kg flat | 0.5 kg fixed + lens scaled with SMAD (K R³, 0.4 kg at 25 mm) | 0.9 kg at 25 mm by construction |
+| Crater camera | TriScape200 fixed | focal length, aperture and detector free; mass scaled with SMAD from 12.1 kg at 190 mm | TriScape200 values reproduce the explorer (GSD 0.90 m, SNR 15-16) |
+| Orbit keeping | 30 m/s/yr everywhere | 30 m/s/yr in the watch orbit; low orbit max(30, 130 (50 km/h₂)^0.82) | joins LRO (50 km) to the S15 allocation (300 km) |
+| Power | not traded | +1 W per head above six, star-tracker power, 0.13 kg/W | S15 power-subsystem ratio |
+| Operations cost | not costed | 11 % per year of development + production cost | NASA life-cycle cost paper (OPS1) |
+| Survival | R over 3.5 yr | constant rate per year (0.97035 = 0.90 over 3.5 yr) | identical at 3.5 yr |
+
+**Reproduction of the trade.** The trade's 1xA6 design at R = 0.90 gives:
+
+| | Trade (`heads.json`) | This package |
+|---|---|---|
+| Median pairs, nominal sensor | 199 | 199 |
+| P(≥ 40), nominal sensor | 0.924 | 0.927 |
+| P(≥ 100), nominal sensor | 0.873 | 0.875 |
+| Median pairs, pessimistic sensor | 72 | 72 |
+| P(≥ 40), pessimistic sensor | 0.868 | 0.871 |
+| P(≥ 100), pessimistic sensor | 0.168 | 0.170 |
+| Detected flashes | 1199 | 1201 |
+| MO-002 σ (pole/equator, apex/antapex) | 0.094 / 0.110 | 0.094 / 0.110 |
+| False triggers (measured sensor) | 0.18/h | 0.18/h |
+| Wet mass | 190 kg | 187 kg (lighter 16 mm heads under the SMAD lens scaling) |
+
+## Optimizer
+
+The search method is described in `leto_orbit/optimizer.py`:
+
+1. Draw a scrambled Halton screening sample over the bounds.
+2. Run a compass search from the best three screening designs, one variable at a time and on each variable's
+   step grid.
+3. Halve the step sizes whenever no move helps.
+4. Build a neighbour table at the end as the local-optimality check.
+
+Feasible designs are ranked by cost. Infeasible designs are ranked by their summed relative gate violation.
+Evaluations run on four processes.
+
+Runs are stored in `cache/runs/` and keyed by the full configuration. Stage results (coverage, access, yield,
+false triggers) are stored in `cache/*.jsonl` and keyed by their exact inputs and model version. Commit the
+cache so that teammates reuse your runs.
+
+## Limits
+
+* All spacecraft-level masses follow S15 allocations plus the scalings above. Structure, thermal and tank sizing
+  do not respond to payload changes beyond the S15 bus deltas.
+* The archive (before-image) GSD is a fixed assumption (0.9 m). It caps the value of a better crater camera.
+* Data volume and downlink are not modelled, so a larger detector costs nothing except through mass.
+* Detection tables at f-numbers far from f/1 are reached by background scaling and clamped at the edges of the
+  simulated background grid.
+* Single-point-failure gate G4 (SYS-012) and the external-asset gate G6 are not applied to single spacecraft
+  (`assumptions.NOT_APPLIED`).
+* With R = 0.90 over 3.5 yr, a single spacecraft has P(no failure in 1.7 yr) = 0.95. G1 at 0.95 is therefore only
+  reachable with short missions or very high yields. This is a property of the gates, not of the search.
+
+## Files
+
+| Path | Content |
+|---|---|
+| `orbit_trade_explorer.html` | the app's user interface (served by `python -m leto_orbit serve`) |
+| `leto_orbit/assumptions.py` | fixed assumptions, design variables, gates (with sources) |
+| `leto_orbit/architectures.py` | architecture definitions (A, C+ext) |
+| `leto_orbit/evaluate.py` | one design through all stages |
+| `leto_orbit/optimizer.py` | search, local-optimality check, stored runs |
+| `leto_orbit/models/` | coverage, detection, science (yield), geometry, mass and cost, hardware catalogues |
+| `leto_orbit/server.py` | local web server and JSON API |
+| `cache/` | stored stage results and runs |
+| `validation/` | fresh detection simulations that check the scaling, plus the 1, 2 and 4 head tables |
+| `tests/` | reproduction tests |
+| `legacy/` | explorer v2 (HTML), its walkthrough and assumptions table |

@@ -26,26 +26,40 @@ def key_of(stage, version, inputs):
     return hashlib.sha256(_canon([stage, version, inputs]).encode()).hexdigest()[:24]
 
 
-def _load(stage):
-    if stage in _MEM:
+_POS = {}
+
+
+def _load(stage, refresh=False):
+    """Load (or, with refresh, read the records other processes appended since) the stage file."""
+    if stage in _MEM and not refresh:
         return _MEM[stage]
-    d = {}
+    d = _MEM.setdefault(stage, {})
     p = CACHE / f'{stage}.jsonl'
     if p.exists():
-        for line in p.read_text().splitlines():
-            if line.strip():
-                try:
-                    r = json.loads(line)
-                    d[r['key']] = r
-                except (ValueError, KeyError):
-                    pass
-    _MEM[stage] = d
+        pos = _POS.get(stage, 0)
+        if p.stat().st_size > pos:
+            with open(p) as f:
+                f.seek(pos)
+                for line in f:
+                    if line.endswith('\n') and line.strip():
+                        try:
+                            r = json.loads(line)
+                            d[r['key']] = r
+                        except (ValueError, KeyError):
+                            pass
+                        pos += len(line.encode())
+                    else:
+                        break
+            _POS[stage] = pos
     return d
 
 
 def get(stage, version, inputs):
+    k = key_of(stage, version, inputs)
     with _LOCK:
-        r = _load(stage).get(key_of(stage, version, inputs))
+        r = _load(stage).get(k)
+        if r is None:
+            r = _load(stage, refresh=True).get(k)
     return None if r is None else r['out']
 
 
@@ -61,6 +75,7 @@ def put(stage, version, inputs, out, seconds=0.0):
         CACHE.mkdir(parents=True, exist_ok=True)
         with open(CACHE / f'{stage}.jsonl', 'a') as f:
             f.write(_canon(rec) + '\n')
+            f.flush()
 
 
 def cached(stage, version, inputs, fn):

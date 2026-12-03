@@ -69,10 +69,11 @@ def gate_row(spec, value, limit):
                 ok=bool(ok), margin=float(margin))
 
 
-def evaluate(design, arch_id, cfg, fidelity='screen', log=None, need_ft=None):
+def evaluate(design, arch_id, cfg, fidelity='screen', log=None, need_ft=None, early_exit=False):
     """design: dict of variable values. cfg: merged configuration (assumptions.merged).
     need_ft: callable(partial_result) -> bool deciding whether the (slower) false-trigger stage is run;
-    None runs it always."""
+    None runs it always. early_exit: stop before the simulations when a design-only gate (head count, MR-006,
+    crater-camera checks, mission length) already fails; used by the optimizer."""
     t0 = time.time()
     log = log or (lambda *_: None)
     arch = ARCHITECTURES[arch_id]
@@ -104,6 +105,37 @@ def evaluate(design, arch_id, cfg, fidelity='screen', log=None, need_ft=None):
         dz['gsd_conf_m'] = max(img['gsd_m'], a['archive_gsd_m'])
     log(f"geometry: {n_heads} heads at f/{dz['f_number']:.2f}, edge localisation {loc['edge_km']:.3f} km"
         + (f", crater-camera GSD {img['gsd_m']:.2f} m, SNR {img['snr']:.1f}" if own else ''))
+    g_on = cfg['gates']
+    spec = {g['key']: g for g in AS.GATES}
+    rows = []
+
+    def add(key, value, limit=None, applies=True):
+        if not applies:
+            return
+        lim = g_on[key]['limit'] if limit is None else limit
+        row = gate_row(spec[key], value, lim)
+        row['on'] = bool(g_on[key]['on'])
+        rows.append(row)
+
+    # design-only gates first: they need no simulation
+    add('HEADS', n_heads)
+    add('MR006', loc['edge_km'])
+    add('MR009', img['gsd_m'] if own else None, applies=own)
+    add('SNR', img['snr'] if own else None, limit=a['imager_snr_min'], applies=own)
+    add('DIFF', img['airy_ratio'] if own else None, limit=a['diffraction_ratio_max'], applies=own)
+    add('FRAME', img['frame_margin'] if own else None, applies=own)
+    add('LIFE', dz['mission_years'], limit=a['max_mission_years'])
+    pre = summarise(rows)
+    if early_exit and pre['failed']:
+        log('design-only gates fail (' + ', '.join(pre['failed']) + '): simulations skipped')
+        res = dict(arch=arch_id, design=design, repairs=notes, fidelity=fidelity, n_heads=n_heads, f_number=dz['f_number'],
+                   localisation=loc, pixel_speed_px_s=v_px, imager=img, gates=rows, hits={}, flags=list(arch['flags']),
+                   screened_out=True)
+        res.update(pre)
+        res['violation'] += 10.0                 # rank below every fully simulated design
+        sc = MC.spacecraft(arch['kinds'][0], dict(dz, imaging_years=Ti), a)
+        res.update(spacecraft=sc, cost=MC.cost(sc, dz, a), seconds=time.time() - t0)
+        return res
 
     # 2. coverage --------------------------------------------------------------------
     cov, hit = COV.watched_share(design['h1_km'], design['focal_mm'], design['cols'], design['rows'],
@@ -161,37 +193,19 @@ def evaluate(design, arch_id, cfg, fidelity='screen', log=None, need_ft=None):
     cost = MC.cost(sc, dz, a)
     log(f"mass and cost: wet {sc['wet_kg']:.1f} kg, delta-v {sc['dv_ms']:.0f} m/s, cost ${cost['total']:.1f}M")
 
-    # gates (all but G5) ------------------------------------------------------------------
-    g_on = cfg['gates']
-    spec = {g['key']: g for g in AS.GATES}
-    rows = []
-
-    def add(key, value, limit=None, applies=True):
-        if not applies:
-            return
-        lim = g_on[key]['limit'] if limit is None else limit
-        row = gate_row(spec[key], value, lim)
-        row['on'] = bool(g_on[key]['on'])
-        rows.append(row)
-
+    # science gates -------------------------------------------------------------------------
     add('G1', min(sci[c]['P40'] for c in cases))
     add('G2', min(sci[c]['P100'] for c in cases))
     add('G3', max(mo002.values()))
-    add('HEADS', n_heads)
-    add('MR006', loc['edge_km'])
-    add('MR009', img['gsd_m'] if own else None, applies=own)
-    add('SNR', img['snr'] if own else None, limit=a['imager_snr_min'], applies=own)
-    add('DIFF', img['airy_ratio'] if own else None, limit=a['diffraction_ratio_max'], applies=own)
-    add('FRAME', img['frame_margin'] if own else None, applies=own)
     if a['max_wet_mass_kg'] > 0:
         add('MASS', sc['wet_kg'], limit=a['max_wet_mass_kg'])
-    add('LIFE', dz['mission_years'], limit=a['max_mission_years'])
 
     cov_out = {k: v for k, v in cov.items() if k not in ('range_edges_km', 'range_weights')}
     res = dict(arch=arch_id, design=design, repairs=notes, fidelity=fidelity, n_heads=n_heads,
                f_number=dz['f_number'], phi=phi, coverage=cov_out, access_area=acc_area, localisation=loc,
                pixel_speed_px_s=v_px, imager=img, science=sci, mo002=mo002, spacecraft=sc, cost=cost,
                gates=rows, hits=hits, flags=list(arch['flags']))
+    res.update(summarise(rows))
     # 7. false triggers (lazy) ----------------------------------------------------------------
     run_ft = need_ft is None or need_ft(res)
     if run_ft:
