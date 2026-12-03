@@ -406,6 +406,9 @@ function archDetail(a, R, win){
   if (b.imager){ const im = b.imager; kv('Crater camera', `${esc(im.detector)}, ${fmt(im.pitch_um, 2)} µm, ${im.nx}×${im.ny}, f/${fmt(im.f_number, 1)}`); kv('GSD / SNR / Airy÷GSD', `${fmt(im.gsd_m, 2)} m / ${fmt(im.snr, 1)} / ${fmt(im.airy_ratio, 2)}`); kv('Frame / fit margin', `${fmt(im.frame_km, 1)} km / ${fmt(im.frame_margin, 2)}×`); kv('Imaging access', pct(b.access_area)); }
   if (b.mo002) kv('MO-002 σ pole/eq, apex/antapex', `${fmt(b.mo002.pole_equator, 3)}, ${fmt(b.mo002.apex_antapex, 3)}`);
   for (const [c, s] of Object.entries(b.science || {})) kv(`Pairs, ${esc(c)} sensor`, `median ${fmt(s.p50, 0)} (p10 ${fmt(s.p10, 0)}, p90 ${fmt(s.p90, 0)}); ${fmt(s.flashes, 0)} flashes; capacity factor ${fmt(s.capacity_factor, 2)}`);
+  for (const [c, s] of Object.entries(b.science || {})) { const d = s.capacity_detail; if (!d) continue;
+    kv(`Imaging capacity, ${esc(c)} sensor`, d.n_data === undefined ? `${fmt(d.capacity, 0)} sites (${esc(d.limit)})` :
+      `${fmt(d.capacity, 0)} sites over the imaging phase, set by ${esc(d.limit)}. Data: ${fmt(d.mbit_per_site, 1)} Mbit per site (${fmt(d.mpx_per_site, 1)} Mpx${d.cropped ? ', cropped' : ', full frame'}), ${fmt(d.gbit_per_day, 1)} Gbit/day downlink gives ${fmt(d.n_data, 0)} sites. Agility: ${fmt(d.t_target_s, 0)} s per target gives ${fmt(d.n_agility, 0)} sites. Detected sites: ${fmt(s.sites, 0)}.`); }
   h += '</div></div></div>';
   h += '<h3>Gates</h3>' + gateTable(b.gates);
   h += `<h3>Cost: $${fmt(b.cost && b.cost.total, 1)}M (2023)</h3>` + stackBar(b.cost && b.cost.lines, '$M');

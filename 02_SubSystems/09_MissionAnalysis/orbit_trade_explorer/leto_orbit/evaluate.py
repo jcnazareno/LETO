@@ -16,6 +16,7 @@ import numpy as np
 
 from . import assumptions as AS
 from .architectures import ARCHITECTURES
+from .models import capacity as CAP
 from .models import coverage as COV
 from .models import detection as DET
 from .models import geometry as G
@@ -72,7 +73,7 @@ def gate_row(spec, value, limit):
 def evaluate(design, arch_id, cfg, fidelity='screen', log=None, need_ft=None, early_exit=False):
     """design: dict of variable values. cfg: merged configuration (assumptions.merged).
     need_ft: callable(partial_result) -> bool deciding whether the (slower) false-trigger stage is run;
-    None runs it always. early_exit: stop before the simulations when a design-only gate (head count, MR-006,
+    None runs it always. early_exit: stop before the simulations when a design-only gate (head count,
     crater-camera checks, mission length) already fails; used by the optimizer."""
     t0 = time.time()
     log = log or (lambda *_: None)
@@ -119,11 +120,9 @@ def evaluate(design, arch_id, cfg, fidelity='screen', log=None, need_ft=None, ea
 
     # design-only gates first: they need no simulation
     add('HEADS', n_heads)
-    add('MR006', loc['edge_km'])
-    add('MR009', img['gsd_m'] if own else None, applies=own)
     add('SNR', img['snr'] if own else None, limit=a['imager_snr_min'], applies=own)
     add('DIFF', img['airy_ratio'] if own else None, limit=a['diffraction_ratio_max'], applies=own)
-    add('FRAME', img['frame_margin'] if own else None, applies=own)
+    add('FRAME', img['frame_margin'] if own else a['ext_frame_km'] / (2 * loc['edge_km']))
     add('LIFE', dz['mission_years'], limit=a['max_mission_years'])
     pre = summarise(rows)
     if early_exit and pre['failed']:
@@ -168,22 +167,28 @@ def evaluate(design, arch_id, cfg, fidelity='screen', log=None, need_ft=None, ea
     for c in need:
         r, hit = SCI.rates(c, dz, route)
         hits[f'yield_{c}'] = hit
-        Y1 = SCI.rate_draws(r, route, a)
+        # false pairs (unrelated fresh craters inside the error circle) are subtracted from the true pairs:
+        # each one is treated as cancelling a good pair in the energy-diameter sample
+        c_false = r['contamination']
+        false_per_true = c_false / max(1.0 - c_false, 1e-9)
+        Y1 = SCI.rate_draws(r, route, a) * max(0.0, 1.0 - false_per_true)
         sites = r['sites'] * phi * W * a['availability_scale']
         if own:
-            capacity = a['sites_per_half_year'] * Ti / 0.5
+            capacity, cap_detail = CAP.capacity(design['h2_km'], img, loc['edge_km'], Ti, a)
             cf = min(1.0, capacity / max(sites, 1e-9))
         else:
-            capacity, cf = None, 1.0
+            capacity, cf, cap_detail = None, 1.0, None
         tot = SCI.failure_mc(Y1, phi, W, Ti, hazard, cf, route)
         st = SCI.pstats(tot)
         nfl = r['flashes'] * phi * W * a['availability_scale']
-        sci[c] = dict(st, flashes=nfl, sites=sites, capacity=capacity, capacity_factor=cf,
+        sci[c] = dict(st, flashes=nfl, sites=sites, capacity=capacity, capacity_factor=cf, capacity_detail=cap_detail,
                       pairs_no_failure=float(np.median(Y1) * phi * W * cf),
-                      contamination=r['contamination'], e50_median_J=r['e50_median_J'],
+                      contamination=r['contamination'], false_per_true=false_per_true, e50_median_J=r['e50_median_J'],
                       range_median_km=r['range_median_km'], r95_median_km=r['r95_median_km'])
         log(f"yield, {c} sensor ({'cache' if hit else 'computed'}): median {st['p50']:.0f} pairs, "
-            f"P(>=40) {st['P40']:.3f}, P(>=100) {st['P100']:.3f}, {nfl:.0f} flashes")
+            f"P(>=40) {st['P40']:.3f}, P(>=100) {st['P100']:.3f}, {nfl:.0f} flashes"
+            + (f"; imaging capacity {capacity:.0f} sites ({cap_detail['limit']}) for {sites:.0f} detected, "
+               f"factor {cf:.2f}" if own else ''))
 
     # MO-002 precision
     # MO-002 precision from this design's exposure map (ratemodel.py Fisher information, per flash)

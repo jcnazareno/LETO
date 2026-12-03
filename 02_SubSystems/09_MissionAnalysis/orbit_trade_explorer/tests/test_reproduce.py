@@ -49,3 +49,14 @@ def test_workbook_mass_model():
     assert abs(r['ratio'] - 3.93) < 0.01 and abs(r['dry_kg'] - 132.5) < 0.5
     assert abs(PM.RATIOS['Ekpo'] - 7.47) < 0.01 and abs(PM.RATIOS['LADEE'] - 2.59) < 0.01
     assert PM.choose('auto', 10) == 'Ekpo' and PM.choose('auto', 20) == 'Trailblazer' and PM.choose('auto', 40) == 'LADEE'
+
+
+def test_imaging_capacity():
+    from leto_orbit import assumptions as AS
+    from leto_orbit.models import capacity as CAP
+    a = dict(AS.defaults()['assumptions'])
+    img = dict(gsd_m=0.9, nx=9344, ny=7000, t_exp_s=0.0003)
+    cap, d = CAP.capacity(300.0, img, 1.282, 0.5, a)
+    # 2 x 1.282 km x 1.2 / 0.9 m = 3419 px side -> 11.7 Mpx x 12 bit / 2 = 70.1 Mbit per site
+    assert abs(d['mbit_per_site'] - 70.1) < 0.5
+    assert cap == min(d['n_data'], d['n_agility'])

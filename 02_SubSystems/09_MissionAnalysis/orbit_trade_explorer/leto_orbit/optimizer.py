@@ -5,7 +5,7 @@ Method, in the order the log reports it:
      pinned in the configuration are held at their value. Continuous variables are searched on their 'step' grid
      (e.g. 50 km in watch altitude), so every evaluated design is reproducible and cacheable.
   2. Screening sample. A scrambled Halton sequence spreads 16 + 4 x (free variables) designs over the bounds, plus
-     the reference design (the trade's 1xA6 values). All are evaluated with the screening coverage step.
+     the reference design (the trade's 1xA6 values), plus up to 5 optima of earlier stored runs as warm starts. All are evaluated with the screening coverage step.
   3. Ranking. A design that passes every gate beats one that fails any. Passing designs are ranked by cost;
      failing designs by their summed relative gate violation (each gate capped at 10).
   4. Local search. From the best three distinct screening designs, a compass (pattern) search moves one variable
@@ -32,7 +32,7 @@ from .architectures import ARCHITECTURES
 from .evaluate import evaluate
 from .paths import CACHE
 
-VERSION = 'opt-2'
+VERSION = 'opt-3'
 VSPEC = {v['key']: v for v in AS.VARIABLES}
 REFERENCE = {v['key']: v['value'] for v in AS.VARIABLES}
 PRIMES = [2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43]
@@ -206,8 +206,11 @@ class Optimizer:
             for j, k in enumerate(keys):
                 d[k] = from_unit(k, (radical_inverse(i, PRIMES[j % len(PRIMES)]) + shift[j]) % 1.0, cfg)
             designs.append(d)
-        self.emit(kind='phase', arch=arch_id, text=f"Screening: {len(designs)} designs spread over the bounds "
-                  f"(scrambled Halton sequence) plus the reference design.")
+        warm = warm_starts(arch_id, keys, cfg)
+        designs[1:1] = warm
+        self.emit(kind='phase', arch=arch_id, text=f"Screening: {n0} designs spread over the bounds "
+                  f"(scrambled Halton sequence), the reference design and {len(warm)} optima of earlier stored runs "
+                  f"(re-evaluated under the current assumptions).")
         res = self.batch(arch_id, designs, memo, 'screen', keys)
         order = sorted(range(len(res)), key=lambda i: rank(res[i]))
         nfeas = sum(1 for r in res if r.get('feasible'))
@@ -371,6 +374,28 @@ def _json_default(o):
     if isinstance(o, float) and not math.isfinite(o):
         return None
     return str(o)
+
+
+def warm_starts(arch_id, keys, cfg):
+    """Best designs of this architecture from earlier stored runs, snapped to the current bounds and grid.
+    They are only starting points: each is re-evaluated under the current assumptions."""
+    base = base_design(arch_id, cfg)
+    out, seen = [], {dkey(base, keys)}
+    for p in sorted(_rundir().glob('*.json'), key=lambda p: p.stat().st_mtime, reverse=True):
+        try:
+            d = json.loads(p.read_text())['architectures'][arch_id]['best']['design']
+        except (ValueError, KeyError, TypeError):
+            continue
+        w = dict(base)
+        for k in keys:
+            if k in d:
+                w[k] = snap(k, d[k], cfg) if VSPEC[k]['type'] in ('float', 'int') else d[k]
+        if dkey(w, keys) not in seen:
+            seen.add(dkey(w, keys))
+            out.append(w)
+        if len(out) == 5:
+            break
+    return out
 
 
 def load_run(key):
