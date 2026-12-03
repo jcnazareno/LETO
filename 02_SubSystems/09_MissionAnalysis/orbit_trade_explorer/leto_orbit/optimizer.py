@@ -139,7 +139,7 @@ def short(r, keys):
     if r.get('screened_out'):
         return f"skipped simulations: fails {','.join(r['failed'])} | " + ' '.join(
             f"{k}={r['design'][k]:g}" if isinstance(r['design'][k], (int, float)) else f"{k}={r['design'][k]}" for k in keys)
-    status = 'PASS' if r['feasible'] else ('fails ' + ','.join(r['failed']) + (' (G5 not computed)' if r['unknown'] else ''))
+    status = 'PASS' if r['feasible'] else ('fails ' + ','.join(r['failed']) + (' (DATA not computed)' if r['unknown'] else ''))
     return f"${r['cost']['total']:.1f}M, {r['spacecraft']['wet_kg']:.0f} kg, {status} | " + ' '.join(parts)
 
 

@@ -77,7 +77,7 @@ def localisation(h, focal_mm, centroid_px, attitude_urad, orbit_m, emission_deg=
 
 def r95_of_range(h, focal_mm, centroid_px, attitude_urad, orbit_m, d):
     """95 % semi-major axis at range d (array), used for the unrelated-crater (association) term."""
-    sig = math.hypot(centroid_px * ifov_event(focal_mm), attitude_urad * 1e-6)
+    sig = np.hypot(np.asarray(centroid_px) * ifov_event(focal_mm), attitude_urad * 1e-6)   # centroid may be per flash
     e = emission_from_range(h, d)
     radial = np.hypot(sig * d / np.cos(e), orbit_m / 1000.0)
     return LOC_K95 * radial
@@ -107,14 +107,15 @@ def steered_gsd(h2, ifov, off_nadir_deg):
     return ifov * rho * 1000.0 / math.cos(inc), ifov * rho * 1000.0
 
 
-def imager_checks(h2, ifov_urad, aperture_mm, nx, ny, sun_min_deg, loc_edge_km, wavelength_nm, off_nadir_deg=0.0):
+def imager_checks(h2, ifov_urad, aperture_mm, nx, ny, sun_min_deg, loc_edge_km, wavelength_nm, off_nadir_deg=0.0,
+                  rad=None):
     """Nadir GSD, GSD at the steering limit, exposure limited by 0.5 px smear, SNR at the lowest Sun, Airy/GSD and
     frame fit (OTE §4)."""
     ifov = ifov_urad * 1e-6
     gsd = ifov * h2 * 1000.0                                   # m, nadir
     gsd_r, gsd_c = steered_gsd(h2, ifov, off_nadir_deg)
     vg = orbit(h2)['vg'] * 1000.0
-    rad = RADIOMETRY
+    rad = rad or RADIOMETRY
     t_exp = rad['smear_px'] * gsd / vg
     L = rad['refl'] * rad['eband'] * max(0.0, math.sin(math.radians(sun_min_deg))) / math.pi
     A = math.pi * (aperture_mm / 2000.0)**2

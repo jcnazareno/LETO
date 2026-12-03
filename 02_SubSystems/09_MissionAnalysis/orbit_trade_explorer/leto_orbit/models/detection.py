@@ -14,7 +14,7 @@ Validation (validation/README.md): fresh simulations at 10 heads/20 mm, 20 heads
 6 heads/16 mm at f/2 agree with this shortcut within about +-5 % in pair yield (6-60 heads), which is the
 run-to-run noise of the 40-trial tables.
 
-False triggers (gate G5) are recomputed with the response model's own threshold and texture functions for the
+False triggers (watch-phase data gate DATA) are recomputed with the response model's own threshold and texture functions for the
 design's head count, background and nadir pixel drift speed (measured-sensor case, as in the trade).
 """
 import json
@@ -82,7 +82,7 @@ def p_detect(pop, case, d_km, aperture_mm, f_number, n_heads):
     return out
 
 
-# ---------------------------------------------------------------- false triggers (G5)
+# ---------------------------------------------------------------- false triggers (gate DATA)
 FT_VERSION = 'er-v3-texture-1'
 FT_LOCK = threading.Lock()
 I0_MEASURED_F1 = 13000.0        # e-/s per pixel at f/1, the measured-sensor operating point of the sensor trade

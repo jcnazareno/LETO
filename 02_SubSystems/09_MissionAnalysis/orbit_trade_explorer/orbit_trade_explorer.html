@@ -199,7 +199,11 @@ function srcText(s){ if (!s) return ''; const full = S.cfg.sources || {}; return
 function renderAss(){
   const el = $('#p-ass'); let g = null;
   let h = '<p class="small">Every number the optimizer holds constant. Edit a value to change it for the next run; <span class="badge tbr">TBR</span> marks values the team has not confirmed. Hover ⓘ for the full reference.</p><table><tr><th>Assumption</th><th class="n">Value</th><th>Unit</th><th>Source</th><th></th></tr>';
+  let tier = null;
   for (const a of S.cfg.assumptions){
+    if (a.tier !== tier){ tier = a.tier; g = null; h += tier === 'fixed'
+      ? '<tr><td colspan="5"><h3 style="margin:18px 0 4px">Model constants (likely fixed)</h3><div class="small">Literature, reference-mission and calibration values inside the model chain. Editable, but change them only to test a sensitivity.</div></td></tr>'
+      : '<tr><td colspan="5"><h3 style="margin:8px 0 4px">Assumptions to tune</h3></td></tr>'; }
     if (a.group !== g){ g = a.group; h += `<tr class="grp"><td colspan="5">${esc(g)}</td></tr>`; }
     const v = S.cur.assumptions[a.key]; const chg = JSON.stringify(v) !== JSON.stringify(S.def.assumptions[a.key]);
     let inp;
@@ -414,7 +418,7 @@ function archDetail(a, R, win){
   h += '</div></div></div>';
   h += '<h3>Gates</h3>' + gateTable(b.gates);
   h += `<h3>Cost: $${fmt(b.cost && b.cost.total, 1)}M (2023)</h3>` + stackBar(b.cost && b.cost.lines, '$M');
-  h += `<h3>Mass: ${fmt(sc.wet_kg, 1)} kg wet, ${fmt(sc.dry_kg, 1)} kg dry, ${fmt(sc.propellant_kg, 1)} kg propellant</h3>` + (sc.mass_lines ? stackBar(sc.mass_lines, 'kg') : stackBar({'Payload (with 20 % margin)': isNum(sc.payload_kg) ? 1.2 * sc.payload_kg : null, 'Bus (with 10 % margin)': isNum(sc.bus_kg) ? 1.1 * sc.bus_kg : null, 'Propellant': sc.propellant_kg}, 'kg')) + (sc.mass_model ? `<p class="muted">Mass model: ${sc.mass_model}</p>` : '');
+  h += `<h3>Mass: ${fmt(sc.wet_kg, 1)} kg wet, ${fmt(sc.dry_kg, 1)} kg dry, ${fmt(sc.propellant_kg, 1)} kg propellant</h3>` + (sc.mass_lines ? stackBar(sc.mass_lines, 'kg') : stackBar({'Payload': sc.payload_kg, 'Bus': sc.bus_kg, 'Propellant': sc.propellant_kg}, 'kg')) + (sc.mass_model ? `<p class="muted">Mass model: ${sc.mass_model}</p>` : '');
   if (isNum(sc.power_w)) h += `<div class="small">Payload power considered: ${fmt(sc.power_w, 1)} W</div>`;
   h += `<h3>Delta-v: ${fmt(sc.dv_ms, 0)} m/s</h3>` + stackBar(sc.dv_lines, 'm/s');
   // why

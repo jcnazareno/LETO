@@ -36,7 +36,7 @@ def derive(h2_km, img, loc_edge_km, Ti_years, a):
 
     T = G.orbit(h2_km)['T']
     t_target = a['off_nadir_deg'] / a['slew_deg_s'] + a['settle_s'] + img['t_exp_s']
-    usable_s_day = DAY_S * 0.5 * a['imaging_duty']          # half of each low orbit is sunlit
+    usable_s_day = DAY_S * a['sunlit_share'] * a['imaging_duty']
     n_agility = days * usable_s_day / t_target
 
     cap = min(n_data, n_agility)

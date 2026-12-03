@@ -37,9 +37,9 @@ def _s14_pair_rule(monkeypatch):
     from leto_orbit.models import science as SCI
     orig = SCI.terms
 
-    def terms(pop, pf, w, acc, r95, gsd, e_img=SCI.jm.E_IMG, **kw):
-        return orig(pop, pf, w, acc, r95, gsd, e_img=0.0 + 1e-300, **kw) | {
-            k: v for k, v in orig(pop, pf, w, acc, r95, gsd, e_img=e_img, **kw).items() if k != 'pairs'}
+    def terms(pop, pf, w, acc, r95, gsd, C, e_img, **kw):
+        cut = orig(pop, pf, w, acc, r95, gsd, C, e_img=e_img, **kw)
+        return dict(cut, pairs=orig(pop, pf, w, acc, r95, gsd, C, e_img=1e-300, **kw)['pairs'])
     monkeypatch.setattr(SCI, 'terms', terms)
     monkeypatch.setattr(SCI, 'VERSION', SCI.VERSION + '-s14-pair-rule-test')
     monkeypatch.setattr(G, 'steered_gsd', lambda h2, ifov, off: (ifov * h2 * 1000.0,) * 2)   # nadir pixel scale

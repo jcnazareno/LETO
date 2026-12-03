@@ -15,6 +15,16 @@ DETECTORS = {
                          source='Gpixel GMAX0505 datasheet'),
     'GSENSE400BSI': dict(label='Gpixel GSENSE400BSI (4 MP, large pixel)', pitch_um=11.0, nx=2048, ny=2048,
                          source='Gpixel GSENSE400BSI datasheet'),
+    'GMAX32152':    dict(label='Gpixel GMAX32152 (151 MP)', pitch_um=3.2, nx=14192, ny=10640,
+                         source='Gpixel GMAX32152 product page'),
+    'IMX411':       dict(label='Sony IMX411 (151 MP)', pitch_um=3.76, nx=14304, ny=10748, source='Sony IMX411 product brief'),
+    'IMX461':       dict(label='Sony IMX461 (102 MP)', pitch_um=3.76, nx=11664, ny=8750, source='Sony IMX461 product brief'),
+    'CMV50000':     dict(label='ams CMV50000 (48 MP)', pitch_um=4.6, nx=7920, ny=6004, source='ams CMV50000 datasheet'),
+    'IMX571':       dict(label='Sony IMX571 (26 MP)', pitch_um=3.76, nx=6244, ny=4168, source='Sony IMX571 product brief'),
+    'GSENSE2020BSI': dict(label='Gpixel GSENSE2020BSI (4 MP, 6.5 um)', pitch_um=6.5, nx=2048, ny=2048,
+                          source='Gpixel GSENSE2020BSI datasheet'),
+    'GSENSE6060BSI': dict(label='Gpixel GSENSE6060BSI (38 MP, 10 um)', pitch_um=10.0, nx=6144, ny=6144,
+                          source='Gpixel GSENSE6060BSI datasheet'),
 }
 
 
