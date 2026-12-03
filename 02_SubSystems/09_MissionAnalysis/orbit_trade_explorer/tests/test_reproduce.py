@@ -49,3 +49,30 @@ def test_workbook_mass_model():
     assert abs(r['ratio'] - 3.93) < 0.01 and abs(r['dry_kg'] - 132.5) < 0.5
     assert abs(PM.RATIOS['Ekpo'] - 7.47) < 0.01 and abs(PM.RATIOS['LADEE'] - 2.59) < 0.01
     assert PM.choose('auto', 10) == 'Ekpo' and PM.choose('auto', 20) == 'Trailblazer' and PM.choose('auto', 40) == 'LADEE'
+
+
+def test_trade_1xC6_I_reproduced():
+    """Trade T1 1xC6+I (watch 3.0 yr, imager in 300 km from arrival, 0.25 yr lag) at R = 0.96:
+    median pairs 223 nominal / 80 pessimistic, 1439 flashes. Each spacecraft is sized on its own."""
+    cfg = AS.merged({'assumptions': {'pair_gates_failures': 'inside pair gates (trade)', 'mass_model': 'S15 bottom-up (trade)',
+                                     'survival_per_year': 0.96 ** (1 / 3.5)}})
+    r = evaluate(dict(REF, watch_years=3.0), 'C+I', cfg, need_ft=lambda p: False)
+    n, p = r['science']['nominal'], r['science']['pessimistic']
+    assert abs(n['p50'] - 223) <= 4 and abs(p['p50'] - 80) <= 3
+    assert abs(n['flashes'] - 1439) / 1439 < 0.01
+    w, i = r['spacecraft_list']
+    assert w['kind'] == 'C' and i['kind'] == 'I'
+    assert 'lowering' not in w['dv_lines'] and abs(w['dv_lines']['capture'] - 628.85) < 0.1       # no orbit lowering
+    assert abs(i['dv_lines']['capture'] - 783.9) < 0.1 and i['event_payload_kg'] == 0              # direct capture at 300 km
+    assert abs(i['payload_kg'] - 12.1) < 1e-6
+    assert math.isclose(r['spacecraft']['wet_kg'], w['wet_kg'] + i['wet_kg'])
+    assert r['timeline']['mission_years'] == 3.0
+
+
+def test_split_uses_workbook_per_spacecraft():
+    """Workbook sheet 03 Note 2: one run per distinct spacecraft, wet masses summed; auto ratio per payload."""
+    r = evaluate(dict(REF, watch_years=3.0), 'C+I', AS.merged({}), need_ft=lambda p: False)
+    w, i = r['spacecraft_list']
+    assert w['parametric']['model'] == 'Ekpo' and i['parametric']['model'] == 'Ekpo'
+    assert math.isclose(r['spacecraft']['wet_kg'], w['wet_kg'] + i['wet_kg'])
+    assert r['p_survive'] == r['p_survive_each'] and r['p_survive_all'] < r['p_survive_each']

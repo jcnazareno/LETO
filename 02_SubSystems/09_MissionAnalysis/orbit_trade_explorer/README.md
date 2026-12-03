@@ -14,13 +14,39 @@ the engineering gates listed below.
 trade's `coverage_n.py`), the event-camera response model, the S14 joint yield model, the S15 mass method and
 the trade's cost CERs. Each simulation result is stored in `cache/`, so later runs never repeat a calculation.
 
-Only single-spacecraft architectures are active:
+Three architectures are active:
 
 * **A** is the combined spacecraft.
 * **C+ext** is a watcher whose craters are imaged by an external orbiter.
+* **C+I** is a split architecture with two spacecraft (the trade's 1xC6+I): a **watcher** with the event
+  cameras and a **dedicated imager** with the crater camera. See below.
 
-Multi-spacecraft options and a dedicated imager are left for follow-up work. `leto_orbit/architectures.py`
-explains how to add them.
+Options with several identical watchers are left for follow-up work. `leto_orbit/architectures.py` explains
+how to add them.
+
+### C+I: watcher + dedicated imager
+
+The timeline is the one the architecture trade uses for its dedicated-imager options (`trade.py`):
+
+* The watcher stays in the watch orbit for the whole mission and never lowers. Its "observation phase"
+  variable is therefore also the mission length. The trade's 1xC6+I watches for 3.0 yr (a 2.5 yr observation
+  phase plus 0.5 yr).
+* The imager is captured directly into the imaging orbit h2 on arrival and stays there. It images each flash
+  site a fixed delay after the flash (assumption *Delay from a flash to its imaging*, 0.25 yr). Flashes in the
+  last 0.25 yr are not imaged. The imaging capacity is the SYS-003 rate over the mission length minus the delay.
+  The imaging access by latitude is computed over the delay window: at 300 km it is 93.8 %, against 94.0 % over
+  0.5 yr.
+* Each spacecraft is sized on its own, as sheet 03 of the team workbook prescribes for split buses (Note 2).
+  Each has its own payload (the watcher carries the heads and processing, the imager only the crater camera),
+  its own delta-v (watcher: capture at h1 + keeping; imager: capture at h2 + low-orbit keeping over the mission)
+  and, with the "auto" mass model, its own bus/payload ratio. Masses and costs are summed. Each spacecraft
+  pays its own bus development, and each is launched on its own rideshare.
+* Reliability: with failures inside the pair gates, the watcher and the imager fail independently, as in the
+  trade. With the separate reliability gate, the assumption *Reliability gate with two spacecraft* chooses
+  whether REL checks each spacecraft (the default) or both together.
+* Check: with the trade's settings (S15 mass, failures inside the pair gates, R = 0.96) the model gives
+  223 / 80 median pairs (nominal / pessimistic) and 1441 flashes. The trade gives 223 / 80 and 1439
+  (`tests/test_reproduce.py`).
 
 ## Run it
 
@@ -127,7 +153,7 @@ cache so that teammates reuse your runs.
 |---|---|
 | `orbit_trade_explorer.html` | the app's user interface (served by `python -m leto_orbit serve`) |
 | `leto_orbit/assumptions.py` | fixed assumptions, design variables, gates (with sources) |
-| `leto_orbit/architectures.py` | architecture definitions (A, C+ext) |
+| `leto_orbit/architectures.py` | architecture definitions (A, C+ext, C+I) |
 | `leto_orbit/evaluate.py` | one design through all stages |
 | `leto_orbit/optimizer.py` | search, local-optimality check, stored runs |
 | `leto_orbit/models/` | coverage, detection, science (yield), geometry, mass and cost, hardware catalogues |

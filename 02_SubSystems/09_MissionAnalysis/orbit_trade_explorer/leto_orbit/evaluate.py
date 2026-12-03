@@ -3,10 +3,10 @@
 Order of the stages (each is cached on its own inputs, see cache.py):
   1. derived geometry      orbit, localisation, crater-camera checks             (instant)
   2. coverage              watched share of the dark surface (coverage_n.py)    (5 s screen / 35 s full, cached)
-  3. imaging access        share of sites imageable during the imaging phase    (2 s, cached; A only)
+  3. imaging access        share of sites imageable during the imaging window   (2 s, cached; A and C+I)
   4. yield per sensor case S14 joint model with this design's inputs         (2 s per case, cached)
   5. failure Monte Carlo   20 000 draws, constant failure rate                 (instant)
-  6. mass and cost         S15 mass, Arney & Wilhite CERs, launch, operations   (instant)
+  6. mass and cost         per spacecraft, summed for C+I; CERs, launch, ops    (instant)
   7. false triggers        response-model thresholds and moving texture         (6 s, cached; only when needed)
 """
 import math
@@ -46,13 +46,33 @@ def repair(design, arch, a):
         notes.append(f"event-camera aperture {d['aperture_mm']:.1f} mm moved to {new:.1f} mm to stay within "
                      f"f/{a['event_fnum_min']}-f/{a['event_fnum_max']}")
         d['aperture_mm'] = new
-    if arch['route'] == 'own':
+    if arch['route'] in ('own', 'dedicated'):
         hi2 = d['imager_focal_mm'] / a['imager_fnum_min']
         if d['imager_aperture_mm'] > hi2 + 1e-9:
             notes.append(f"crater-camera aperture {d['imager_aperture_mm']:.0f} mm reduced to {hi2:.0f} mm "
                          f"(fastest f/{a['imager_fnum_min']})")
             d['imager_aperture_mm'] = hi2
     return d, notes
+
+
+def timeline(design, arch, a):
+    """(W, Ti, mission years). own: watch W, then image Ti. dedicated: the watcher watches the whole mission W;
+    Ti is the flash-to-imaging lag of the imager. ext: watch W."""
+    W = float(design['watch_years'])
+    if arch['route'] == 'own':
+        Ti = float(design['imaging_years'])
+        return W, Ti, W + Ti
+    if arch['route'] == 'dedicated':
+        return W, float(a['imager_lag_years']), W
+    return W, 0.0, W
+
+
+def masses(arch, dz, a):
+    """Each spacecraft of the architecture sized on its own; returns (system summary, list of spacecraft)."""
+    scs = [MC.spacecraft(k, dz, a) for k in arch['kinds']]
+    if len(scs) == 1:
+        return scs[0], scs
+    return MC.system(scs), scs
 
 
 def gate_row(spec, value, limit):
@@ -80,22 +100,23 @@ def evaluate(design, arch_id, cfg, fidelity='screen', log=None, need_ft=None, ea
     a = cfg['assumptions']
     design, notes = repair(design, arch, a)
     own = arch['route'] == 'own'
+    ded = arch['route'] == 'dedicated'
+    cam = own or ded                         # a crater camera of the project flies
     hits = {}
 
     # 1. derived geometry -------------------------------------------------------
     n_heads = int(design['cols']) * int(design['rows'])
-    W = float(design['watch_years'])
-    Ti = float(design['imaging_years']) if own else 0.0
+    W, Ti, M = timeline(design, arch, a)
     att, att_src = attitude_urad(design, a)
     dz = dict(design, n_heads=n_heads, f_number=design['focal_mm'] / design['aperture_mm'],
-              mission_years=W + Ti, centroid_px=a['centroid_px'], attitude_urad=att,
+              watch_years=W, imaging_years=Ti, mission_years=M, centroid_px=a['centroid_px'], attitude_urad=att,
               orbit_knowledge_m=a['orbit_knowledge_m'])
     loc = G.localisation(design['h1_km'], design['focal_mm'], a['centroid_px'], att,
                          a['orbit_knowledge_m'], a['emission_max_deg'])
     loc.update(attitude_urad=att, attitude_source=att_src)
     v_px = G.pixel_speed(design['h1_km'], design['focal_mm'])
     img = None
-    if own:
+    if cam:
         det = DETECTORS[design['imager_detector']]
         ifov2 = det['pitch_um'] / design['imager_focal_mm'] * 1e3       # urad
         img = G.imager_checks(design['h2_km'], ifov2, design['imager_aperture_mm'], det['nx'], det['ny'],
@@ -104,7 +125,7 @@ def evaluate(design, arch_id, cfg, fidelity='screen', log=None, need_ft=None, ea
                    f_number=design['imager_focal_mm'] / design['imager_aperture_mm'])
         dz['gsd_conf_m'] = max(img['gsd_m'], a['archive_gsd_m'])
     log(f"geometry: {n_heads} heads at f/{dz['f_number']:.2f}, edge localisation {loc['edge_km']:.3f} km"
-        + (f", crater-camera GSD {img['gsd_m']:.2f} m, SNR {img['snr']:.1f}" if own else ''))
+        + (f", crater-camera GSD {img['gsd_m']:.2f} m, SNR {img['snr']:.1f}" if cam else ''))
     g_on = cfg['gates']
     spec = {g['key']: g for g in AS.GATES}
     rows = []
@@ -120,10 +141,10 @@ def evaluate(design, arch_id, cfg, fidelity='screen', log=None, need_ft=None, ea
     # design-only gates first: they need no simulation
     add('HEADS', n_heads)
     add('MR006', loc['edge_km'])
-    add('MR009', img['gsd_m'] if own else None, applies=own)
-    add('SNR', img['snr'] if own else None, limit=a['imager_snr_min'], applies=own)
-    add('DIFF', img['airy_ratio'] if own else None, limit=a['diffraction_ratio_max'], applies=own)
-    add('FRAME', img['frame_margin'] if own else None, applies=own)
+    add('MR009', img['gsd_m'] if cam else None, applies=cam)
+    add('SNR', img['snr'] if cam else None, limit=a['imager_snr_min'], applies=cam)
+    add('DIFF', img['airy_ratio'] if cam else None, limit=a['diffraction_ratio_max'], applies=cam)
+    add('FRAME', img['frame_margin'] if cam else None, applies=cam)
     add('LIFE', dz['mission_years'], limit=a['max_mission_years'])
     pre = summarise(rows)
     if early_exit and pre['failed']:
@@ -133,8 +154,9 @@ def evaluate(design, arch_id, cfg, fidelity='screen', log=None, need_ft=None, ea
                    screened_out=True)
         res.update(pre)
         res['violation'] += 10.0                 # rank below every fully simulated design
-        sc = MC.spacecraft(arch['kinds'][0], dict(dz, imaging_years=Ti), a)
-        res.update(spacecraft=sc, cost=MC.cost(sc, dz, a), seconds=time.time() - t0)
+        sc, scs = masses(arch, dz, a)
+        res.update(spacecraft=sc, spacecraft_list=scs if len(scs) > 1 else None, cost=MC.cost(scs, dz, a),
+                   seconds=time.time() - t0)
         return res
 
     # 2. coverage --------------------------------------------------------------------
@@ -146,7 +168,8 @@ def evaluate(design, arch_id, cfg, fidelity='screen', log=None, need_ft=None, ea
     log(f"coverage ({fidelity}, {'from cache' if hit else 'simulated'}): watched share {phi:.4f}")
 
     # 3. imaging access ------------------------------------------------------------
-    if own:
+    if cam:
+        # own: sites are imaged during the imaging phase Ti; dedicated: within the lag Ti after each flash
         lat, share, hit = G.access_profile(design['h2_km'], a['off_nadir_deg'], a['sun_min_deg'], a['sun_max_deg'], Ti)
         hits['access'] = hit
         dz['access_lat'], dz['access_share'] = lat, share
@@ -160,26 +183,30 @@ def evaluate(design, arch_id, cfg, fidelity='screen', log=None, need_ft=None, ea
     hazard_true = AS.hazard_per_year(a['survival_per_year'])
     separate = a['pair_gates_failures'].startswith('separate')
     hazard = 0.0 if separate else hazard_true
-    p_survive = math.exp(-hazard_true * (W + Ti))
+    p_one = math.exp(-hazard_true * M)                 # one spacecraft over the whole mission
+    p_all = p_one ** len(arch['kinds'])
+    p_survive = p_one if (len(arch['kinds']) == 1 or a['rel_two_sc'] == 'each spacecraft') else p_all
     cases = sensor_cases(a)
     need = sorted(set(cases) | {'nominal'})
     sci = {}
-    route = 'own' if own else 'ext'
+    route = 'own' if cam else 'ext'          # the yield terms of a dedicated imager are those of an own camera
+    t_img = W - Ti if ded else W             # dedicated: flashes in the last lag before the end are not imaged
     for c in need:
         r, hit = SCI.rates(c, dz, route)
         hits[f'yield_{c}'] = hit
         Y1 = SCI.rate_draws(r, route, a)
         sites = r['sites'] * phi * W * a['availability_scale']
-        if own:
-            capacity = a['sites_per_half_year'] * Ti / 0.5
+        if own or ded:
+            # own: the camera images for Ti; dedicated: the imager images for W - lag (trade: (2.5 + 0.25) / 0.5)
+            capacity = a['sites_per_half_year'] * (Ti if own else t_img) / 0.5
             cf = min(1.0, capacity / max(sites, 1e-9))
         else:
             capacity, cf = None, 1.0
-        tot = SCI.failure_mc(Y1, phi, W, Ti, hazard, cf, route)
+        tot = SCI.failure_mc(Y1, phi, W, Ti, hazard, cf, arch['route'])
         st = SCI.pstats(tot)
         nfl = r['flashes'] * phi * W * a['availability_scale']
         sci[c] = dict(st, flashes=nfl, sites=sites, capacity=capacity, capacity_factor=cf,
-                      pairs_no_failure=float(np.median(Y1) * phi * W * cf),
+                      pairs_no_failure=float(np.median(Y1) * phi * t_img * cf),
                       contamination=r['contamination'], e50_median_J=r['e50_median_J'],
                       range_median_km=r['range_median_km'], r95_median_km=r['r95_median_km'])
         log(f"yield, {c} sensor ({'cache' if hit else 'computed'}): median {st['p50']:.0f} pairs, "
@@ -192,9 +219,12 @@ def evaluate(design, arch_id, cfg, fidelity='screen', log=None, need_ft=None, ea
                  apex_antapex=cov['sigma_apex_antapex'] / math.sqrt(nfl))
 
     # 6. mass and cost --------------------------------------------------------------------
-    sc = MC.spacecraft(arch['kinds'][0], dz, a)
-    cost = MC.cost(sc, dz, a)
-    log(f"mass and cost: wet {sc['wet_kg']:.1f} kg, delta-v {sc['dv_ms']:.0f} m/s, cost ${cost['total']:.1f}M")
+    sc, scs = masses(arch, dz, a)
+    cost = MC.cost(scs, dz, a)
+    for s in scs:
+        log(f"mass ({s['kind']}): payload {s['payload_kg']:.1f} kg, delta-v {s['dv_ms']:.0f} m/s, wet {s['wet_kg']:.1f} kg "
+            f"({s['mass_model']})")
+    log(f"mass and cost: wet {sc['wet_kg']:.1f} kg" + (' in total' if len(scs) > 1 else '') + f", cost ${cost['total']:.1f}M")
 
     # science gates -------------------------------------------------------------------------
     add('G1', min(sci[c]['P40'] for c in cases))
@@ -207,8 +237,10 @@ def evaluate(design, arch_id, cfg, fidelity='screen', log=None, need_ft=None, ea
     cov_out = {k: v for k, v in cov.items() if k not in ('range_edges_km', 'range_weights')}
     res = dict(arch=arch_id, design=design, repairs=notes, fidelity=fidelity, n_heads=n_heads,
                f_number=dz['f_number'], phi=phi, coverage=cov_out, access_area=acc_area, localisation=loc,
-               pixel_speed_px_s=v_px, imager=img, science=sci, p_survive=p_survive,
-               failures_in_pair_gates=not separate, mo002=mo002, spacecraft=sc, cost=cost,
+               pixel_speed_px_s=v_px, imager=img, science=sci, p_survive=p_survive, p_survive_each=p_one,
+               p_survive_all=p_all, timeline=dict(watch_years=W, imaging_years=Ti, mission_years=M),
+               failures_in_pair_gates=not separate, mo002=mo002, spacecraft=sc,
+               spacecraft_list=scs if len(scs) > 1 else None, cost=cost,
                gates=rows, hits=hits, flags=list(arch['flags']))
     res.update(summarise(rows))
     # 7. false triggers (lazy) ----------------------------------------------------------------

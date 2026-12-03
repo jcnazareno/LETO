@@ -1,7 +1,7 @@
 """Command line: python -m leto_orbit serve | optimize | evaluate
 
   serve [--port 8765]                       start the web app (live optimizer, UI)
-  optimize [--arch A C+ext] [--full] [--config cfg.json]   run the optimizer and print the result summary
+  optimize [--arch A C+ext C+I] [--full] [--config cfg.json]   run the optimizer and print the result summary
   evaluate [--arch A] [--set key=value ...] evaluate one design (reference design plus the changes given)
 """
 import argparse

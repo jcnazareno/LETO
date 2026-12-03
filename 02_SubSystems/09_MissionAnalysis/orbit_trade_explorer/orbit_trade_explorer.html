@@ -57,7 +57,7 @@ details summary{cursor:pointer;color:var(--acc)}
 </head>
 <body>
 <header>
- <h1>LETO orbit trade optimizer: single-spacecraft architecture pre-screening</h1>
+ <h1>LETO orbit trade optimizer: architecture pre-screening</h1>
  <p><b>What it does.</b> You fix the assumptions (left, <i>Assumptions</i>) and choose which design variables are free and within which bounds (<i>Design variables</i>). For every selected architecture the optimizer searches for a local optimum: the <b>cheapest design that passes every active gate</b> (<i>Gates</i>); if none passes, the design that misses the gates by the least.</p>
  <p><b>Where the numbers come from.</b> Every design is evaluated with the project's own simulations: the S1 coverage model, the event-camera response tables, the S14 flash-crater yield model, S15 mass, the trade's cost relations and a failure Monte Carlo. Nothing is a fitted surrogate.</p>
  <p><b>Why it is fast the second time.</b> Each simulation result is stored in a reference cache (<code>cache/*.jsonl</code>) keyed by its exact inputs, so no calculation is ever repeated, by you or a teammate.</p>
@@ -159,7 +159,7 @@ function summarizeChanges(){
 // ---------------------------------------------------------------- architectures
 function renderArch(){
   const el = $('#p-arch'); const A = S.cfg.architectures;
-  el.innerHTML = '<p class="small">The optimizer finds one local optimum per ticked architecture and then compares them. Multi-spacecraft and dedicated-imager options come in a follow-up.</p>' +
+  el.innerHTML = '<p class="small">The optimizer finds one local optimum per ticked architecture and then compares them. C+I flies two spacecraft, each sized and costed on its own; its mass and cost are the sums. Options with several identical watchers come in a follow-up.</p>' +
     Object.values(A).map(a => `<div style="margin:8px 0"><label><input type="checkbox" data-a="${esc(a.id)}" ${S.cur.architectures.includes(a.id) ? 'checked' : ''}> <b>${esc(a.label)}</b></label>
     <div class="small">${esc(a.description)}</div>
     <div class="small">Free variables: ${(a.variables || []).map(v => esc(varLabel(v))).join(', ')}</div>
@@ -393,7 +393,8 @@ function archDetail(a, R, win){
   h += '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px">';
   // design
   h += '<div><h3>Optimum design</h3><table><tr><th>Variable</th><th class="n">Value</th><th>Range</th></tr>';
-  for (const k of Object.keys(d)){ const v = S.cfg.variables.find(x => x.key === k) || {label:k}; const c = (S.result && S.result.config && S.result.config.variables && S.result.config.variables[k]) || S.cur.variables[k] || {};
+  const av = (S.cfg.architectures[a] || {}).variables;
+  for (const k of Object.keys(d).filter(k => !av || av.includes(k))){ const v = S.cfg.variables.find(x => x.key === k) || {label:k}; const c = (S.result && S.result.config && S.result.config.variables && S.result.config.variables[k]) || S.cur.variables[k] || {};
     const ab = (R.at_bounds || []).includes(k);
     h += `<tr><td>${esc(v.label)}${v.unit ? ' <span class="small">[' + esc(v.unit) + ']</span>' : ''}</td><td class="n">${fmt(d[k])}${ab ? ' <span class="badge tbr">at bound</span>' : ''}</td><td class="small">${c.free === false ? 'pinned' : (v.type === 'choice' ? 'choice' : `${fmt(c.min)} – ${fmt(c.max)}`)}</td></tr>`; }
   h += `<tr><td>Head count / f-number</td><td class="n">${fmt(b.n_heads, 0)} / f/${fmt(b.f_number, 2)}</td><td class="small">derived</td></tr></table></div>`;
@@ -409,9 +410,17 @@ function archDetail(a, R, win){
   h += '</div></div></div>';
   h += '<h3>Gates</h3>' + gateTable(b.gates);
   h += `<h3>Cost: $${fmt(b.cost && b.cost.total, 1)}M (2023)</h3>` + stackBar(b.cost && b.cost.lines, '$M');
+  if ((b.spacecraft_list || []).length){
+    h += `<h3>Mass: ${fmt(sc.wet_kg, 1)} kg wet in total (${b.spacecraft_list.length} spacecraft, sized separately)</h3>`;
+    const nm = {C:'Watcher', I:'Dedicated imager', A:'Combined spacecraft'};
+    for (const s of b.spacecraft_list){
+      h += `<h4>${esc(nm[s.kind] || s.kind)}: ${fmt(s.wet_kg, 1)} kg wet, ${fmt(s.dry_kg, 1)} kg dry, payload ${fmt(s.payload_kg, 1)} kg, delta-v ${fmt(s.dv_ms, 0)} m/s</h4>` + stackBar(s.mass_lines, 'kg') + `<p class="muted">Mass model: ${esc(s.mass_model)}</p>` + stackBar(s.dv_lines, 'm/s');
+    }
+  } else {
   h += `<h3>Mass: ${fmt(sc.wet_kg, 1)} kg wet, ${fmt(sc.dry_kg, 1)} kg dry, ${fmt(sc.propellant_kg, 1)} kg propellant</h3>` + (sc.mass_lines ? stackBar(sc.mass_lines, 'kg') : stackBar({'Payload (with 20 % margin)': isNum(sc.payload_kg) ? 1.2 * sc.payload_kg : null, 'Bus (with 10 % margin)': isNum(sc.bus_kg) ? 1.1 * sc.bus_kg : null, 'Propellant': sc.propellant_kg}, 'kg')) + (sc.mass_model ? `<p class="muted">Mass model: ${sc.mass_model}</p>` : '');
   if (isNum(sc.power_w)) h += `<div class="small">Payload power considered: ${fmt(sc.power_w, 1)} W</div>`;
   h += `<h3>Delta-v: ${fmt(sc.dv_ms, 0)} m/s</h3>` + stackBar(sc.dv_lines, 'm/s');
+  }
   // why
   h += '<h3>Why this is a local optimum</h3>';
   if ((R.explanation || []).length) h += '<ul class="expl">' + R.explanation.map(x => `<li>${esc(x)}</li>`).join('') + '</ul>';

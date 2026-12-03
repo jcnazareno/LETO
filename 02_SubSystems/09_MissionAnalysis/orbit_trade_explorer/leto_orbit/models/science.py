@@ -134,15 +134,21 @@ def rate_draws(r, route, a):
 
 
 def failure_mc(Y1, phi, W, Ti, hazard, cap, route, seed=20261206):
-    """Pairs per draw for one spacecraft that fails at an exponential random time (constant hazard per year).
-    own: watches W yr, then images the shared target list for Ti yr; failing during imaging loses the
-    unimaged share. ext: watches W yr; an external orbiter images the sites."""
+    """Pairs per draw; each spacecraft fails at an exponential random time (constant hazard per year).
+    own: one spacecraft watches W yr, then images the shared target list for Ti yr; failing during imaging loses
+    the unimaged share. ext: watches W yr; an external orbiter images the sites. dedicated (trade.py timeline):
+    a watcher watches for the whole mission W, a second spacecraft images each site Ti yr (the lag) after its flash,
+    so a flash at t counts if t < watcher failure and t + Ti < min(imager failure, W)."""
     rng = np.random.default_rng(seed)
     T = rng.exponential(1 / hazard, NDRAW) if hazard > 0 else np.full(NDRAW, np.inf)
     tw = np.minimum(T, W)
     if route == 'own':
         img = np.clip((np.minimum(T, W + Ti) - W) / Ti, 0, 1)
         expo = phi * tw * img
+    elif route == 'dedicated':
+        T2 = rng.exponential(1 / hazard, NDRAW) if hazard > 0 else np.full(NDRAW, np.inf)
+        cut = np.clip(np.minimum(T2, W) - Ti, 0, None)
+        expo = phi * np.minimum(tw, cut)
     else:
         expo = phi * tw
     return rng.poisson(Y1 * expo * cap)

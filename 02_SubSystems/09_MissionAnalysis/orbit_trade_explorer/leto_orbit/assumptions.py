@@ -15,6 +15,7 @@ Sources (short keys, expanded in README.md):
 """
 import math
 
+from .architectures import ARCHITECTURES
 from .models.hardware import DETECTORS, STAR_TRACKERS
 
 # ---------------------------------------------------------------- fixed assumptions
@@ -31,6 +32,12 @@ ASSUMPTIONS = [
          note='Separate: G1/G2 count pairs for a spacecraft that survives, and gate REL checks the survival probability '
               'over the mission. Inside: as in the trade, failures are drawn in the pair Monte Carlo; with one '
               'spacecraft and R = 0.90 no design can then reach P(>= 40) >= 0.95.', source='AT §2.3; separate gate chosen by the team, 3 Dec 2026'),
+    dict(key='rel_two_sc', group='Reliability and programme', label='Reliability gate with two spacecraft (C+I)',
+         value='each spacecraft', unit='', kind='choice', options=['each spacecraft', 'both spacecraft together'], tbr=True,
+         note='Only for C+I with the separate reliability gate. Each spacecraft: REL checks the survival of one spacecraft '
+              'over the mission (the same number as for A). Both together: REL checks that the watcher and the imager '
+              'both survive, the product of the two; with R = 0.90 per spacecraft over 3.5 yr no two-spacecraft design '
+              'can then pass a 0.90 limit.', source='SYS-001 [TBR]; open question to the team, 3 Dec 2026'),
     dict(key='max_mission_years', group='Reliability and programme', label='Longest allowed mission (watch + imaging)',
          value=3.5, unit='yr', kind='number', min=0.5, max=10, step=0.1, tbr=True,
          note='Upper limit on total operations time. SRR SYS-001 gives 3.5 yr after launch. Set high to free it.',
@@ -118,6 +125,13 @@ ASSUMPTIONS = [
     dict(key='ext_access', group='External imaging (C+ext)', label='Share of sites an external orbiter images',
          value=0.5, unit='-', kind='number', min=0.05, max=1.0, step=0.05, tbr=True,
          note='The trade ran 0.2, 0.5 and 0.8. No agreement with an external orbiter exists.', source='AT §5.3'),
+    # --- dedicated imager (architecture C+I)
+    dict(key='imager_lag_years', group='Dedicated imager (C+I)', label='Delay from a flash to its imaging',
+         value=0.25, unit='yr', kind='number', min=0.05, max=1.0, step=0.05, tbr=True,
+         note='The imager images each site this long after its flash. Flashes later than the mission end minus this '
+              'delay are not imaged, and the imaging access by latitude is computed over this window. The imager '
+              'images for the mission length minus this delay, which sets its capacity (SYS-003 rate).',
+         source='AT trade.py timeline (0.25 yr reference, 0.5 yr sensitivity)'),
     # --- propulsion and mass
     dict(key='mass_model', group='Propulsion and mass', label='Spacecraft mass model', value='auto by payload mass',
          unit='', kind='choice', options=['auto by payload mass', 'Ekpo (payload < 15 kg)', 'Trailblazer (15-30 kg)',
@@ -177,39 +191,41 @@ ASSUMPTIONS = [
 VARIABLES = [
     # --- watch phase and event-camera payload
     dict(key='h1_km', group='Watch orbit and event cameras', label='Watch-orbit altitude', unit='km', type='float',
-         min=1000, max=8000, value=3000, step=50, arch=['A', 'C+ext'],
+         min=1000, max=8000, value=3000, step=50, arch=['A', 'C+ext', 'C+I'],
          note='Circular polar orbit. Sets coverage, range to the flash and localisation.'),
     dict(key='cols', group='Watch orbit and event cameras', label='Heads along track', unit='', type='int', min=1, max=6,
-         value=2, step=1, arch=['A', 'C+ext'], note='Rectangular mosaic, 5 % overlap (S1). Head count = along x across.'),
+         value=2, step=1, arch=['A', 'C+ext', 'C+I'], note='Rectangular mosaic, 5 % overlap (S1). Head count = along x across.'),
     dict(key='rows', group='Watch orbit and event cameras', label='Heads across track', unit='', type='int', min=1, max=6,
-         value=3, step=1, arch=['A', 'C+ext'], note=''),
+         value=3, step=1, arch=['A', 'C+ext', 'C+I'], note=''),
     dict(key='orient', group='Watch orbit and event cameras', label='Head long side', unit='', type='choice',
-         options=['along-track', 'cross-track'], value='along-track', arch=['A', 'C+ext'],
+         options=['along-track', 'cross-track'], value='along-track', arch=['A', 'C+ext', 'C+I'],
          note='Which way the 1280-pixel side of every head points.'),
     dict(key='focal_mm', group='Watch orbit and event cameras', label='Event-camera focal length', unit='mm', type='float',
-         min=8, max=80, value=16, step=0.5, arch=['A', 'C+ext'], note='Field of view per head and pixel IFOV.'),
+         min=8, max=80, value=16, step=0.5, arch=['A', 'C+ext', 'C+I'], note='Field of view per head and pixel IFOV.'),
     dict(key='aperture_mm', group='Watch orbit and event cameras', label='Event-camera aperture diameter', unit='mm',
-         type='float', min=5, max=80, value=16, step=0.5, arch=['A', 'C+ext'],
+         type='float', min=5, max=80, value=16, step=0.5, arch=['A', 'C+ext', 'C+I'],
          note='Flash signal scales with aperture squared. Kept within the f-number limits of the assumptions.'),
     dict(key='watch_years', group='Timeline', label='Observation phase', unit='yr', type='float', min=0.5, max=5.0,
-         value=2.5, step=0.1, arch=['A', 'C+ext'], note='Time spent watching for flashes.'),
+         value=2.5, step=0.1, arch=['A', 'C+ext', 'C+I'],
+         note='Time spent watching for flashes. For C+I the watcher watches for the whole mission, so this is also the '
+              'mission length (the trade\'s 1xC6+I watches 3.0 yr: 2.5 yr observation phase + 0.5 yr).'),
     dict(key='imaging_years', group='Timeline', label='Crater-imaging phase', unit='yr', type='float', min=0.1,
          max=1.5, value=0.5, step=0.05, arch=['A'], note='Time in the low orbit imaging the flash sites.'),
     dict(key='star_tracker', group='Watch orbit and event cameras', label='Star tracker (optional ADCS trade)', unit='',
-         type='choice', options=list(STAR_TRACKERS), value='allocation', arch=['A', 'C+ext'], default_free=False,
+         type='choice', options=list(STAR_TRACKERS), value='allocation', arch=['A', 'C+ext', 'C+I'], default_free=False,
          note='Off by default (pinned to the allocation). Free it to trade attitude knowledge against mass and power.'),
     # --- imaging phase and crater camera
     dict(key='h2_km', group='Imaging orbit and crater camera', label='Crater-imaging altitude', unit='km', type='float',
-         min=100, max=600, value=300, step=10, arch=['A'],
-         note='After the Hohmann lowering. Sets GSD, SNR, frame size and delta-v.'),
+         min=100, max=600, value=300, step=10, arch=['A', 'C+I'],
+         note='A: reached by a Hohmann lowering from the watch orbit. C+I: the imager is captured directly into it. Sets GSD, SNR, frame size and delta-v.'),
     dict(key='imager_focal_mm', group='Imaging orbit and crater camera', label='Crater-camera focal length', unit='mm',
-         type='float', min=200, max=3000, value=1067, step=10, arch=['A'],
+         type='float', min=200, max=3000, value=1067, step=10, arch=['A', 'C+I'],
          note='With the detector pitch this sets the IFOV.'),
     dict(key='imager_aperture_mm', group='Imaging orbit and crater camera', label='Crater-camera aperture diameter',
-         unit='mm', type='float', min=40, max=400, value=190, step=5, arch=['A'],
+         unit='mm', type='float', min=40, max=400, value=190, step=5, arch=['A', 'C+I'],
          note='Sets diffraction, SNR and camera mass (SMAD scaling).'),
     dict(key='imager_detector', group='Imaging orbit and crater camera', label='Crater-camera detector', unit='',
-         type='choice', options=list(DETECTORS), value='GMAX3265', arch=['A'],
+         type='choice', options=list(DETECTORS), value='GMAX3265', arch=['A', 'C+I'],
          note='Pixel pitch and resolution come together with a real detector (see models/hardware.py).'),
 ]
 
@@ -220,7 +236,8 @@ GATES = [
     dict(key='G2', label='MSC-001 full: P(>= 100 pairs)', sense='>=', limit=0.90, on=True, unit='probability',
          note='', source='AT §2.1'),
     dict(key='REL', label='Probability the spacecraft survives the whole mission', sense='>=', limit=0.90, on=True,
-         unit='probability', note='Only applied when failures are a separate gate (assumption "Spacecraft failure in the pair gates").',
+         unit='probability', note='Only applied when failures are a separate gate (assumption "Spacecraft failure in the pair gates"). '
+              'For C+I see the assumption "Reliability gate with two spacecraft".',
          source='SYS-001 R = 0.90 over 3.5 yr [TBR]'),
     dict(key='G3', label='MSC-002 minimum: both rate contrasts (nominal sensor)', sense='<=', limit=0.17, on=True,
          unit='1 sigma', note='Equivalent to about 500 detected flashes.', source='AT §2.2, MR-003 [TBR]'),
@@ -231,16 +248,17 @@ GATES = [
          note='Range set by the team (1-20).', source='team decision 3 Dec 2026'),
     dict(key='MR006', label='MR-006: 95 % localisation at the 65 deg edge', sense='<=', limit=1.3, on=True, unit='km',
          note='This is what held the trade at 3000 km.', source='SRR MR-006 [TBR]'),
-    dict(key='MR009', label='MR-009: new-image nadir pixel scale (A only)', sense='<=', limit=1.0, on=True, unit='m',
+    dict(key='MR009', label='MR-009: new-image nadir pixel scale (A, C+I)', sense='<=', limit=1.0, on=True, unit='m',
          note='"1 m pixel scale or better".', source='SRR MR-009 [TBR]'),
-    dict(key='SNR', label='Imager SNR at the lowest Sun (A only)', sense='>=', limit=None, on=True, unit='-',
+    dict(key='SNR', label='Imager SNR at the lowest Sun (A, C+I)', sense='>=', limit=None, on=True, unit='-',
          note='Limit taken from the assumption "Minimum imager SNR".', source='OTE (assumed)'),
-    dict(key='DIFF', label='Crater-camera Airy radius / GSD (A only)', sense='<=', limit=None, on=True, unit='x',
+    dict(key='DIFF', label='Crater-camera Airy radius / GSD (A, C+I)', sense='<=', limit=None, on=True, unit='x',
          note='Limit taken from the assumption "Largest Airy radius relative to GSD".', source='OTE §4.4'),
-    dict(key='FRAME', label='Flash error region fits one crater-camera frame (A only)', sense='>=', limit=1.0, on=True,
+    dict(key='FRAME', label='Flash error region fits one crater-camera frame (A, C+I)', sense='>=', limit=1.0, on=True,
          unit='x', note='Frame short side / 95 % error-region diameter at the edge.', source='OTE §4.5'),
     dict(key='MASS', label='Launch (wet) mass', sense='<=', limit=None, on=True, unit='kg',
-         note='Limit taken from the assumption "Largest launch mass"; off when that is 0.', source='SRR App. B'),
+         note='Limit taken from the assumption "Largest launch mass"; off when that is 0. For C+I the sum of both '
+              'spacecraft (workbook sheet 03, Note 2).', source='SRR App. B, MASS1'),
     dict(key='LIFE', label='Total mission duration', sense='<=', limit=None, on=True, unit='yr',
          note='Limit taken from the assumption "Longest allowed mission".', source='SRR SYS-001'),
 ]
@@ -258,7 +276,7 @@ def defaults():
     a = {d['key']: d['value'] for d in ASSUMPTIONS}
     v = {d['key']: dict(free=d.get('default_free', True), min=d.get('min'), max=d.get('max'), value=d['value']) for d in VARIABLES}
     g = {d['key']: dict(on=d['on'], limit=d['limit']) for d in GATES}
-    return dict(assumptions=a, variables=v, gates=g, architectures=['A', 'C+ext'])
+    return dict(assumptions=a, variables=v, gates=g, architectures=list(ARCHITECTURES))
 
 
 def merged(cfg):
@@ -274,7 +292,7 @@ def merged(cfg):
     for k in base['gates']:
         base['gates'][k].update({kk: vv for kk, vv in cfg.get('gates', {}).get(k, {}).items() if kk in ('on', 'limit')})
     if cfg.get('architectures'):
-        base['architectures'] = [a for a in cfg['architectures'] if a in ('A', 'C+ext')]
+        base['architectures'] = [a for a in cfg['architectures'] if a in ARCHITECTURES]
     return base
 
 
