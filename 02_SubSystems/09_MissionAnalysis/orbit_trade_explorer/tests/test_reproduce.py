@@ -78,6 +78,17 @@ def test_split_uses_workbook_per_spacecraft():
     assert r['p_survive'] == r['p_survive_each'] and r['p_survive_all'] < r['p_survive_each']
 
 
+def test_imaging_capacity():
+    from leto_orbit import assumptions as AS
+    from leto_orbit.models import capacity as CAP
+    a = dict(AS.defaults()['assumptions'])
+    img = dict(gsd_m=0.9, nx=9344, ny=7000, t_exp_s=0.0003)
+    cap, d = CAP.capacity(300.0, img, 1.282, 0.5, a)
+    # 2 x 1.282 km x 1.2 / 0.9 m = 3419 px side -> 11.7 Mpx x 12 bit / 2 = 70.1 Mbit per site
+    assert abs(d['mbit_per_site'] - 70.1) < 0.5
+    assert cap == min(d['n_data'], d['n_agility'])
+
+
 def test_interpolated_bus_is_continuous():
     """Default mass model: bus mass through the three reference missions, no jump at 15 / 30 kg, increasing."""
     from leto_orbit.models import parametric_mass as PM

@@ -33,7 +33,7 @@ The timeline is the one the architecture trade uses for its dedicated-imager opt
   phase plus 0.5 yr).
 * The imager is captured directly into the imaging orbit h2 on arrival and stays there. It images each flash
   site a fixed delay after the flash (assumption *Delay from a flash to its imaging*, 0.25 yr). Flashes in the
-  last 0.25 yr are not imaged. The imaging capacity is the SYS-003 rate over the mission length minus the delay.
+  last 0.25 yr are not imaged. The imaging capacity is derived as for A (`models/capacity.py`), over the mission length minus the delay.
   The imaging access by latitude is computed over the delay window: at 300 km it is 93.8 %, against 94.0 % over
   0.5 yr.
 * Each spacecraft is sized on its own, as sheet 03 of the team workbook prescribes for split buses (Note 2).
@@ -81,6 +81,7 @@ actually used. `ASSUMPTIONS.md` lists the defaults with their sources.
 | 2 | Watched share, worst-band hours, range distribution and MO-002 per-flash precision | `coverage_n.py` geometry on the `bands.py` grid, Fisher information from `ratemodel.py` | 9 s (screen) / 64 s (full) |
 | 3 | Imaging access by latitude for the imaging altitude and phase length | explorer v2 access simulation, vectorised | 2 s |
 | 4 | Pairs, flashes and sites for each sensor case | S14 `joint_model.py` with this design's ranges, detection, error radius, GSD and access | 2 s per case |
+| 4b | Crater-camera imaging capacity: min(downlink data limit, pointing-agility limit) over the imaging phase; yield is scaled down when more sites are detected than that (A and C+I). The fixed SRR SYS-003 [TBR] value (880 sites per 6 months) stays available as a switch | `models/capacity.py` | instant |
 | 5 | Spacecraft failures (constant rate per year) | the trade's failure Monte Carlo, 20 000 draws | instant |
 | 6 | Mass (S15), delta-v, power, star tracker, cost (Arney & Wilhite CERs, launch floor, operations) | `yields.py`, `duration_cost.py` | instant |
 | 7 | False triggers over all heads (MR-005) | `event_response.thresholds()` and `texture_check()` for this head count, background and pixel speed | 6 s, only if all other gates pass |
@@ -140,9 +141,19 @@ cache so that teammates reuse your runs.
   reference missions, because the workbook's switch at 15 kg and 30 kg makes the bus lighter when the payload
   grows, which the optimizer exploited (a larger crater camera to cross 15 kg). The switch is still selectable.
 * The archive (before-image) GSD is a fixed assumption (0.9 m). It caps the value of a better crater camera.
-* Data volume and downlink are not modelled, so a larger detector costs nothing except through mass.
+* Imaging capacity uses a placeholder downlink (2 Mbit/s, 4 h/day, TBR) until the telecom link budget exists, and
+  assumes onboard storage can buffer the whole imaging phase. With cropping to the localisation box, data volume
+  rarely limits a single camera at these defaults; with full frames or a slower link it does.
 * Detection tables at f-numbers far from f/1 are reached by background scaling and clamped at the edges of the
   simulated background grid.
+* SRR values removed as gates or inputs (3 Dec 2026): MR-006 localisation (its consequences are modelled: false
+  pairs are subtracted from the pair count, the error region must fit one frame of the own camera (A) or of an
+  LROC NAC-class external camera (C+ext), and it sets the crop size for data volume), MR-009 GSD (GSD enters the
+  yield through the crater-confirmation size k x max(new GSD, archive GSD)), and SYS-003 imaging capacity (now
+  derived). The LIFE gate (SYS-001, 3.5 yr) is off by default because REL already limits mission length.
+* SRR-derived values still in use: G1/G2/G3 thresholds (the science objective, as revised by the team), R = 0.90 over
+  3.5 yr in the failure rate and REL gate (SYS-001), and G5 false triggers < 1/h (MR-005).
+* False pairs are subtracted using the nominal-scenario false/true ratio for each design, not per Monte Carlo draw.
 * Single-point-failure gate G4 (SYS-012) and the external-asset gate G6 are not applied to single spacecraft
   (`assumptions.NOT_APPLIED`).
 * With R = 0.90 over 3.5 yr, a single spacecraft has P(no failure in 1.7 yr) = 0.95. G1 at 0.95 is therefore only

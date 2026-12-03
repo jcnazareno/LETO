@@ -1,6 +1,13 @@
 """Full references behind the short source keys used in assumptions.py (shown in the UI on hover)."""
 
 SOURCES = {
+    'LROC': 'M. S. Robinson et al., "Lunar Reconnaissance Orbiter Camera (LROC) Instrument Overview", Space Sci. Rev. 150, '
+            '81-124, 2010, doi:10.1007/s11214-010-9634-2: NAC pair images a 5 km swath at 0.5 m from 50 km.',
+    'TEL1': 'JPL Iris V2.2 deep-space transponder brochure (Sep 2022): tested information rates up to ~10.9 Mbit/s '
+            '(QPSK, conv+RS). https://scienceandtechnology.jpl.nasa.gov/sites/default/files/documents/'
+            'Brochure_Iris_Transponder_V2.2_SEP_2022.pdf',
+    'CCSDS 123': 'CCSDS 123.0-B-2, Low-Complexity Lossless and Near-Lossless Multispectral and Hyperspectral Image '
+                 'Compression (2019).',
     'SRR': 'LETO System Requirements Report (LETO__SRR.pdf), submitted 20 Nov 2026. Authoritative for MR/SYS values.',
     'S1': 'Proposal simulation report, S1 dark-surface coverage (01_Payload/simulation_explorer/simulation.md §2).',
     'S2': 'Proposal simulation report, S2/S3 watch-orbit stability (0-9 m/s/yr at 3000 km).',
