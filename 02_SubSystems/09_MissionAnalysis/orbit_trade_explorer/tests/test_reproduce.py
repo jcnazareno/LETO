@@ -60,3 +60,15 @@ def test_imaging_capacity():
     # 2 x 1.282 km x 1.2 / 0.9 m = 3419 px side -> 11.7 Mpx x 12 bit / 2 = 70.1 Mbit per site
     assert abs(d['mbit_per_site'] - 70.1) < 0.5
     assert cap == min(d['n_data'], d['n_agility'])
+
+
+def test_interpolated_bus_is_continuous():
+    """Default mass model: bus mass through the three reference missions, no jump at 15 / 30 kg, increasing."""
+    from leto_orbit.models import parametric_mass as PM
+    for x, y in PM.anchors():
+        assert abs(PM.bus_interp(x) - y) < 1e-9
+    xs = [1 + 0.1 * i for i in range(800)]
+    ys = [PM.bus_interp(x) for x in xs]
+    assert all(b > a for a, b in zip(ys, ys[1:]))
+    assert abs(PM.bus_interp(15.01) - PM.bus_interp(14.99)) < 0.05
+    assert abs(PM.estimate(20, 1400, 300, 'interp')['dry_kg'] - PM.estimate(20, 1400, 300, 'Trailblazer')['dry_kg']) < 1e-6

@@ -72,7 +72,8 @@ def spacecraft(kind, dz, a):
         used = 'S15 bottom-up'
         mass_lines = {'Payload (+20 %)': 1.2 * pl, 'Bus (+10 %)': 1.1 * bus, 'Propellant': wet - dry}
     else:
-        pm = PM.estimate(pl, dv, a['isp_s'], model='auto' if model.startswith('auto') else model.split()[0],
+        pm = PM.estimate(pl, dv, a['isp_s'], model=('interp' if model.startswith('auto, interp') else
+                                                    'auto' if model.startswith('auto') else model.split()[0]),
                          extra_bus_kg=d_adcs_kg + d_power_kg)
         bus, dry, wet = pm['bus_nominal_kg'], pm['dry_kg'], pm['wet_kg']
         used = f"workbook, {pm['model']} ratio {pm['ratio']:.2f}"
