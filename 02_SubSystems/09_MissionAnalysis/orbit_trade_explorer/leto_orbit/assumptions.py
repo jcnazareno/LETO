@@ -43,7 +43,7 @@ ASSUMPTIONS = [
          value=3.5, unit='yr', kind='number', min=0.5, max=10, step=0.1, tbr=True,
          note='Upper limit on total operations time. SRR SYS-001 gives 3.5 yr after launch. Set high to free it.',
          source='SRR SYS-001'),
-    dict(key='ops_fraction_per_year', group='Reliability and programme', label='Operations cost per year, share of development + production cost',
+    dict(key='ops_fraction_per_year', group='Reliability and programme', label='Operations cost per year, share of development + production cost (Arney & Wilhite model)',
          value=0.11, unit='1/yr', kind='number', min=0, max=0.5, step=0.01, tbr=True,
          note='Mission operations and ground segment per year of operations. 11 %/yr of DDT&E is the working value of '
               'the NASA life-cycle cost paper. For comparison, the NASA MOCET planetary cruise CER gives about '
@@ -57,6 +57,36 @@ ASSUMPTIONS = [
          value=1.0, unit='x', kind='number', min=1, max=5, step=0.5, tbr=True,
          note='$0.35M up to 50 kg + $7k/kg, times this factor. No lunar rideshare price is published.',
          source='AT §4.5'),
+    # --- cost model
+    dict(key='cost_model', group='Cost model', label='Cost model', value='Arney & Wilhite CERs (trade)', unit='',
+         kind='choice', options=['Arney & Wilhite CERs (trade)', 'NASA QuickCost 5.0'], tbr=True,
+         note='Arney & Wilhite: the architecture trade mass-only bus and instrument CERs (2023 $), rideshare launch '
+              'floor, operations as set below. NASA QuickCost 5.0: one CER per spacecraft from dry mass, power, life, '
+              'start year, heritage and instrument complexity (2004 $, escalated), incl. PM/SE/S&MA; ground systems 6 % '
+              'and MO&DA 5 %/yr of that; same launch floor. QuickCost 6.0 (2016) is newer, but its coefficients are not '
+              'published.', source='C1; QC5'),
+    dict(key='qc_destination', group='Cost model', label='QuickCost: destination class', value='planetary (lunar)',
+         unit='', kind='choice', options=['planetary (lunar)', 'Earth orbital'], tbr=True,
+         note='QuickCost has only Earth orbital / planetary; lunar missions are counted as planetary here.', source='QC5'),
+    dict(key='qc_atp_year', group='Cost model', label='QuickCost: start of design (ATP)', value=2027, unit='year',
+         kind='number', min=1990, max=2040, step=1, tbr=True,
+         note='The CER lowers cost by 1.8 % per year of ATP; years after its database (to about 2011) are extrapolated.',
+         source='QC5'),
+    dict(key='qc_instr_complexity', group='Cost model', label='QuickCost: instrument complexity percentile', value=0.5,
+         unit='-', kind='number', min=0, max=1, step=0.05, tbr=True, note='0.5 = median of the QuickCost missions.',
+         source='QC5'),
+    dict(key='qc_bus_new', group='Cost model', label='QuickCost: bus new-design factor', value=0.6, unit='-',
+         kind='number', min=0.2, max=1.5, step=0.05, tbr=True,
+         note='0.2 off the shelf, 0.6 average, 1.0 all new, 1.3+ state of the art.', source='QC5'),
+    dict(key='qc_instr_new', group='Cost model', label='QuickCost: instrument new-design factor', value=0.8, unit='-',
+         kind='number', min=0.2, max=1.5, step=0.05, tbr=True,
+         note='Event cameras and crater camera are mostly new designs around commercial sensors; 0.8 is a placeholder.',
+         source='QC5 (value assumed)'),
+    dict(key='qc_power_w', group='Cost model', label='QuickCost: total power (0 = from mass)', value=0.0, unit='W',
+         kind='number', min=0, max=2000, step=5, tbr=True,
+         note='0 uses the QuickCost 5.0 power CER from dry mass and destination.', source='QC5'),
+    dict(key='qc_escalation', group='Cost model', label='QuickCost: escalation 2004 $ to 2023 $', value=1.548, unit='x',
+         kind='number', min=1, max=2.5, step=0.001, tbr=False, note='GDP price index, FY2004 to FY2023.', source='INFL1'),
     # --- sensor and science
     dict(key='gate_sensor_cases', group='Sensor and science', label='Sensor cases the pair gates must pass',
          value='nominal+pessimistic', unit='', kind='choice',

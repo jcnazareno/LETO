@@ -69,6 +69,7 @@ details summary{cursor:pointer;color:var(--acc)}
   <div class="row">
    <button class="pri" id="run">Run optimizer</button>
    <label class="small">Coverage fidelity <select id="fid"><option value="screen">screen (3600 s step, fast)</option><option value="full">full (model step, slow)</option></select></label>
+   <label class="small" title="Same setting as the assumption &quot;Cost model&quot;; its inputs are in Assumptions, group Cost model">Cost model <select id="costsel"></select></label>
   </div>
   <div class="row" style="margin-top:10px">
    <button class="sec" id="dlmd">Download assumptions table (Markdown)</button>
@@ -146,7 +147,12 @@ function mergeSaved(base, saved){
   return base;
 }
 function save(){ try { localStorage.setItem('leto_opt_cfg', JSON.stringify(S.cur)); } catch(e){} summarizeChanges(); }
-function renderAll(){ renderArch(); renderVars(); renderAss(); renderGates(); summarizeChanges(); }
+function renderAll(){ renderArch(); renderVars(); renderAss(); renderGates(); renderCostSel(); summarizeChanges(); }
+function renderCostSel(){
+  const sel = $('#costsel'); const a = (S.cfg.assumptions || []).find(x => x.key === 'cost_model'); if (!sel || !a) return;
+  sel.innerHTML = a.options.map(o => `<option ${o === S.cur.assumptions.cost_model ? 'selected' : ''}>${esc(o)}</option>`).join('');
+  sel.onchange = () => { S.cur.assumptions.cost_model = sel.value; save(); renderAss(); };
+}
 
 function summarizeChanges(){
   const ch = [];
@@ -217,9 +223,9 @@ function renderAss(){
     if (a.kind === 'choice') S.cur.assumptions[a.key] = inp.value;
     else if (a.kind === 'bool') S.cur.assumptions[a.key] = inp.checked;
     else { const x = parseFloat(inp.value); if (isFinite(x)) S.cur.assumptions[a.key] = x; }
-    save(); renderAss();
+    save(); renderAss(); renderCostSel();
   });
-  el.querySelectorAll('[data-reset]').forEach(b => b.onclick = () => { S.cur.assumptions[b.dataset.reset] = clone(S.def.assumptions[b.dataset.reset]); save(); renderAss(); });
+  el.querySelectorAll('[data-reset]').forEach(b => b.onclick = () => { S.cur.assumptions[b.dataset.reset] = clone(S.def.assumptions[b.dataset.reset]); save(); renderAss(); renderCostSel(); });
 }
 
 // ---------------------------------------------------------------- gates
@@ -412,7 +418,7 @@ function archDetail(a, R, win){
       `${fmt(d.capacity, 0)} sites over the imaging phase, set by ${esc(d.limit)}. Data: ${fmt(d.mbit_per_site, 1)} Mbit per site (${fmt(d.mpx_per_site, 1)} Mpx${d.cropped ? ', cropped' : ', full frame'}), ${fmt(d.gbit_per_day, 1)} Gbit/day downlink gives ${fmt(d.n_data, 0)} sites. Agility: ${fmt(d.t_target_s, 0)} s per target gives ${fmt(d.n_agility, 0)} sites. Detected sites: ${fmt(s.sites, 0)}.`); }
   h += '</div></div></div>';
   h += '<h3>Gates</h3>' + gateTable(b.gates);
-  h += `<h3>Cost: $${fmt(b.cost && b.cost.total, 1)}M (2023)</h3>` + stackBar(b.cost && b.cost.lines, '$M');
+  h += `<h3>Cost: $${fmt(b.cost && b.cost.total, 1)}M (2023)</h3>` + stackBar(b.cost && b.cost.lines, '$M') + (b.cost && b.cost.model ? `<p class="muted">Cost model: ${esc(b.cost.model)}</p>` : '');
   if ((b.spacecraft_list || []).length){
     h += `<h3>Mass: ${fmt(sc.wet_kg, 1)} kg wet in total (${b.spacecraft_list.length} spacecraft, sized separately)</h3>`;
     const nm = {C:'Watcher', I:'Dedicated imager', A:'Combined spacecraft'};

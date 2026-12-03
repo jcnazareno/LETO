@@ -48,7 +48,23 @@ The timeline is the one the architecture trade uses for its dedicated-imager opt
   223 / 80 median pairs (nominal / pessimistic) and 1441 flashes. The trade gives 223 / 80 and 1439
   (`tests/test_reproduce.py`).
 
-## Run it
+### Cost model switch
+
+The assumption *Cost model* (group "Cost model" in the app) selects how cost is calculated:
+
+* **Arney & Wilhite CERs (trade)**, the default: the architecture trade's mass-only CERs for bus and instruments
+  (2023 $, `architecture_trade/duration_cost.py`, source C1), the rideshare launch floor and operations at
+  11 % of development + production cost per year.
+* **NASA QuickCost 5.0** (`leto_orbit/models/quickcost.py`): one CER per spacecraft for bus + instruments,
+  DDT&E + one flight unit including project management, systems engineering and S&MA, from dry mass, total
+  power, operating life, start of design, destination class, instrument complexity and new-design factors
+  (2004 $, escalated to 2023 $ with the GDP price index). Ground systems 6 % and MO&DA 5 % per year of that,
+  as QuickCost does; the same rideshare launch floor, because QuickCost's launch CER is not published.
+  QuickCost 6.0 (2016) is newer, but only its plots were published, not its coefficients, so 5.0 is the most
+  recent version that can be implemented from public sources. Its inputs (all TBR) are in the same group:
+  lunar counted as planetary, ATP 2027 (an extrapolation beyond its ~2011 data), median complexity, bus 0.6,
+  instruments 0.8, and power from QuickCost's own power CER unless a value is entered.
+
 
 ```
 pip install -r requirements.txt

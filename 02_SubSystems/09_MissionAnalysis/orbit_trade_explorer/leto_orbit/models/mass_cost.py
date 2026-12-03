@@ -17,6 +17,7 @@ from .. import paths  # noqa: F401
 from . import geometry as G
 from .hardware import STAR_TRACKERS, smad_scale
 from . import parametric_mass as PM
+from . import quickcost as QC
 
 import yields as Y                 # noqa: E402  architecture_trade/yields.py (bus tables)
 import duration_cost as DC         # noqa: E402  architecture_trade/duration_cost.py (CERs)
@@ -102,6 +103,35 @@ def spacecraft(kind, dz, a):
 
 
 def cost(sc, dz, a):
+    """$M (2023) with the cost model chosen in the assumptions (cost_model)."""
+    if a.get('cost_model', '').startswith('NASA QuickCost'):
+        return cost_quickcost(sc if isinstance(sc, list) else [sc], dz, a)
+    return cost_arney(sc, dz, a)
+
+
+def cost_quickcost(scs, dz, a):
+    """NASA QuickCost 5.0 (models/quickcost.py): satellite CER per distinct spacecraft (bus + instruments,
+    DDT&E + one unit, incl. PM/SE/S&MA), ground systems 6 % and MO&DA 5 %/yr of that, launch floor as the
+    baseline. Escalated from 2004 $ to 2023 $."""
+    k = a['qc_escalation']
+    life = 12.0 * dz['mission_years']
+    names = {'A': 'Spacecraft', 'C': 'Watcher', 'I': 'Imager'}
+    lines, inputs = {}, {}
+    for s in scs:
+        c04, inp = QC.satellite(s['dry_kg'], life, a)
+        who = names[s['kind']] if len(scs) > 1 else 'Spacecraft'
+        lines[who + ' incl. instruments, PM/SE/S&MA (QuickCost CER)'] = k * c04
+        inputs[s['kind']] = inp
+    sat = sum(lines.values())
+    lines['Ground systems (6 %)'] = 0.06 * sat
+    for s in scs:
+        key = (names[s['kind']] + ' launch (rideshare floor)') if len(scs) > 1 else 'Launch (rideshare floor)'
+        lines[key] = DC.launch(s['wet_kg'], a['launch_factor'])
+    lines['MO&DA (5 % per year)'] = 0.05 * sat * dz['mission_years']
+    return dict(total=sum(lines.values()), lines=lines, model='NASA QuickCost 5.0 (2004 $ x %.3f)' % k, inputs=inputs)
+
+
+def cost_arney(sc, dz, a):
     """$M (2023). One spacecraft, or a list of distinct spacecraft (one unit each; each design pays its own
     bus development, as duration_cost.cost() does per spacecraft kind; multi-unit learning returns with the
     constellation follow-up). Operations: share of all development + production cost per mission year."""
@@ -129,7 +159,7 @@ def cost(sc, dz, a):
     lines = {k[0].upper() + k[1:]: v for k, v in lines.items()}
     hw = sum(v for k, v in lines.items() if 'aunch' not in k)
     lines['Operations'] = a['ops_fraction_per_year'] * hw * dz['mission_years']
-    return dict(total=sum(lines.values()), lines=lines)
+    return dict(total=sum(lines.values()), lines=lines, model='Arney & Wilhite CERs (trade)')
 
 
 def system(scs):

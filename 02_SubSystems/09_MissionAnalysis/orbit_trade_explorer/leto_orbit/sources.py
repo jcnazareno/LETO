@@ -1,6 +1,15 @@
 """Full references behind the short source keys used in assumptions.py (shown in the UI on hover)."""
 
 SOURCES = {
+    'C1': 'Univ. of Maryland SSL, ENAE 483/788D Lecture 07 "Cost estimation", 17 Sep 2024, slides 13, 16, 18-20 (Arney & '
+          'Wilhite CERs, 2023 $; learning curve). '
+          'https://spacecraft.ssl.umd.edu/academics/483F24/483F24L07.costing/483F24L07.costing.pdf',
+    'QC5': 'J. Hamaker, "QuickCost 5.0, A Space Project Cost Model", ICEAA (paper MM09A and presentation MM09): satellite '
+           'CER and coefficient table (2004 $, 131 missions). https://www.iceaaonline.com/wp-content/uploads/2017/09/'
+           'MM09_Presentation_QuickCost5.0_Hamaker.pdf ; QuickCost 6.0, no published coefficients: '
+           'https://www.iceaaonline.com/wp-content/uploads/2016/10/SS02-ppt-Hunt-Quick-Cost-6.0.pdf',
+    'INFL1': 'NIH Office of Budget, GDP Price Index annual and cumulative values 1950-2030 (FY26 table): FY2023 = 154.8 '
+             'on FY2004 = 100. https://officeofbudget.od.nih.gov/pdfs/FY26/gbiPrice/',
     'LROC': 'M. S. Robinson et al., "Lunar Reconnaissance Orbiter Camera (LROC) Instrument Overview", Space Sci. Rev. 150, '
             '81-124, 2010, doi:10.1007/s11214-010-9634-2: NAC pair images a 5 km swath at 0.5 m from 50 km.',
     'TEL1': 'JPL Iris V2.2 deep-space transponder brochure (Sep 2022): tested information rates up to ~10.9 Mbit/s '

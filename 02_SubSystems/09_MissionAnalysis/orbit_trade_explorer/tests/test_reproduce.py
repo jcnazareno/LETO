@@ -99,3 +99,20 @@ def test_interpolated_bus_is_continuous():
     assert all(b > a for a, b in zip(ys, ys[1:]))
     assert abs(PM.bus_interp(15.01) - PM.bus_interp(14.99)) < 0.05
     assert abs(PM.estimate(20, 1400, 300, 'interp')['dry_kg'] - PM.estimate(20, 1400, 300, 'Trailblazer')['dry_kg']) < 1e-6
+
+
+def test_quickcost_cer():
+    """QuickCost 5.0 satellite CER (QC5) evaluated by hand for 150 kg, planetary, ATP 2027, 36 months, 300 W,
+    complexity 0.5, bus 0.6, instrument 0.8; and the cost-model switch."""
+    from leto_orbit.models import quickcost as QC
+    a = dict(AS.defaults()['assumptions'], qc_power_w=300.0)
+    ln = (-1.17 + 0.135 - 0.0179 * 67 + 0.170 * math.log(36) + 1.09 * 0.5 + 0.682 * math.log(150)
+          + 0.118 * math.log(300) + 0.926 * 0.6 + 0.462 * 0.8)
+    c, inp = QC.satellite(150.0, 36.0, a)
+    assert math.isclose(c, math.exp(ln), rel_tol=1e-12) and inp['atp'] == 67
+    assert abs(QC.power_cer(150.0, 1.0) - math.exp(1.03 + 0.818 * math.log(150) + 0.639)) < 1e-9
+    base = evaluate(REF, 'A', AS.merged({}), need_ft=lambda p: False)
+    qc = evaluate(REF, 'A', AS.merged({'assumptions': {'cost_model': 'NASA QuickCost 5.0'}}), need_ft=lambda p: False)
+    assert base['cost']['model'].startswith('Arney') and qc['cost']['model'].startswith('NASA QuickCost 5.0')
+    sat = sum(v for k, v in qc['cost']['lines'].items() if 'QuickCost CER' in k)
+    assert math.isclose(qc['cost']['lines']['Ground systems (6 %)'], 0.06 * sat)
