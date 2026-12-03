@@ -55,7 +55,7 @@ actually used. `ASSUMPTIONS.md` lists the defaults with their sources.
 | 2 | Watched share, worst-band hours, range distribution and MO-002 per-flash precision | `coverage_n.py` geometry on the `bands.py` grid, Fisher information from `ratemodel.py` | 9 s (screen) / 64 s (full) |
 | 3 | Imaging access by latitude for the imaging altitude and phase length | explorer v2 access simulation, vectorised | 2 s |
 | 4 | Pairs, flashes and sites for each sensor case | S14 `joint_model.py` with this design's ranges, detection, error radius, GSD and access | 2 s per case |
-| 4b | Crater-camera imaging capacity: min(downlink data limit, pointing-agility limit) over the imaging phase; yield is scaled down when more sites are detected than that (A only). The fixed SRR SYS-003 [TBR] value (880 sites per 6 months) stays available as a switch | `models/capacity.py` | instant |
+| 4b | Crater-camera imaging capacity: min(downlink data limit, pointing-agility limit) over the imaging phase; yield is scaled down when more sites are detected than that (A only). Replaces the SRR SYS-003 [TBR] value (880 sites per 6 months) | `models/capacity.py` | instant |
 | 5 | Spacecraft failures (constant rate per year) | the trade's failure Monte Carlo, 20 000 draws | instant |
 | 6 | Mass (S15), delta-v, power, star tracker, cost (Arney & Wilhite CERs, launch floor, operations) | `yields.py`, `duration_cost.py` | instant |
 | 7 | False triggers over all heads (MR-005) | `event_response.thresholds()` and `texture_check()` for this head count, background and pixel speed | 6 s, only if all other gates pass |
