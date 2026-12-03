@@ -157,7 +157,10 @@ def evaluate(design, arch_id, cfg, fidelity='screen', log=None, need_ft=None, ea
         acc_area = None
 
     # 4-5. yield and failures, per sensor case ------------------------------------------
-    hazard = AS.hazard_per_year(a['survival_per_year'])
+    hazard_true = AS.hazard_per_year(a['survival_per_year'])
+    separate = a['pair_gates_failures'].startswith('separate')
+    hazard = 0.0 if separate else hazard_true
+    p_survive = math.exp(-hazard_true * (W + Ti))
     cases = sensor_cases(a)
     need = sorted(set(cases) | {'nominal'})
     sci = {}
@@ -197,13 +200,15 @@ def evaluate(design, arch_id, cfg, fidelity='screen', log=None, need_ft=None, ea
     add('G1', min(sci[c]['P40'] for c in cases))
     add('G2', min(sci[c]['P100'] for c in cases))
     add('G3', max(mo002.values()))
+    add('REL', p_survive, applies=separate)
     if a['max_wet_mass_kg'] > 0:
         add('MASS', sc['wet_kg'], limit=a['max_wet_mass_kg'])
 
     cov_out = {k: v for k, v in cov.items() if k not in ('range_edges_km', 'range_weights')}
     res = dict(arch=arch_id, design=design, repairs=notes, fidelity=fidelity, n_heads=n_heads,
                f_number=dz['f_number'], phi=phi, coverage=cov_out, access_area=acc_area, localisation=loc,
-               pixel_speed_px_s=v_px, imager=img, science=sci, mo002=mo002, spacecraft=sc, cost=cost,
+               pixel_speed_px_s=v_px, imager=img, science=sci, p_survive=p_survive,
+               failures_in_pair_gates=not separate, mo002=mo002, spacecraft=sc, cost=cost,
                gates=rows, hits=hits, flags=list(arch['flags']))
     res.update(summarise(rows))
     # 7. false triggers (lazy) ----------------------------------------------------------------

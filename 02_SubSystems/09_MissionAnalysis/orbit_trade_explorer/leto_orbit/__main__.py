@@ -42,7 +42,7 @@ def main():
     sub = p.add_subparsers(dest='cmd', required=True)
     s = sub.add_parser('serve'); s.add_argument('--port', type=int, default=8765)
     o = sub.add_parser('optimize'); o.add_argument('--arch', nargs='*'); o.add_argument('--full', action='store_true')
-    o.add_argument('--config'); o.add_argument('--max-evals', type=int, default=400)
+    o.add_argument('--config'); o.add_argument('--max-evals', type=int, default=1200)
     e = sub.add_parser('evaluate'); e.add_argument('--arch', default='A'); e.add_argument('--set', nargs='*', default=[])
     e.add_argument('--full', action='store_true')
     sub.add_parser('assumptions', help='print the assumptions, variables and gates as Markdown')

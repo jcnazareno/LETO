@@ -25,6 +25,12 @@ ASSUMPTIONS = [
          value=round(0.90 ** (1 / 3.5), 5), unit='-', kind='number', min=0.80, max=1.0, step=0.001, tbr=True,
          note='Constant failure rate. 0.97035 per year equals R = 0.90 over 3.5 yr exactly.',
          source='AT §2.3 (R parameter), SYS-001'),
+    dict(key='pair_gates_failures', group='Reliability and programme', label='Spacecraft failure in the pair gates',
+         value='separate reliability gate', unit='', kind='choice',
+         options=['separate reliability gate', 'inside pair gates (trade)'], tbr=True,
+         note='Separate: G1/G2 count pairs for a spacecraft that survives, and gate REL checks the survival probability '
+              'over the mission. Inside: as in the trade, failures are drawn in the pair Monte Carlo; with one '
+              'spacecraft and R = 0.90 no design can then reach P(>= 40) >= 0.95.', source='AT §2.3; separate gate chosen by the team, 3 Dec 2026'),
     dict(key='max_mission_years', group='Reliability and programme', label='Longest allowed mission (watch + imaging)',
          value=3.5, unit='yr', kind='number', min=0.5, max=10, step=0.1, tbr=True,
          note='Upper limit on total operations time. SRR SYS-001 gives 3.5 yr after launch. Set high to free it.',
@@ -206,6 +212,9 @@ GATES = [
          note='Must hold for every sensor case selected above.', source='AT §2.1, MR-001 [TBR]'),
     dict(key='G2', label='MSC-001 full: P(>= 100 pairs)', sense='>=', limit=0.90, on=True, unit='probability',
          note='', source='AT §2.1'),
+    dict(key='REL', label='Probability the spacecraft survives the whole mission', sense='>=', limit=0.90, on=True,
+         unit='probability', note='Only applied when failures are a separate gate (assumption "Spacecraft failure in the pair gates").',
+         source='SYS-001 R = 0.90 over 3.5 yr [TBR]'),
     dict(key='G3', label='MSC-002 minimum: both rate contrasts (nominal sensor)', sense='<=', limit=0.17, on=True,
          unit='1 sigma', note='Equivalent to about 500 detected flashes.', source='AT §2.2, MR-003 [TBR]'),
     dict(key='G5', label='MR-005: false triggers, all heads (measured sensor)', sense='<', limit=1.0, on=True,

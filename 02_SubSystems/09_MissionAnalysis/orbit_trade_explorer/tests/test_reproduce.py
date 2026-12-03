@@ -34,7 +34,7 @@ def test_mo002_precision_matches_ratemodel():
 
 def test_trade_1xA6_reproduced():
     """Trade heads.json 1xA6 at R = 0.90: nominal p50 199, P40 0.924, P100 0.873; pessimistic p50 72, P40 0.868."""
-    r = evaluate(REF, 'A', AS.merged({}))
+    r = evaluate(REF, 'A', AS.merged({'assumptions': {'pair_gates_failures': 'inside pair gates (trade)'}}))
     n, p = r['science']['nominal'], r['science']['pessimistic']
     assert abs(n['p50'] - 199) <= 4 and abs(n['P40'] - 0.924) < 0.01 and abs(n['P100'] - 0.873) < 0.01
     assert abs(p['p50'] - 72) <= 3 and abs(p['P40'] - 0.868) < 0.015

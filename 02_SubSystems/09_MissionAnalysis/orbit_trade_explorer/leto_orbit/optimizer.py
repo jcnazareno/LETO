@@ -32,11 +32,11 @@ from .architectures import ARCHITECTURES
 from .evaluate import evaluate
 from .paths import CACHE
 
-VERSION = 'opt-1'
+VERSION = 'opt-2'
 VSPEC = {v['key']: v for v in AS.VARIABLES}
 REFERENCE = {v['key']: v['value'] for v in AS.VARIABLES}
 PRIMES = [2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43]
-MAX_EVALS = 400
+MAX_EVALS = 1200
 
 
 # ---------------------------------------------------------------- variable encoding
@@ -213,6 +213,8 @@ class Optimizer:
         nfeas = sum(1 for r in res if r.get('feasible'))
         self.emit(kind='note', arch=arch_id, text=f"Screening done: {nfeas} of {len(res)} designs pass every gate.")
         starts, seen = [], set()
+        simulated = [i for i in order if not res[i].get('screened_out')]
+        order = simulated + [i for i in order if res[i].get('screened_out')]   # prefer fully simulated starts
         for i in order:
             k = dkey(designs[i], keys)
             if k not in seen:
@@ -257,7 +259,7 @@ class Optimizer:
         for (k, dirn, d), r in zip(nb, rs):
             neigh.append(dict(var=k, label=VSPEC[k]['label'], direction=dirn, value=d[k],
                               cost=None if r.get('error') else r['cost']['total'], feasible=bool(r.get('feasible')),
-                              failed=r.get('failed', []) + r.get('unknown', []),
+                              failed=r.get('failed', []),
                               delta_cost=None if r.get('error') else r['cost']['total'] - cur_r['cost']['total']))
         # 6. confirmation at full fidelity
         full = cur_r
