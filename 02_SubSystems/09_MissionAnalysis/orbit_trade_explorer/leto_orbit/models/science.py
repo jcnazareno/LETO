@@ -1,0 +1,154 @@
+"""Pair and flash yield (S14 joint model) and the failure Monte Carlo of the architecture trade.
+
+What is reused unchanged from joint_model.py: the impact population (400 000 draws, same seed), the crater
+relation, the analytic D >= 10 m normalisation, the confirmation curve, the unrelated-crater rate, the factor
+ranges of the Monte Carlo (SCEN) and the triangular sampling. What is generalised (each was a constant for the
+3000 km / 300 km / 16 mm design in S14):
+  * range to each flash        -> this design's exposure-weighted range distribution from the coverage run,
+                                  assigned by quantile so the joint range/earthshine/latitude sample keeps its order;
+  * detection table            -> detection.p_detect (aperture, f-number, head count);
+  * 95 % error radius r95(d)   -> geometry.r95_of_range (focal length, attitude, orbit knowledge);
+  * confirmation pixel scale   -> max(new-image nadir GSD at h2, archive GSD) (OTE §4.3);
+  * imaging access by latitude -> geometry.access_profile (h2, steering, Sun window, imaging-phase length);
+  * sites selected for imaging -> energy cut scaled with the confirmation pixel scale.
+The yield per unit watched share and year is computed on the S14 grid of crater index s and confirmation factor
+k (5 x 5) and interpolated for each Monte Carlo draw, exactly as yields.rate_samples() does.
+"""
+import math
+
+import numpy as np
+from scipy.integrate import quad
+from scipy.interpolate import RegularGridInterpolator
+from scipy.stats import norm
+
+from .. import cache
+from . import detection as D
+from . import geometry as G
+
+import joint_model as jm            # noqa: E402
+
+VERSION = 'S14-generalised-2'
+NDRAW = 20000
+_POP = {}
+SG = np.linspace(2.8, 3.6, 5)
+KG = np.linspace(3.0, 5.0, 5)
+
+
+def population():
+    if 'p' not in _POP:
+        _POP['p'] = jm.population(400_000, jm.ALPHA * jm.S_NOM)
+    return _POP['p']
+
+
+def unrelated_rate(s, n10, k, gsd, cmax):
+    f = lambda lnD: s * math.exp(-s * (lnD - math.log(10.0))) * cmax * norm.cdf((lnD - math.log(k * gsd)) / jm.KW)
+    return n10 * quad(f, math.log(0.5), math.log(1000.0), limit=400)[0] / jm.A_MOON
+
+
+def terms(pop, pf, w, acc, r95, gsd, s=jm.S_NOM, n10=jm.N10, k=3.5, cmax=jm.CMAX, avail=0.70, p_loc=0.95,
+          f_before=0.80, e_img=jm.E_IMG):
+    """jm.yield_terms with the generalised inputs (phi = 1, per year)."""
+    lam = unrelated_rate(s, n10, k, gsd, cmax) * math.pi * r95**2 * jm.ARCHIVE_YR
+    pc = jm.p_crater(pop['y'], k, gsd, cmax)
+    scale = n10 * avail * p_loc * f_before / jm.norm10(s) / len(pop['x'])
+    true_pairs = (w * pf * acc * pc * np.exp(-lam)).sum() * scale
+    imaged = pop['x'] >= math.log(e_img)
+    false_pairs = (w * pf * acc * imaged * (1 - pc) * lam * np.exp(-lam)).sum() * scale
+    sites = (w * pf * imaged).sum() * scale / f_before / p_loc
+    flashes = (w * pf).sum() * scale / f_before / p_loc
+    return dict(pairs=float(true_pairs), false_pairs=float(false_pairs), sites_imaged=float(sites * p_loc),
+                flashes=float(flashes), contamination=float(false_pairs / max(true_pairs + false_pairs, 1e-30)))
+
+
+def rates(case, dz, route):
+    """Deterministic yield terms for one sensor case. dz: design quantities (see evaluate.py).
+    route: 'own' (own crater camera) or 'ext' (external orbiter, no latitude limit, constant access share)."""
+    inputs = dict(case=case, route=route, h1=round(dz['h1_km'], 1),
+                  ranges=[round(float(x), 6) for x in dz['range_weights']], redges=[round(float(x), 2) for x in dz['range_edges_km']], ap=round(dz['aperture_mm'], 3),
+                  N=round(dz['f_number'], 3), heads=int(dz['n_heads']), focal=round(dz['focal_mm'], 2),
+                  loc=[dz['centroid_px'], dz['attitude_urad'], dz['orbit_knowledge_m']],
+                  gsd=round(dz['gsd_conf_m'], 4) if route == 'own' else 0.9,
+                  access=[round(float(x), 4) for x in dz['access_share']] if route == 'own' else None)
+
+    def run():
+        pop = population()
+        d = range_of(pop, inputs['redges'], inputs['ranges'])
+        pf = D.p_detect(pop, case, d, inputs['ap'], inputs['N'], inputs['heads'])
+        r95 = np.clip(G.r95_of_range(inputs['h1'], inputs['focal'], *inputs['loc'], d), 0.05, None)
+        gsd = inputs['gsd']
+        if route == 'own':
+            acc = np.interp(np.abs(pop['lat']), dz['access_lat'], inputs['access'])
+        else:
+            acc = np.ones(len(pop['x']))
+        e_img = jm.E_IMG * (gsd / 0.9) ** (1 / jm.ALPHA)
+        grid = [[terms(pop, pf, jm.weights(pop, s_), acc, r95, gsd, s=s_, n10=jm.N10, k=k_, cmax=1.0, avail=1.0,
+                       p_loc=1.0, f_before=1.0, e_img=e_img)['pairs'] / jm.N10 for k_ in KG] for s_ in SG]
+        nom = terms(pop, pf, jm.weights(pop, jm.S_NOM), acc, r95, gsd, e_img=e_img)
+        p50 = _e50(pf, pop)
+        return dict(grid=grid, flashes=nom['flashes'], sites=nom['sites_imaged'], pairs_nominal=nom['pairs'],
+                    false_pairs=nom['false_pairs'], contamination=nom['contamination'],
+                    mean_pdetect=float(pf.mean()), e50_median_J=p50, r95_median_km=float(np.median(r95)),
+                    range_median_km=float(np.median(d)))
+    return cache.cached('yield', VERSION, inputs, run)
+
+
+def range_of(pop, edges, weights):
+    """Quantile mapping: the k-th shortest S14 range gets the k-th quantile of this design's range distribution."""
+    if 'q' not in pop:
+        order = np.argsort(pop['d'], kind='stable')
+        q = np.empty(len(order))
+        q[order] = (np.arange(len(order)) + 0.5) / len(order)
+        pop['q'] = q
+    w = np.asarray(weights, float)
+    cdf = np.concatenate([[0.0], np.cumsum(w)])
+    if cdf[-1] <= 0:
+        return np.full(len(pop['q']), float(edges[-1]))
+    return np.interp(pop['q'], cdf / cdf[-1], np.asarray(edges, float))
+
+
+def _e50(pf, pop):
+    """Energy at which half of the flashes are detected (binned over the population), for the log."""
+    x = pop['x']
+    edges = np.linspace(x.min(), np.percentile(x, 99.9), 60)
+    idx = np.digitize(x, edges)
+    for i in range(1, len(edges)):
+        m = idx == i
+        if m.any() and pf[m].mean() >= 0.5:
+            return float(math.exp(edges[i - 1]))
+    return float('nan')
+
+
+def rate_draws(r, route, a):
+    """Monte Carlo draws of the pair rate per year at phi = 1 (same factor ranges as yields.rate_samples)."""
+    rng = np.random.default_rng(20261201)
+    U = {k: rng.random(NDRAW) for k in jm.SCEN}
+    g = {kk: jm.tri(nom, pes, opt, U[kk]) for kk, (nom, pes, opt) in jm.SCEN.items()}
+    n10 = np.clip(jm.N10 + jm.N10_SIG * norm.ppf(np.clip(rng.random(NDRAW), 1e-6, 1 - 1e-6)), 50, None)
+    f = RegularGridInterpolator((SG, KG), np.log(np.maximum(np.array(r['grid']), 1e-30)))
+    y1 = np.exp(f(np.stack([g['s'], g['k']], 1)))
+    if route == 'own':
+        acc = g['p_sched'] * a['sched_factor'] / 0.90
+    else:
+        acc = np.full(NDRAW, a['ext_access'])
+    return n10 * g['avail'] * a['availability_scale'] * g['p_loc'] * acc * g['f_before'] * g['cmax'] * y1
+
+
+def failure_mc(Y1, phi, W, Ti, hazard, cap, route, seed=20261206):
+    """Pairs per draw for one spacecraft that fails at an exponential random time (constant hazard per year).
+    own: watches W yr, then images the shared target list for Ti yr; failing during imaging loses the
+    unimaged share. ext: watches W yr; an external orbiter images the sites."""
+    rng = np.random.default_rng(seed)
+    T = rng.exponential(1 / hazard, NDRAW) if hazard > 0 else np.full(NDRAW, np.inf)
+    tw = np.minimum(T, W)
+    if route == 'own':
+        img = np.clip((np.minimum(T, W + Ti) - W) / Ti, 0, 1)
+        expo = phi * tw * img
+    else:
+        expo = phi * tw
+    return rng.poisson(Y1 * expo * cap)
+
+
+def pstats(tot, n_min=40, n_full=100):
+    return dict(p10=float(np.percentile(tot, 10)), p50=float(np.median(tot)), p90=float(np.percentile(tot, 90)),
+                P40=float((tot >= n_min).mean()), P100=float((tot >= n_full).mean()), P30=float((tot >= 30).mean()),
+                P80=float((tot >= 80).mean()))

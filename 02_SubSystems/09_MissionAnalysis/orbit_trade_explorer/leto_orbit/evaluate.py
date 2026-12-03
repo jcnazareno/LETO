@@ -1,0 +1,221 @@
+"""Evaluate one design of one architecture: every model stage, every gate, the cost, and a step log.
+
+Order of the stages (each is cached on its own inputs, see cache.py):
+  1. derived geometry      orbit, localisation, crater-camera checks             (instant)
+  2. coverage              watched share of the dark surface (coverage_n.py)    (5 s screen / 35 s full, cached)
+  3. imaging access        share of sites imageable during the imaging phase    (2 s, cached; A only)
+  4. yield per sensor case S14 joint model with this design's inputs         (2 s per case, cached)
+  5. failure Monte Carlo   20 000 draws, constant failure rate                 (instant)
+  6. mass and cost         S15 mass, Arney & Wilhite CERs, launch, operations   (instant)
+  7. false triggers        response-model thresholds and moving texture         (6 s, cached; only when needed)
+"""
+import math
+import time
+
+import numpy as np
+
+from . import assumptions as AS
+from .architectures import ARCHITECTURES
+from .models import coverage as COV
+from .models import detection as DET
+from .models import geometry as G
+from .models import mass_cost as MC
+from .models import science as SCI
+from .models.hardware import ARCSEC, DETECTORS, STAR_TRACKERS
+
+def attitude_urad(design, a):
+    st = design.get('star_tracker', 'allocation')
+    if st == 'allocation':
+        return a['attitude_urad'], 'allocation'
+    return math.hypot(STAR_TRACKERS[st]['cross_arcsec'] * ARCSEC, a['alignment_urad']), st
+
+
+def sensor_cases(a):
+    return {'nominal+pessimistic': ['nominal', 'pessimistic'], 'nominal': ['nominal'], 'measured': ['measured'],
+            'nominal+measured': ['nominal', 'measured']}[a['gate_sensor_cases']]
+
+
+def repair(design, arch, a):
+    """Keep coupled variables physical: event-camera and crater-camera f-numbers inside their limits.
+    Returns (design, list of notes)."""
+    d = dict(design)
+    notes = []
+    lo, hi = d['focal_mm'] / a['event_fnum_max'], d['focal_mm'] / a['event_fnum_min']
+    if not lo - 1e-9 <= d['aperture_mm'] <= hi + 1e-9:
+        new = min(max(d['aperture_mm'], lo), hi)
+        notes.append(f"event-camera aperture {d['aperture_mm']:.1f} mm moved to {new:.1f} mm to stay within "
+                     f"f/{a['event_fnum_min']}-f/{a['event_fnum_max']}")
+        d['aperture_mm'] = new
+    if arch['route'] == 'own':
+        hi2 = d['imager_focal_mm'] / a['imager_fnum_min']
+        if d['imager_aperture_mm'] > hi2 + 1e-9:
+            notes.append(f"crater-camera aperture {d['imager_aperture_mm']:.0f} mm reduced to {hi2:.0f} mm "
+                         f"(fastest f/{a['imager_fnum_min']})")
+            d['imager_aperture_mm'] = hi2
+    return d, notes
+
+
+def gate_row(spec, value, limit):
+    if value is None or limit is None:
+        return dict(key=spec['key'], label=spec['label'], value=value, limit=limit, sense=spec['sense'], unit=spec['unit'],
+                    ok=None, margin=None)
+    if spec['sense'] in ('>=', '>'):
+        margin = (value - limit) / abs(limit) if limit else value
+        ok = value >= limit if spec['sense'] == '>=' else value > limit
+    else:
+        margin = (limit - value) / abs(limit) if limit else -value
+        ok = value <= limit if spec['sense'] == '<=' else value < limit
+    return dict(key=spec['key'], label=spec['label'], value=value, limit=limit, sense=spec['sense'], unit=spec['unit'],
+                ok=bool(ok), margin=float(margin))
+
+
+def evaluate(design, arch_id, cfg, fidelity='screen', log=None, need_ft=None):
+    """design: dict of variable values. cfg: merged configuration (assumptions.merged).
+    need_ft: callable(partial_result) -> bool deciding whether the (slower) false-trigger stage is run;
+    None runs it always."""
+    t0 = time.time()
+    log = log or (lambda *_: None)
+    arch = ARCHITECTURES[arch_id]
+    a = cfg['assumptions']
+    design, notes = repair(design, arch, a)
+    own = arch['route'] == 'own'
+    hits = {}
+
+    # 1. derived geometry -------------------------------------------------------
+    n_heads = int(design['cols']) * int(design['rows'])
+    W = float(design['watch_years'])
+    Ti = float(design['imaging_years']) if own else 0.0
+    att, att_src = attitude_urad(design, a)
+    dz = dict(design, n_heads=n_heads, f_number=design['focal_mm'] / design['aperture_mm'],
+              mission_years=W + Ti, centroid_px=a['centroid_px'], attitude_urad=att,
+              orbit_knowledge_m=a['orbit_knowledge_m'])
+    loc = G.localisation(design['h1_km'], design['focal_mm'], a['centroid_px'], att,
+                         a['orbit_knowledge_m'], a['emission_max_deg'])
+    loc.update(attitude_urad=att, attitude_source=att_src)
+    v_px = G.pixel_speed(design['h1_km'], design['focal_mm'])
+    img = None
+    if own:
+        det = DETECTORS[design['imager_detector']]
+        ifov2 = det['pitch_um'] / design['imager_focal_mm'] * 1e3       # urad
+        img = G.imager_checks(design['h2_km'], ifov2, design['imager_aperture_mm'], det['nx'], det['ny'],
+                              a['sun_min_deg'], loc['edge_km'], a['imager_wavelength_nm'])
+        img.update(ifov_urad=ifov2, detector=design['imager_detector'], pitch_um=det['pitch_um'], nx=det['nx'], ny=det['ny'],
+                   f_number=design['imager_focal_mm'] / design['imager_aperture_mm'])
+        dz['gsd_conf_m'] = max(img['gsd_m'], a['archive_gsd_m'])
+    log(f"geometry: {n_heads} heads at f/{dz['f_number']:.2f}, edge localisation {loc['edge_km']:.3f} km"
+        + (f", crater-camera GSD {img['gsd_m']:.2f} m, SNR {img['snr']:.1f}" if own else ''))
+
+    # 2. coverage --------------------------------------------------------------------
+    cov, hit = COV.watched_share(design['h1_km'], design['focal_mm'], design['cols'], design['rows'],
+                                 design['orient'], fidelity)
+    hits['coverage'] = hit
+    phi = cov['phi']
+    dz['range_edges_km'], dz['range_weights'] = cov['range_edges_km'], cov['range_weights']
+    log(f"coverage ({fidelity}, {'from cache' if hit else 'simulated'}): watched share {phi:.4f}")
+
+    # 3. imaging access ------------------------------------------------------------
+    if own:
+        lat, share, hit = G.access_profile(design['h2_km'], a['off_nadir_deg'], a['sun_min_deg'], a['sun_max_deg'], Ti)
+        hits['access'] = hit
+        dz['access_lat'], dz['access_share'] = lat, share
+        acc_area = float(np.sum(share * np.cos(np.radians(lat))) / np.sum(np.cos(np.radians(lat))))
+        log(f"imaging access ({'cache' if hit else 'simulated'}): {acc_area:.1%} of the surface reachable in sunlight "
+            f"within {Ti:.2f} yr")
+    else:
+        acc_area = None
+
+    # 4-5. yield and failures, per sensor case ------------------------------------------
+    hazard = AS.hazard_per_year(a['survival_per_year'])
+    cases = sensor_cases(a)
+    need = sorted(set(cases) | {'nominal'})
+    sci = {}
+    route = 'own' if own else 'ext'
+    for c in need:
+        r, hit = SCI.rates(c, dz, route)
+        hits[f'yield_{c}'] = hit
+        Y1 = SCI.rate_draws(r, route, a)
+        sites = r['sites'] * phi * W * a['availability_scale']
+        if own:
+            capacity = a['sites_per_half_year'] * Ti / 0.5
+            cf = min(1.0, capacity / max(sites, 1e-9))
+        else:
+            capacity, cf = None, 1.0
+        tot = SCI.failure_mc(Y1, phi, W, Ti, hazard, cf, route)
+        st = SCI.pstats(tot)
+        nfl = r['flashes'] * phi * W * a['availability_scale']
+        sci[c] = dict(st, flashes=nfl, sites=sites, capacity=capacity, capacity_factor=cf,
+                      pairs_no_failure=float(np.median(Y1) * phi * W * cf),
+                      contamination=r['contamination'], e50_median_J=r['e50_median_J'],
+                      range_median_km=r['range_median_km'], r95_median_km=r['r95_median_km'])
+        log(f"yield, {c} sensor ({'cache' if hit else 'computed'}): median {st['p50']:.0f} pairs, "
+            f"P(>=40) {st['P40']:.3f}, P(>=100) {st['P100']:.3f}, {nfl:.0f} flashes")
+
+    # MO-002 precision
+    # MO-002 precision from this design's exposure map (ratemodel.py Fisher information, per flash)
+    nfl = max(sci['nominal']['flashes'], 1e-9)
+    mo002 = dict(pole_equator=cov['sigma_pole_equator'] / math.sqrt(nfl),
+                 apex_antapex=cov['sigma_apex_antapex'] / math.sqrt(nfl))
+
+    # 6. mass and cost --------------------------------------------------------------------
+    sc = MC.spacecraft(arch['kinds'][0], dz, a)
+    cost = MC.cost(sc, dz, a)
+    log(f"mass and cost: wet {sc['wet_kg']:.1f} kg, delta-v {sc['dv_ms']:.0f} m/s, cost ${cost['total']:.1f}M")
+
+    # gates (all but G5) ------------------------------------------------------------------
+    g_on = cfg['gates']
+    spec = {g['key']: g for g in AS.GATES}
+    rows = []
+
+    def add(key, value, limit=None, applies=True):
+        if not applies:
+            return
+        lim = g_on[key]['limit'] if limit is None else limit
+        row = gate_row(spec[key], value, lim)
+        row['on'] = bool(g_on[key]['on'])
+        rows.append(row)
+
+    add('G1', min(sci[c]['P40'] for c in cases))
+    add('G2', min(sci[c]['P100'] for c in cases))
+    add('G3', max(mo002.values()))
+    add('HEADS', n_heads)
+    add('MR006', loc['edge_km'])
+    add('MR009', img['gsd_m'] if own else None, applies=own)
+    add('SNR', img['snr'] if own else None, limit=a['imager_snr_min'], applies=own)
+    add('DIFF', img['airy_ratio'] if own else None, limit=a['diffraction_ratio_max'], applies=own)
+    add('FRAME', img['frame_margin'] if own else None, applies=own)
+    if a['max_wet_mass_kg'] > 0:
+        add('MASS', sc['wet_kg'], limit=a['max_wet_mass_kg'])
+    add('LIFE', dz['mission_years'], limit=a['max_mission_years'])
+
+    cov_out = {k: v for k, v in cov.items() if k not in ('range_edges_km', 'range_weights')}
+    res = dict(arch=arch_id, design=design, repairs=notes, fidelity=fidelity, n_heads=n_heads,
+               f_number=dz['f_number'], phi=phi, coverage=cov_out, access_area=acc_area, localisation=loc,
+               pixel_speed_px_s=v_px, imager=img, science=sci, mo002=mo002, spacecraft=sc, cost=cost,
+               gates=rows, hits=hits, flags=list(arch['flags']))
+    # 7. false triggers (lazy) ----------------------------------------------------------------
+    run_ft = need_ft is None or need_ft(res)
+    if run_ft:
+        ft, hit = DET.false_triggers(n_heads, dz['f_number'], v_px)
+        hits['false_triggers'] = hit
+        add('G5', ft['per_hour'])
+        res['false_triggers'] = ft
+        log(f"false triggers ({'cache' if hit else 'computed'}): {ft['per_hour']:.2f} per hour over {n_heads} heads "
+            f"at {v_px:.2f} px/s")
+    else:
+        row = gate_row(spec['G5'], None, g_on['G5']['limit'])
+        row.update(on=bool(g_on['G5']['on']), skipped='not computed: the design already fails another gate or costs '
+                   'more than the best feasible design')
+        rows.append(row)
+        res['false_triggers'] = None
+    res.update(summarise(rows), seconds=time.time() - t0)
+    return res
+
+
+def summarise(rows):
+    active = [r for r in rows if r['on'] and r['ok'] is not None]
+    failed = [r for r in active if not r['ok']]
+    violation = sum(min(10.0, -r['margin']) for r in failed)
+    unknown = [r['key'] for r in rows if r['on'] and r['ok'] is None]
+    return dict(feasible=(not failed and not unknown), feasible_known=not failed, violation=violation,
+                failed=[r['key'] for r in failed], unknown=unknown,
+                binding=[r['key'] for r in active if r['ok'] and r['margin'] < 0.02])
