@@ -98,7 +98,7 @@ Files: `model_inputs.json` (assumptions and raster axes/colors), `research_data.
 
 Bundled runtime paths were obtained from Codex `load_workspace_dependencies`, version 26.1025.11240. Python 3.12.14 includes NumPy 2.3.5, Pillow 12.3.0, ReportLab 4.4.9, pdfplumber 0.11.9 and pypdf 6.10.0. Bundled Node and `@oai/artifact-tool` author the workbook. Bundled Python lacks Matplotlib; plots use the existing system Python 3.14.8, NumPy 2.5.4 and Matplotlib 3.11.2 only. No dependency directory was modified. The local `node_modules` symlink points to bundled packages and is not a distributable dependency copy.
 
-From the SMD root, after source cache/raster extraction:
+After preparing the source cache and raster, run from the [supporting-studies directory](../../):
 
 ```bash
 /home/gordon/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/bin/python3 analysis/radiation_environment_research/calculate.py
