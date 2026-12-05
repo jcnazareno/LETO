@@ -1,0 +1,2 @@
+caseName,endTime_s,expectedEnd_s,endTimeReached,worst,balanceLimit_W,balancePassed,coolerStatus,coolerElectrical_W
+imaging_optical_panel_260km,60000,60000,1,5.6843418860808e-14,1e-06,1,Not applicable,0

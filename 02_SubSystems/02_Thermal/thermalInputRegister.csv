@@ -1,0 +1,141 @@
+﻿Case,Input or modelling item,Value in package,Unit,Status,Source or basis,Clarification needed
+benchmark_G0p50,plate internal heat,0.0,W,Analytical fixture,Two-node hand-balance fixture,
+benchmark_G0p50,"plate / front face, Moon-facing / area_m2",0.1,m²,Analytical fixture,Two-node hand-balance fixture,
+benchmark_G0p50,"plate / front face, Moon-facing / eps_IR",0.9,1,Analytical fixture,Two-node hand-balance fixture,
+benchmark_G0p50,"plate / front face, Moon-facing / alpha_IR",0.9,1,Analytical fixture,Two-node hand-balance fixture,
+benchmark_G0p50,"plate / front face, Moon-facing / q_inc_IR_W_per_m2",992.521,W/m²,Analytical fixture,Two-node hand-balance fixture,
+benchmark_G0p50,"plate / front face, Moon-facing / T_sink_K",0.0,K,Analytical fixture,Two-node hand-balance fixture,
+benchmark_G0p50,camera internal heat,1.0,W,Analytical fixture,Two-node hand-balance fixture,
+benchmark_G0p50,camera → plate,0.5,W/K,Analytical fixture,Two-node benchmark conductance,
+benchmark_G1p00,plate internal heat,0.0,W,Analytical fixture,Two-node hand-balance fixture,
+benchmark_G1p00,"plate / front face, Moon-facing / area_m2",0.1,m²,Analytical fixture,Two-node hand-balance fixture,
+benchmark_G1p00,"plate / front face, Moon-facing / eps_IR",0.9,1,Analytical fixture,Two-node hand-balance fixture,
+benchmark_G1p00,"plate / front face, Moon-facing / alpha_IR",0.9,1,Analytical fixture,Two-node hand-balance fixture,
+benchmark_G1p00,"plate / front face, Moon-facing / q_inc_IR_W_per_m2",992.521,W/m²,Analytical fixture,Two-node hand-balance fixture,
+benchmark_G1p00,"plate / front face, Moon-facing / T_sink_K",0.0,K,Analytical fixture,Two-node hand-balance fixture,
+benchmark_G1p00,camera internal heat,1.0,W,Analytical fixture,Two-node hand-balance fixture,
+benchmark_G1p00,camera → plate,1.0,W/K,Analytical fixture,Two-node benchmark conductance,
+imaging_optical_panel_260km,Orbit altitude,260,km,Repo reference,"Repo SRR Appendix C (3000 km observation, 260 km imaging)",Confirm mission orbit and attitude for the case. Altitude is metadata. Flux is prescribed in JSON.
+imaging_optical_panel_260km,"Panel and mounting geometry, materials and thickness",TBD,,Open design input,"Lumped nodes and prescribed G. No CAD dimensions, bulk materials or sandwich layup used.","Structures: areas, normals, core, facesheets, thickness, footprints and interface details."
+imaging_optical_panel_260km,Temperature reference point,TBD,,Open design input,Output is the lumped node temperature.,Payload / ADCS: match model node to vendor reference point.
+imaging_optical_panel_260km,Default capacitance per node,100,J/K,Numerical placeholder,Builder default. Used for settling.,Use mass and specific heat for mission transients.
+imaging_optical_panel_260km,Settling duration,60000,s,Numerical setting,Builder default for spacecraft steady screens.,Confirm residual and end-of-run stability.
+imaging_optical_panel_260km,Terma optical heads,2,count,Placeholder,Current panel topology,ADCS: confirm selected head count and location.
+imaging_optical_panel_260km,Terma electrical unit,2.5,W,"Repo value, excluded",Repo ADCS datasheet data-sheet-terma-t1-star-tracker-a4.pdf,ADCS: confirm whether included and thermal location.
+imaging_optical_panel_260km,TriScape200 operating range,−10 to +50,°C,Candidate limit [TBC],Working requirements workbook / 03_Draft_Temperature_Limits / row 3,"Payload: confirm variant, reference point and design allocation."
+imaging_optical_panel_260km,TriScape200 survival range,−20 to +60,°C,Candidate limit [TBC],Working requirements workbook / 03_Draft_Temperature_Limits / row 3,Use for inactive survival once applicability is confirmed.
+imaging_optical_panel_260km,Terma head operating and survival qualification ranges,−40 to +65,°C,Qualification limit [TBC],Repo ADCS datasheet data-sheet-terma-t1-star-tracker-a4.pdf,ADCS / Systems: confirm LETO design range and margin. Sensor performance reduced above +30 °C.
+imaging_optical_panel_260km,panel_moon_face internal heat,0.0,W,Model simplification,No separate internal power assigned at this node.,
+imaging_optical_panel_260km,"panel_moon_face / optical panel, Moon-facing external face / area_m2",0.3,m²,Placeholder,"Trial area, optical property or incident-load assumption.",Structures: installed area and surface geometry.
+imaging_optical_panel_260km,"panel_moon_face / optical panel, Moon-facing external face / eps_IR",0.85,1,Placeholder,"Trial area, optical property or incident-load assumption.",Thermal: select coating and BOL/EOL properties.
+imaging_optical_panel_260km,"panel_moon_face / optical panel, Moon-facing external face / alpha_IR",0.85,1,Placeholder,"Trial area, optical property or incident-load assumption.",Thermal: select coating and BOL/EOL properties.
+imaging_optical_panel_260km,"panel_moon_face / optical panel, Moon-facing external face / alpha_s",0.2,1,Placeholder,"Trial area, optical property or incident-load assumption.",Thermal: select coating and BOL/EOL properties.
+imaging_optical_panel_260km,"panel_moon_face / optical panel, Moon-facing external face / q_inc_IR_W_per_m2",993.0,W/m²,Derived screening,"Lunar disk screen in thermalModelDefinition.md. SRR altitude plus assumed lunar temperature, illumination and viewing geometry.",ADCS and Thermal: derive consistent illumination and view.
+imaging_optical_panel_260km,"panel_moon_face / optical panel, Moon-facing external face / q_inc_solar_W_per_m2",0.0,W/m²,Placeholder,"Trial area, optical property or incident-load assumption.",ADCS and Thermal: derive consistent illumination and view.
+imaging_optical_panel_260km,"panel_moon_face / optical panel, Moon-facing external face / q_inc_albedo_W_per_m2",124.0,W/m²,Derived screening,"Lunar disk screen in thermalModelDefinition.md. SRR altitude plus assumed lunar temperature, illumination and viewing geometry.",ADCS and Thermal: derive consistent illumination and view.
+imaging_optical_panel_260km,"panel_moon_face / optical panel, Moon-facing external face / T_sink_K",0.0,K,Model simplification,Ideal deep-space reference boundary,
+imaging_optical_panel_260km,panel_mount_cam internal heat,0.0,W,Model simplification,No separate internal power assigned at this node.,
+imaging_optical_panel_260km,panel_mount_str internal heat,0.0,W,Model simplification,No separate internal power assigned at this node.,
+imaging_optical_panel_260km,triscape200 internal heat,5.0,W,Placeholder,Screening assumption.,Payload: confirm mode dissipation.
+imaging_optical_panel_260km,terma_t1_head_a internal heat,0.8,W,Repo value + assumption,Repo ADCS datasheet data-sheet-terma-t1-star-tracker-a4.pdf; assumes all input power becomes local heat.,ADCS: confirm dissipated power.
+imaging_optical_panel_260km,terma_t1_head_b internal heat,0.8,W,Repo value + assumption,Repo ADCS datasheet data-sheet-terma-t1-star-tracker-a4.pdf; assumes all input power becomes local heat.,ADCS: confirm dissipated power.
+imaging_optical_panel_260km,bus_radiator internal heat,0.0,W,Model simplification,No separate internal power assigned at this node.,
+imaging_optical_panel_260km,"bus_radiator / bus radiator, space-viewing / area_m2",0.5,m²,Placeholder,"Trial area, optical property or incident-load assumption.",Structures: installed area and surface geometry.
+imaging_optical_panel_260km,"bus_radiator / bus radiator, space-viewing / eps_IR",0.85,1,Placeholder,"Trial area, optical property or incident-load assumption.",Thermal: select coating and BOL/EOL properties.
+imaging_optical_panel_260km,"bus_radiator / bus radiator, space-viewing / alpha_IR",0.85,1,Placeholder,"Trial area, optical property or incident-load assumption.",Thermal: select coating and BOL/EOL properties.
+imaging_optical_panel_260km,"bus_radiator / bus radiator, space-viewing / alpha_s",0.2,1,Placeholder,"Trial area, optical property or incident-load assumption.",Thermal: select coating and BOL/EOL properties.
+imaging_optical_panel_260km,"bus_radiator / bus radiator, space-viewing / q_inc_IR_W_per_m2",0.0,W/m²,Placeholder,"Trial area, optical property or incident-load assumption.",ADCS and Thermal: derive consistent illumination and view.
+imaging_optical_panel_260km,"bus_radiator / bus radiator, space-viewing / q_inc_solar_W_per_m2",0.0,W/m²,Placeholder,"Trial area, optical property or incident-load assumption.",ADCS and Thermal: derive consistent illumination and view.
+imaging_optical_panel_260km,"bus_radiator / bus radiator, space-viewing / q_inc_albedo_W_per_m2",0.0,W/m²,Placeholder,"Trial area, optical property or incident-load assumption.",ADCS and Thermal: derive consistent illumination and view.
+imaging_optical_panel_260km,"bus_radiator / bus radiator, space-viewing / T_sink_K",0.0,K,Model simplification,Ideal deep-space reference boundary,
+imaging_optical_panel_260km,triscape200 → panel_mount_cam,0.5,W/K,Placeholder,Prescribed effective conductance. Simscape resistance is 1/G.,"Structures / Thermal: derive or bound from stack-up, material, contact and path geometry."
+imaging_optical_panel_260km,terma_t1_head_a → panel_mount_str,0.5,W/K,Placeholder,Prescribed effective conductance. Simscape resistance is 1/G.,"Structures / Thermal: derive or bound from stack-up, material, contact and path geometry."
+imaging_optical_panel_260km,terma_t1_head_b → panel_mount_str,0.5,W/K,Placeholder,Prescribed effective conductance. Simscape resistance is 1/G.,"Structures / Thermal: derive or bound from stack-up, material, contact and path geometry."
+imaging_optical_panel_260km,panel_mount_cam → panel_mount_str,3.0,W/K,Placeholder,Prescribed effective conductance. Simscape resistance is 1/G.,"Structures / Thermal: derive or bound from stack-up, material, contact and path geometry."
+imaging_optical_panel_260km,panel_mount_cam → panel_moon_face,2.5,W/K,Placeholder,Prescribed effective conductance. Simscape resistance is 1/G.,"Structures / Thermal: derive or bound from stack-up, material, contact and path geometry."
+imaging_optical_panel_260km,panel_mount_str → panel_moon_face,2.5,W/K,Placeholder,Prescribed effective conductance. Simscape resistance is 1/G.,"Structures / Thermal: derive or bound from stack-up, material, contact and path geometry."
+imaging_optical_panel_260km,panel_mount_cam → bus_radiator,2.0,W/K,Placeholder,Prescribed effective conductance. Simscape resistance is 1/G.,"Structures / Thermal: derive or bound from stack-up, material, contact and path geometry."
+observation_optionA_shared_radiator,Orbit altitude,3000,km,Repo reference,"Repo SRR Appendix C (3000 km observation, 260 km imaging)",Confirm mission orbit and attitude for the case. Altitude is metadata. Flux is prescribed in JSON.
+observation_optionA_shared_radiator,"Panel and mounting geometry, materials and thickness",TBD,,Open design input,"Lumped nodes and prescribed G. No CAD dimensions, bulk materials or sandwich layup used.","Structures: areas, normals, core, facesheets, thickness, footprints and interface details."
+observation_optionA_shared_radiator,Temperature reference point,TBD,,Open design input,Output is the lumped node temperature.,Payload / ADCS: match model node to vendor reference point.
+observation_optionA_shared_radiator,Default capacitance per node,100,J/K,Numerical placeholder,Builder default. Used for settling.,Use mass and specific heat for mission transients.
+observation_optionA_shared_radiator,Settling duration,60000,s,Numerical setting,Builder default for spacecraft steady screens.,Confirm residual and end-of-run stability.
+observation_optionA_shared_radiator,IMX636 science operating range,TBD,°C,Open requirement,"TH-003 working requirements. Repo Payload sensor_trade.md proposes a dark-current target, with no calibrated temperature band.","Payload: provide allowed band, reference point and calibration conditions."
+observation_optionA_shared_radiator,imx636_assembly internal heat,2.0,W,Placeholder,Screening assumption.,Payload: confirm mode dissipation.
+observation_optionA_shared_radiator,camera_mount internal heat,0.0,W,Model simplification,No separate internal power assigned at this node.,
+observation_optionA_shared_radiator,bus_panel internal heat,40.0,W,Placeholder,Screening assumption.,EPS: confirm mode load breakdown.
+observation_optionA_shared_radiator,bus_radiator internal heat,0.0,W,Model simplification,No separate internal power assigned at this node.,
+observation_optionA_shared_radiator,bus_radiator / bus radiator / area_m2,0.5,m²,Placeholder,"Trial area, optical property or incident-load assumption.",Structures: installed area and surface geometry.
+observation_optionA_shared_radiator,bus_radiator / bus radiator / eps_IR,0.85,1,Placeholder,"Trial area, optical property or incident-load assumption.",Thermal: select coating and BOL/EOL properties.
+observation_optionA_shared_radiator,bus_radiator / bus radiator / alpha_IR,0.85,1,Placeholder,"Trial area, optical property or incident-load assumption.",Thermal: select coating and BOL/EOL properties.
+observation_optionA_shared_radiator,bus_radiator / bus radiator / alpha_s,0.2,1,Placeholder,"Trial area, optical property or incident-load assumption.",Thermal: select coating and BOL/EOL properties.
+observation_optionA_shared_radiator,bus_radiator / bus radiator / q_inc_IR_W_per_m2,0.62,W/m²,Derived screening,"Lunar disk screen in thermalModelDefinition.md. SRR altitude plus assumed lunar temperature, illumination and viewing geometry.",ADCS and Thermal: derive consistent illumination and view.
+observation_optionA_shared_radiator,bus_radiator / bus radiator / q_inc_solar_W_per_m2,0.0,W/m²,Placeholder,"Trial area, optical property or incident-load assumption.",ADCS and Thermal: derive consistent illumination and view.
+observation_optionA_shared_radiator,bus_radiator / bus radiator / q_inc_albedo_W_per_m2,0.0,W/m²,Placeholder,"Trial area, optical property or incident-load assumption.",ADCS and Thermal: derive consistent illumination and view.
+observation_optionA_shared_radiator,bus_radiator / bus radiator / T_sink_K,0.0,K,Model simplification,Ideal deep-space reference boundary,
+observation_optionA_shared_radiator,imx636_assembly → camera_mount,0.5,W/K,Placeholder,Prescribed effective conductance. Simscape resistance is 1/G.,"Structures / Thermal: derive or bound from stack-up, material, contact and path geometry."
+observation_optionA_shared_radiator,camera_mount → bus_panel,2.0,W/K,Placeholder,Prescribed effective conductance. Simscape resistance is 1/G.,"Structures / Thermal: derive or bound from stack-up, material, contact and path geometry."
+observation_optionA_shared_radiator,bus_panel → bus_radiator,5.0,W/K,Placeholder,Prescribed effective conductance. Simscape resistance is 1/G.,"Structures / Thermal: derive or bound from stack-up, material, contact and path geometry."
+observation_optionB_dedicated_radiator,Orbit altitude,3000,km,Repo reference,"Repo SRR Appendix C (3000 km observation, 260 km imaging)",Confirm mission orbit and attitude for the case. Altitude is metadata. Flux is prescribed in JSON.
+observation_optionB_dedicated_radiator,"Panel and mounting geometry, materials and thickness",TBD,,Open design input,"Lumped nodes and prescribed G. No CAD dimensions, bulk materials or sandwich layup used.","Structures: areas, normals, core, facesheets, thickness, footprints and interface details."
+observation_optionB_dedicated_radiator,Temperature reference point,TBD,,Open design input,Output is the lumped node temperature.,Payload / ADCS: match model node to vendor reference point.
+observation_optionB_dedicated_radiator,Default capacitance per node,100,J/K,Numerical placeholder,Builder default. Used for settling.,Use mass and specific heat for mission transients.
+observation_optionB_dedicated_radiator,Settling duration,60000,s,Numerical setting,Builder default for spacecraft steady screens.,Confirm residual and end-of-run stability.
+observation_optionB_dedicated_radiator,IMX636 science operating range,TBD,°C,Open requirement,"TH-003 working requirements. Repo Payload sensor_trade.md proposes a dark-current target, with no calibrated temperature band.","Payload: provide allowed band, reference point and calibration conditions."
+observation_optionB_dedicated_radiator,imx636_assembly internal heat,2.0,W,Placeholder,Screening assumption.,Payload: confirm mode dissipation.
+observation_optionB_dedicated_radiator,camera_mount internal heat,0.0,W,Model simplification,No separate internal power assigned at this node.,
+observation_optionB_dedicated_radiator,camera_radiator internal heat,0.0,W,Model simplification,No separate internal power assigned at this node.,
+observation_optionB_dedicated_radiator,camera_radiator / dedicated camera radiator / area_m2,0.1,m²,Placeholder,"Trial area, optical property or incident-load assumption.",Structures: installed area and surface geometry.
+observation_optionB_dedicated_radiator,camera_radiator / dedicated camera radiator / eps_IR,0.85,1,Placeholder,"Trial area, optical property or incident-load assumption.",Thermal: select coating and BOL/EOL properties.
+observation_optionB_dedicated_radiator,camera_radiator / dedicated camera radiator / alpha_IR,0.85,1,Placeholder,"Trial area, optical property or incident-load assumption.",Thermal: select coating and BOL/EOL properties.
+observation_optionB_dedicated_radiator,camera_radiator / dedicated camera radiator / alpha_s,0.2,1,Placeholder,"Trial area, optical property or incident-load assumption.",Thermal: select coating and BOL/EOL properties.
+observation_optionB_dedicated_radiator,camera_radiator / dedicated camera radiator / q_inc_IR_W_per_m2,0.62,W/m²,Derived screening,"Lunar disk screen in thermalModelDefinition.md. SRR altitude plus assumed lunar temperature, illumination and viewing geometry.",ADCS and Thermal: derive consistent illumination and view.
+observation_optionB_dedicated_radiator,camera_radiator / dedicated camera radiator / q_inc_solar_W_per_m2,0.0,W/m²,Placeholder,"Trial area, optical property or incident-load assumption.",ADCS and Thermal: derive consistent illumination and view.
+observation_optionB_dedicated_radiator,camera_radiator / dedicated camera radiator / q_inc_albedo_W_per_m2,0.0,W/m²,Placeholder,"Trial area, optical property or incident-load assumption.",ADCS and Thermal: derive consistent illumination and view.
+observation_optionB_dedicated_radiator,camera_radiator / dedicated camera radiator / T_sink_K,0.0,K,Model simplification,Ideal deep-space reference boundary,
+observation_optionB_dedicated_radiator,bus_panel internal heat,40.0,W,Placeholder,Screening assumption.,EPS: confirm mode load breakdown.
+observation_optionB_dedicated_radiator,bus_radiator internal heat,0.0,W,Model simplification,No separate internal power assigned at this node.,
+observation_optionB_dedicated_radiator,bus_radiator / bus radiator / area_m2,0.5,m²,Placeholder,"Trial area, optical property or incident-load assumption.",Structures: installed area and surface geometry.
+observation_optionB_dedicated_radiator,bus_radiator / bus radiator / eps_IR,0.85,1,Placeholder,"Trial area, optical property or incident-load assumption.",Thermal: select coating and BOL/EOL properties.
+observation_optionB_dedicated_radiator,bus_radiator / bus radiator / alpha_IR,0.85,1,Placeholder,"Trial area, optical property or incident-load assumption.",Thermal: select coating and BOL/EOL properties.
+observation_optionB_dedicated_radiator,bus_radiator / bus radiator / alpha_s,0.2,1,Placeholder,"Trial area, optical property or incident-load assumption.",Thermal: select coating and BOL/EOL properties.
+observation_optionB_dedicated_radiator,bus_radiator / bus radiator / q_inc_IR_W_per_m2,0.62,W/m²,Derived screening,"Lunar disk screen in thermalModelDefinition.md. SRR altitude plus assumed lunar temperature, illumination and viewing geometry.",ADCS and Thermal: derive consistent illumination and view.
+observation_optionB_dedicated_radiator,bus_radiator / bus radiator / q_inc_solar_W_per_m2,0.0,W/m²,Placeholder,"Trial area, optical property or incident-load assumption.",ADCS and Thermal: derive consistent illumination and view.
+observation_optionB_dedicated_radiator,bus_radiator / bus radiator / q_inc_albedo_W_per_m2,0.0,W/m²,Placeholder,"Trial area, optical property or incident-load assumption.",ADCS and Thermal: derive consistent illumination and view.
+observation_optionB_dedicated_radiator,bus_radiator / bus radiator / T_sink_K,0.0,K,Model simplification,Ideal deep-space reference boundary,
+observation_optionB_dedicated_radiator,imx636_assembly → camera_mount,0.5,W/K,Placeholder,Prescribed effective conductance. Simscape resistance is 1/G.,"Structures / Thermal: derive or bound from stack-up, material, contact and path geometry."
+observation_optionB_dedicated_radiator,camera_mount → camera_radiator,2.0,W/K,Placeholder,Prescribed effective conductance. Simscape resistance is 1/G.,"Structures / Thermal: derive or bound from stack-up, material, contact and path geometry."
+observation_optionB_dedicated_radiator,camera_mount → bus_panel,0.1,W/K,Placeholder,Prescribed effective conductance. Simscape resistance is 1/G.,"Structures / Thermal: derive or bound from stack-up, material, contact and path geometry."
+observation_optionB_dedicated_radiator,bus_panel → bus_radiator,5.0,W/K,Placeholder,Prescribed effective conductance. Simscape resistance is 1/G.,"Structures / Thermal: derive or bound from stack-up, material, contact and path geometry."
+observation_optionC_active_cooling,Orbit altitude,3000,km,Repo reference,"Repo SRR Appendix C (3000 km observation, 260 km imaging)",Confirm mission orbit and attitude for the case. Altitude is metadata. Flux is prescribed in JSON.
+observation_optionC_active_cooling,"Panel and mounting geometry, materials and thickness",TBD,,Open design input,"Lumped nodes and prescribed G. No CAD dimensions, bulk materials or sandwich layup used.","Structures: areas, normals, core, facesheets, thickness, footprints and interface details."
+observation_optionC_active_cooling,Temperature reference point,TBD,,Open design input,Output is the lumped node temperature.,Payload / ADCS: match model node to vendor reference point.
+observation_optionC_active_cooling,Default capacitance per node,100,J/K,Numerical placeholder,Builder default. Used for settling.,Use mass and specific heat for mission transients.
+observation_optionC_active_cooling,Settling duration,60000,s,Numerical setting,Builder default for spacecraft steady screens.,Confirm residual and end-of-run stability.
+observation_optionC_active_cooling,IMX636 science operating range,TBD,°C,Open requirement,"TH-003 working requirements. Repo Payload sensor_trade.md proposes a dark-current target, with no calibrated temperature band.","Payload: provide allowed band, reference point and calibration conditions."
+observation_optionC_active_cooling,imx636_assembly internal heat,2.0,W,Placeholder,Screening assumption.,Payload: confirm mode dissipation.
+observation_optionC_active_cooling,cooler_hot internal heat,0.0,W,Model simplification,No separate internal power assigned at this node.,
+observation_optionC_active_cooling,cooler_hot / cooler hot-side radiator / area_m2,0.15,m²,Placeholder,"Trial area, optical property or incident-load assumption.",Structures: installed area and surface geometry.
+observation_optionC_active_cooling,cooler_hot / cooler hot-side radiator / eps_IR,0.85,1,Placeholder,"Trial area, optical property or incident-load assumption.",Thermal: select coating and BOL/EOL properties.
+observation_optionC_active_cooling,cooler_hot / cooler hot-side radiator / alpha_IR,0.85,1,Placeholder,"Trial area, optical property or incident-load assumption.",Thermal: select coating and BOL/EOL properties.
+observation_optionC_active_cooling,cooler_hot / cooler hot-side radiator / alpha_s,0.2,1,Placeholder,"Trial area, optical property or incident-load assumption.",Thermal: select coating and BOL/EOL properties.
+observation_optionC_active_cooling,cooler_hot / cooler hot-side radiator / q_inc_IR_W_per_m2,0.62,W/m²,Derived screening,"Lunar disk screen in thermalModelDefinition.md. SRR altitude plus assumed lunar temperature, illumination and viewing geometry.",ADCS and Thermal: derive consistent illumination and view.
+observation_optionC_active_cooling,cooler_hot / cooler hot-side radiator / q_inc_solar_W_per_m2,0.0,W/m²,Placeholder,"Trial area, optical property or incident-load assumption.",ADCS and Thermal: derive consistent illumination and view.
+observation_optionC_active_cooling,cooler_hot / cooler hot-side radiator / q_inc_albedo_W_per_m2,0.0,W/m²,Placeholder,"Trial area, optical property or incident-load assumption.",ADCS and Thermal: derive consistent illumination and view.
+observation_optionC_active_cooling,cooler_hot / cooler hot-side radiator / T_sink_K,0.0,K,Model simplification,Ideal deep-space reference boundary,
+observation_optionC_active_cooling,bus_panel internal heat,40.0,W,Placeholder,Screening assumption.,EPS: confirm mode load breakdown.
+observation_optionC_active_cooling,bus_radiator internal heat,0.0,W,Model simplification,No separate internal power assigned at this node.,
+observation_optionC_active_cooling,bus_radiator / bus radiator / area_m2,0.5,m²,Placeholder,"Trial area, optical property or incident-load assumption.",Structures: installed area and surface geometry.
+observation_optionC_active_cooling,bus_radiator / bus radiator / eps_IR,0.85,1,Placeholder,"Trial area, optical property or incident-load assumption.",Thermal: select coating and BOL/EOL properties.
+observation_optionC_active_cooling,bus_radiator / bus radiator / alpha_IR,0.85,1,Placeholder,"Trial area, optical property or incident-load assumption.",Thermal: select coating and BOL/EOL properties.
+observation_optionC_active_cooling,bus_radiator / bus radiator / alpha_s,0.2,1,Placeholder,"Trial area, optical property or incident-load assumption.",Thermal: select coating and BOL/EOL properties.
+observation_optionC_active_cooling,bus_radiator / bus radiator / q_inc_IR_W_per_m2,0.62,W/m²,Derived screening,"Lunar disk screen in thermalModelDefinition.md. SRR altitude plus assumed lunar temperature, illumination and viewing geometry.",ADCS and Thermal: derive consistent illumination and view.
+observation_optionC_active_cooling,bus_radiator / bus radiator / q_inc_solar_W_per_m2,0.0,W/m²,Placeholder,"Trial area, optical property or incident-load assumption.",ADCS and Thermal: derive consistent illumination and view.
+observation_optionC_active_cooling,bus_radiator / bus radiator / q_inc_albedo_W_per_m2,0.0,W/m²,Placeholder,"Trial area, optical property or incident-load assumption.",ADCS and Thermal: derive consistent illumination and view.
+observation_optionC_active_cooling,bus_radiator / bus radiator / T_sink_K,0.0,K,Model simplification,Ideal deep-space reference boundary,
+observation_optionC_active_cooling,cooler_hot → imx636_assembly,0.05,W/K,Placeholder,Prescribed effective conductance. Simscape resistance is 1/G.,"Structures / Thermal: derive or bound from stack-up, material, contact and path geometry."
+observation_optionC_active_cooling,cooler_hot → bus_panel,1.0,W/K,Placeholder,Prescribed effective conductance. Simscape resistance is 1/G.,"Structures / Thermal: derive or bound from stack-up, material, contact and path geometry."
+observation_optionC_active_cooling,bus_panel → bus_radiator,5.0,W/K,Placeholder,Prescribed effective conductance. Simscape resistance is 1/G.,"Structures / Thermal: derive or bound from stack-up, material, contact and path geometry."
+observation_optionC_active_cooling,Option C T_setpoint_K,233.15,K,Placeholder,Constant-COP screening model.,Payload: confirm TH-003 band and operating target.
+observation_optionC_active_cooling,Option C COP,0.5,1,Placeholder,Constant-COP screening model.,Thermal: vendor COP versus lift and heat load.
+observation_optionC_active_cooling,Option C Q_pump_max_W,100.0,W,Placeholder,Constant-COP screening model.,Thermal: confirm capacity with vendor performance map.
