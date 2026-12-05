@@ -23,6 +23,7 @@ See [project guidance](AGENTS.md) for the current study handoff and the [decisio
 ```
 LETO/
 ├── 00_OrganizationalMatters/      Course deliverables and admin
+│   ├── LETO_LaTeXReport/              Local ShareLaTeX Git clone (gitignored; see Full course report)
 │   ├── LETO_ProjectDescription/       Original concept proposal (PDF)
 │   ├── LETO_ReportGuidelines/         Course report guide WS26/27 (PDF)
 │   └── LETO_SystemRequirementsReport/ LETO__SRR.pdf, the requirements baseline
@@ -76,9 +77,39 @@ Open the `.html` explorers in a browser to view recorded results. The simulation
 | **Simulation explorer** (`simulation_explorer/`) | Report and interactive page covering the screening simulations behind the original mission proposal (revision 5): yields, detection, orbits. | `simulation_summary.md` (short), `simulation.md` (full), `simulation_explorer.html` |
 | **Orbit trade explorer** (`orbit_trade_explorer/`) | Interactive comparison of monitoring-orbit options. The same file is also in `09_MissionAnalysis/`. | `orbit_trade_explorer.html` |
 
-### Full course report
+### Full course report (ShareLaTeX Git sync)
 
-The [LaTeX template](LETO_Full_Course_Report_Template/README.md) places the Phase B mission trade between the mission and system requirements. It records source discrepancies for reconciliation before the next controlled issue.
+The live LaTeX report is hosted on TUM ShareLaTeX (`sharelatex.tum.de`). The template places the Phase B mission trade between the mission and system requirements and records source discrepancies in its internal `README.md` for reconciliation before the next controlled issue.
+
+Because the report is synced directly with ShareLaTeX rather than tracked in this GitHub repository, clone it as an independent nested repository into `00_OrganizationalMatters/LETO_LaTeXReport/` (ignored by `.gitignore` in the outer `LETO` repo):
+
+1. **Initial clone (once per machine):** Open the project on `sharelatex.tum.de`, select **Menu → Git**, copy the project clone URL, and run from the `LETO/` root:
+
+   ```bash
+   git clone https://git@sharelatex.tum.de/git/<project-id> 00_OrganizationalMatters/LETO_LaTeXReport
+   ```
+
+2. **Pull teammates' latest ShareLaTeX edits** (always run before reading or editing `.tex`/`.bib` files locally):
+
+   ```bash
+   git -C 00_OrganizationalMatters/LETO_LaTeXReport pull --ff-only
+   ```
+
+3. **Push local edits back to ShareLaTeX** (always pull first to avoid rejected pushes or merge conflicts):
+
+   ```bash
+   git -C 00_OrganizationalMatters/LETO_LaTeXReport pull --ff-only
+   git -C 00_OrganizationalMatters/LETO_LaTeXReport add .
+   git -C 00_OrganizationalMatters/LETO_LaTeXReport commit -m "Describe your LaTeX change"
+   git -C 00_OrganizationalMatters/LETO_LaTeXReport push
+   ```
+
+**Rules for team members and AI agents:**
+
+- **Do not commit `00_OrganizationalMatters/LETO_LaTeXReport/` to the outer `LETO` GitHub repo** (keep it ignored via `.gitignore` so it never creates a broken embedded submodule).
+- **Stay on ShareLaTeX's default branch (`master`)** inside `LETO_LaTeXReport/`; ShareLaTeX's Git bridge only accepts pushes on its default branch (your outer `LETO` branch, e.g. a feature branch or `main`, is completely independent).
+- **Always run `pull --ff-only` first** before inspecting or editing the LaTeX report so you work on the latest online version from teammates.
+- **Do not commit the ShareLaTeX project URL/ID or credentials** into this repository.
 
 ### Structure (`02_SubSystems/05_Structure/`)
 
