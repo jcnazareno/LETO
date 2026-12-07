@@ -3,21 +3,7 @@
 **LETO Orbit Trade Explorer**  
 Live source: the code in this directory. The [earlier revision][commit] provides historical study scripts and data generators.
 
-This calculation reference follows the executable Python and browser entry points from a design vector to the architecture comparison. Sections 1–9 follow one evaluation. Section 10 explains the search. Sections 11–14 trace the saved results and numerical input tables. Live code links follow this checkout. Archived generators are linked at their original revision. Defaults here are the executable defaults. GitHub renders the LaTeX equations directly in this Markdown file.
-
-## Implementation findings
-
-| Finding | Effect on results |
-| --- | --- |
-| The C+I lag can exceed the mission. The bounds permit $W=0.5$ yr and $T_i=1$ yr. The exposure is clipped to zero, but the capacity receives $W-T_i<0$. The pair exposure is zero, while the reported capacity can be negative. The no-failure summary multiplies the negative time by the negative capacity factor and can report positive pairs even when the Poisson totals are zero. [Timeline and capacity][evalchain], [Poisson mean][failure] | No gate enforces $T_i\le W$. Keep these values in view when reading the capacity and pair summaries. |
-| C+I defaults to the survival probability of one spacecraft. With survival 0.90 each, independent survival of both is about 0.81. [Reliability calculation][evalchain] | Check whether the run uses each-spacecraft or both-together reliability. |
-| An SNR override in `gates.SNR.limit` is bypassed by `imager_snr_min`. FRAME for A and C+I uses nadir footprint, while confirmation uses steered GSD. [Imager and gates][evalpre] | The SNR assumption controls its threshold. FRAME certifies the implemented nadir-footprint test. |
-| DATA uses an array-wide false-trigger allocation. Watch telemetry and imaging capacity each use the configured daily link. [Watch budget][evalgates], [Imaging capacity][capacity] | The allowance is a first-screen input. Concurrent watch and imaging on a shared link still need a contact schedule. |
-| Coverage uses a hard-coded $65^\circ$ emission limit, while localisation reads `emission_max_deg`. [Coverage constants][covhelpers], [Localisation call][evalpre] | An override can move the localisation edge independently of the watched footprint. |
-| The yield grid evaluates chance associations at nominal $N_{10}$ and unit confirmation ceiling. The outer Monte Carlo varies those factors multiplicatively, with one nominal contamination penalty per sensor. [Science grid][scirate], [Outer draws][failure] | The uncertainty in those factors does not propagate through the chance-association exponent or contamination ratio. |
-| Fine neighbours are diagnostics. An improving fine neighbour does not automatically replace the screen optimum. The explanation and neighbour table still come from screening when full confirmation picks a different design. [Selection][optsearch] | Use `best` and the confirmation rows for full-mode selection. |
-| Optics repair can leave the search grid. A free float with zero-width bounds divides by zero in the fine-neighbour phase. The $+10$ screened-out score does not guarantee that all simulated designs rank ahead of it. [Repair][evalpre], [Search][optsearch] | Keep sampled and evaluated vectors distinct. Pin a variable whose value is fixed. |
-| The optics mass law drops at an aperture ratio of 0.5. The discrete automatic bus model jumps down at its class boundaries. Image size is separate from the daily pointing allocation. [Optics mass][hardware], [Workbook model][paramass], [Capacity][capacity] | These behaviours can affect the search near a boundary or change which capacity limit binds. |
+This calculation reference follows the executable Python and browser entry points from a design vector to the architecture comparison. Sections 1–9 follow one evaluation. Section 10 explains the search. Sections 11–14 trace the saved results and numerical input tables. Live code links follow this checkout. Archived generators are linked at their original revision. Defaults here are the executable defaults. GitHub renders the LaTeX equations directly in this Markdown file.## Implementation findings
 
 ## Contents
 
