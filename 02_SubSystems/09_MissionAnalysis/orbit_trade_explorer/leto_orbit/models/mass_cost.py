@@ -1,4 +1,4 @@
-"""Mass (S15 method, as in architecture_trade/yields.py) and cost (CERs of architecture_trade/duration_cost.py).
+"""S15 and workbook mass models, and Arney & Wilhite and QuickCost cost models.
 
 Generalised from the trade: capture and lowering delta-v follow the watch and imaging altitudes (OTE §7, two-body,
 impulsive), orbit keeping scales with the phase lengths, and the event-camera head mass grows with aperture above
@@ -6,39 +6,38 @@ impulsive), orbit keeping scales with the phase lengths, and the event-camera he
 operations (the trade had none, see assumptions).
 
 Spacecraft kinds: 'A' combined (watch, lower, image), 'C' watcher only, 'I' dedicated imager (crater camera only,
-captured directly into the imaging orbit h2 on arrival and kept there for the whole mission; S15 bus BUS_I of
-yields.py). An architecture with several spacecraft sizes each one on its own and sums them (system()), as the
-team workbook prescribes for split buses (sheet 03, Note 2): each spacecraft gets its own payload, its own delta-v
-and its own bus/payload ratio.
+captured directly into h2 on arrival). For split buses, workbook sheet 03 sizes each spacecraft using its own
+payload, delta-v and bus/payload ratio before adding the masses.
 """
 import math
 
-from . import keeping as KEEP
-
-from .. import paths  # noqa: F401
 from . import geometry as G
-from .hardware import STAR_TRACKERS, smad_scale
+from . import keeping as KEEP
 from . import parametric_mass as PM
 from . import quickcost as QC
-
-import yields as Y                 # noqa: E402  architecture_trade/yields.py (bus tables)
-import duration_cost as DC         # noqa: E402  architecture_trade/duration_cost.py (CERs)
+from .hardware import STAR_TRACKERS, smad_scale
 
 S15_LINES = ('prop', 'adcs', 'power', 'dh', 'tel', 'thermal', 'harness', 'structure')
+BUS_I = dict(prop=12, adcs=10, power=13, dh=4, tel=6, thermal=5, harness=5, structure=20)
+
+
+def units(t1, n, S):
+    p = math.log(S) / math.log(2)
+    return t1 * sum(k**p for k in range(1, n + 1))
 
 
 def s15_bus(arch, a):
-    """S15 nominal bus (Option A or C), from the editable line items (defaults = yields.BUS_A / BUS_C)."""
+    """S15 nominal bus (Option A or C), from the editable line items (architecture trade defaults)."""
     return sum(a[f's15_bus_{arch}_{k}'] for k in S15_LINES)
 
 
 def cer(a, kind, m):
-    """Arney & Wilhite CERs (duration_cost.py), editable: (development, first unit) in $M 2023."""
+    """Arney & Wilhite CERs, editable: (development, first unit) in $M 2023."""
     return (a[f'cer_{kind}_nr_a'] * m ** a[f'cer_{kind}_nr_b'], a[f'cer_{kind}_t1_a'] * m ** a[f'cer_{kind}_t1_b'])
 
 
 def launch(wet_kg, a):
-    """Rideshare launch floor [$M 2023], editable (duration_cost.launch defaults)."""
+    """Rideshare launch floor [$M 2023], editable."""
     return a['launch_factor'] * (a['launch_base_musd'] + a['launch_per_kg_musd'] * max(0.0, wet_kg - a['launch_base_kg']))
 
 
@@ -82,7 +81,7 @@ def spacecraft(kind, dz, a):
     if kind == 'I':
         cam = imager_mass(dz['imager_aperture_mm'], a)
         pl = cam
-        bus = sum(Y.BUS_I.values())
+        bus = sum(BUS_I.values())
     elif kind == 'A':
         cam = imager_mass(dz['imager_aperture_mm'], a)
         pl = heads * m_head + a['proc_kg'] + cam
@@ -166,15 +165,15 @@ def cost_arney(sc, dz, a):
         bus_m = s['dry_kg'] - mp * s['payload_kg']
         nr, t1 = cer(a, 'bus', bus_m)
         lines[pre + 'bus development (NR)'] = nr
-        lines[pre + 'bus flight unit'] = DC.units(t1, 1, a['learning_curve'])
+        lines[pre + 'bus flight unit'] = units(t1, 1, a['learning_curve'])
         if s['kind'] != 'I':
             nr, t1 = cer(a, 'ins', mp * s['event_payload_kg'])
             lines['Event-camera payload development (NR)'] = nr
-            lines['Event-camera payload flight unit'] = DC.units(t1, 1, a['learning_curve'])
+            lines['Event-camera payload flight unit'] = units(t1, 1, a['learning_curve'])
         if s['kind'] in ('A', 'I'):
             nr, t1 = cer(a, 'ins', mp * s['camera_kg'])
             lines['Crater camera development (NR)'] = nr
-            lines['Crater camera flight unit'] = DC.units(t1, 1, a['learning_curve'])
+            lines['Crater camera flight unit'] = units(t1, 1, a['learning_curve'])
     for s in scs:
         lines[names[s['kind']] + 'launch (rideshare floor)' if len(scs) > 1 else 'Launch (rideshare floor)'] = \
             launch(s['wet_kg'], a)

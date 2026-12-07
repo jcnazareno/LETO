@@ -1,6 +1,6 @@
 """Orbit geometry, manoeuvres, localisation, imager checks and crater-imaging access.
 
-Formulas are those of the orbit trade explorer v2 (legacy/orbit_trade_explorer_v2.html, walkthrough §§1-7),
+Formulas are those of the orbit trade explorer v2 (v2 at 614f003, walkthrough §§1-7),
 ported from JavaScript. The access simulation (walkthrough §5) is vectorised but follows the same rules:
 2 deg cells, two crossings per row per orbit, steering reach, Sun-elevation window, first visit counted.
 """
@@ -16,7 +16,7 @@ SID_D = 27.3217            # d
 YEAR_D = 365.25
 OBLIQ = math.radians(1.54)
 G0 = 9.80665
-PIX_M, NX, NY = 4.86e-6, 1280, 720            # IMX636
+PIX_M = 4.86e-6            # IMX636
 LOC_K95 = 2.448                               # sqrt(chi2_2(0.95))
 
 
@@ -44,11 +44,6 @@ def slant_range(h, emission_rad):
     """Range from altitude h to a surface point seen at emission angle e (angle from the local vertical)."""
     r = R_MOON + h
     return -R_MOON * math.cos(emission_rad) + math.sqrt(r**2 - (R_MOON * math.sin(emission_rad))**2)
-
-
-def slant_range_np(h, e):
-    r = R_MOON + h
-    return -R_MOON * np.cos(e) + np.sqrt(r**2 - (R_MOON * np.sin(e))**2)
 
 
 def emission_from_range(h, d):

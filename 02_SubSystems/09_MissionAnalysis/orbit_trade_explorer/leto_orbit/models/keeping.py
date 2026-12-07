@@ -1,6 +1,6 @@
 """Watch-orbit station keeping [m/s per year] vs watch altitude h1 for a circular polar lunar orbit.
 
-Reads the table made by validation/keeping_study.py (validation/data/keeping.json): numerical propagation with
+Reads validation/data/keeping.json (propagation study at 614f003): numerical propagation with
 lunar point mass + J2, J3, C22 (synchronous rotation), Earth third body (circular orbit, 6.68 deg to the lunar
 equator) and Sun tide, 1 yr (< 750 km), 2 yr (750-1000 km) or 5 yr (>= 1500 km), four
 initial node orientations. Policy: once per orbit, if the orbit-mean
@@ -40,7 +40,7 @@ def _table():
     durs = np.asarray(d['durations_years'], float)
     by_dur = {c: np.array([[d['dv_by_mission_years'][f'{T:g}'][f'{e:g}'][k] for e in em] for T in durs], float)
               for c, k in (('mean over node orientations', 'mean'), ('worst node orientation', 'max'))}
-    return lh, em, tabs, d, durs, by_dur
+    return lh, em, tabs, durs, by_dur
 
 
 def _get(a, k):
@@ -57,7 +57,7 @@ def keep_table_ms_per_year(h1_km, e_max=0.05, case='mean over node orientations'
     """Propagated value only (no low-orbit term, no margin). years=None: the full-run average (5 yr for
     h1 >= 1500 km, the most conservative); otherwise the mission-average rate dv(years)/years, interpolated
     between the computed durations (0.5-5 yr, clamped)."""
-    lh, em, tabs, _, durs, by_dur = _table()
+    lh, em, tabs, durs, by_dur = _table()
     case = case if case in tabs else 'mean over node orientations'
     if years is None:
         return _interp_he(tabs[case], lh, em, h1_km, e_max)
@@ -77,14 +77,3 @@ def keep_watch_ms_per_year(h1_km, a=None, years=None):
     watches cost less per year). Default None = 5-yr average where computed (conservative)."""
     prop = keep_table_ms_per_year(h1_km, _get(a, 'keep_e_max'), _get(a, 'keep_case'), years)
     return _get(a, 'keep_margin') * max(prop, keep_low_term(h1_km, a))
-
-
-def describe(a=None):
-    _, em, _, d, _, _ = _table()
-    return (f"Watch-orbit keeping from a propagation study (validation/keeping_study.py, "
-            f"{d['altitudes_km'][0]}-{d['altitudes_km'][-1]} km, circular polar): Moon J2/J3/C22 + Earth + Sun, "
-            f"e-reset policy at mean e > {_get(a, 'keep_e_max'):g} (table at e_max {', '.join(f'{e:g}' for e in em)}), "
-            f"{_get(a, 'keep_case')}, x{_get(a, 'keep_margin'):g} margin; max with the low-orbit law "
-            f"{_get(a, 'keep_low_ref_ms'):g} ({_get(a, 'keep_low_ref_km'):g}/h)^{_get(a, 'keep_low_exp'):g} for "
-            f"mascons. Above ~15000 km the uncontrolled orbit impacts within months and the Earth tide reaches "
-            f"1-5 % of lunar gravity (30000 km = half the Hill radius); values there are indicative only.")

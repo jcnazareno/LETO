@@ -4,14 +4,14 @@ Everything the optimizer holds constant is listed in ASSUMPTIONS; everything it 
 UI shows both tables verbatim, so every entry carries a plain-language note and a source. A variable can be
 pinned from the UI (free = False), and then it behaves like a fixed assumption at its 'value'.
 
-Sources (short keys, expanded in README.md):
+Sources (short keys, expanded in sources.py):
   SRR    LETO System Requirements Report, 20 Nov 2026
   S14    proposal simulation report, joint flash-crater yield model (joint_model.py)
   S15    proposal simulation report, bottom-up mass allocation
   S9     proposal simulation report, lunar arrival (v_inf = 0.8 km/s)
-  AT     architecture trade, 2 Dec 2026 (architecture_trade/architecture_trade.md)
-  ER     event-camera response model v3 (event_response.py) and the head tables of heads_detect.py
-  OTE    orbit trade explorer v2 (legacy/orbit_trade_explorer_v2.html)
+  AT     architecture trade, 2 Dec 2026 (architecture_trade at 614f003)
+  ER     event-camera response model v3 (event_response.py) and the head tables of the architecture trade
+  OTE    orbit trade explorer v2 (at 614f003)
 """
 import math
 
@@ -238,7 +238,7 @@ ASSUMPTIONS = [
          note='Derived keeping: a correction removes the orbit-mean eccentricity when it exceeds this value (and keeps the '
               'mean periapsis above h1/2). Above ~1500 km a smaller threshold is cheaper because eccentricity grows '
               'exponentially (Earth-driven Lidov-Kozai growth on a polar orbit).',
-         source='KEEP2 (validation/keeping_study.py)'),
+         source='KEEP2 (propagation study at 614f003)'),
     dict(key='keep_case', group='Propulsion and mass', label='Watch-orbit keeping case',
          value='mean over node orientations', unit='', kind='choice',
          options=['mean over node orientations', 'worst node orientation'], tbr=True,
