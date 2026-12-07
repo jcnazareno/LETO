@@ -12,7 +12,6 @@ payload, delta-v and bus/payload ratio before adding the masses.
 import math
 
 from . import geometry as G
-from . import keeping as KEEP
 from . import parametric_mass as PM
 from . import quickcost as QC
 from .hardware import STAR_TRACKERS, smad_scale
@@ -75,7 +74,9 @@ def spacecraft(kind, dz, a):
         lines = dict(capture=cap, keep_low=keep_low(dz['h2_km'], a) * dz['mission_years'],
                      corrections_disposal=a['dv_corrections_ms'])
     else:
-        keep = KEEP.keep_watch_ms_per_year(dz['h1_km'], a, years=dz['watch_years'])     # derived per altitude (KEEP2)
+        h1 = dz['h1_km']
+        # Low-orbit mascons and a steep high-altitude allowance for Earth perturbations.
+        keep = a['keep_margin'] * max(keep_low(h1, a), 30.0 * (h1 / 10000.0) ** 2.3)
         cap = G.capture_dv(dz['h1_km'], a['v_inf_kms'])
         lines = dict(capture=cap, keep_watch=keep * dz['watch_years'], corrections_disposal=a['dv_corrections_ms'])
     if kind == 'I':

@@ -7,7 +7,7 @@ Order of the stages (each is cached on its own inputs, see cache.py):
   4. yield per sensor case S14 joint model with this design's inputs         (2 s per case, cached)
   5. failure Monte Carlo   20 000 draws, constant failure rate                 (instant)
   6. mass and cost         per spacecraft, summed for C+I; CERs, launch, ops    (instant)
-  7. false triggers        response-model thresholds and moving texture         (6 s, cached; only when needed)
+  7. watch data            daily link budget and false-trigger allowance
 """
 import math
 import time
@@ -18,7 +18,6 @@ from . import assumptions as AS
 from .architectures import ARCHITECTURES
 from .models import capacity as CAP
 from .models import coverage as COV
-from .models import detection as DET
 from .models import geometry as G
 from .models import mass_cost as MC
 from .models import science as SCI
@@ -114,10 +113,9 @@ def gate_row(spec, value, limit):
                 ok=bool(ok), margin=float(margin))
 
 
-def evaluate(design, arch_id, cfg, fidelity='screen', need_ft=None, early_exit=False):
+def evaluate(design, arch_id, cfg, fidelity='screen', early_exit=False):
     """design: dict of variable values. cfg: merged configuration (assumptions.merged).
-    need_ft: callable(partial_result) -> bool deciding whether the (slower) false-trigger stage is run;
-    None runs it always. early_exit: stop before the simulations when a design-only gate (head count,
+    early_exit: stop before the simulations when a design-only gate (head count,
     crater-camera checks, mission length) already fails; used by the optimizer."""
     t0 = time.time()
     arch = ARCHITECTURES[arch_id]
@@ -225,7 +223,7 @@ def evaluate(design, arch_id, cfg, fidelity='screen', need_ft=None, early_exit=F
         sites = r['sites'] * phi * W * a['availability_scale']
         if cam:
             # own: the camera images for Ti; dedicated: the imager images for W - lag (the trade's (2.5 + 0.25) yr)
-            capacity, cap_detail = CAP.capacity(design['h2_km'], img, loc['edge_km'], Ti if own else t_img, a)
+            capacity, cap_detail = CAP.capacity(img, loc['edge_km'], Ti if own else t_img, a)
             cf = min(1.0, capacity / max(sites, 1e-9))
         else:
             capacity = a['ext_sites_max']
@@ -266,27 +264,13 @@ def evaluate(design, arch_id, cfg, fidelity='screen', need_ft=None, early_exit=F
                failures_in_pair_gates=not separate, mo002=mo002, spacecraft=sc,
                spacecraft_list=scs if len(scs) > 1 else None, cost=cost,
                gates=rows, hits=hits, flags=list(arch['flags']))
-    res.update(summarise(rows))
-    # 7. false triggers (lazy) ----------------------------------------------------------------
-    run_ft = need_ft is None or need_ft(res)
-    if run_ft:
-        ft, hit = DET.false_triggers(n_heads, dz['f_number'], v_px)
-        hits['false_triggers'] = hit
-        fl_day = sci['nominal']['flashes'] / max(W * 365.25, 1e-9)
-        trig_day = ft['per_hour'] * 24.0 + fl_day
-        gbit_day = trig_day * a['trigger_packet_mbit'] / 1e3 + a['watch_overhead_gbit_day']
-        cap_day = a['downlink_mbps'] * a['contact_h_per_day'] * 3600.0 * a['link_efficiency'] / 1e3
-        data = dict(false_triggers_per_day=ft['per_hour'] * 24.0, flashes_per_day=fl_day, gbit_per_day=gbit_day,
-                    downlink_gbit_per_day=cap_day, ratio=gbit_day / cap_day)
-        add('DATA', data['ratio'])
-        res['false_triggers'] = ft
-        res['watch_data'] = data
-    else:
-        row = gate_row(spec['DATA'], None, g_on['DATA']['limit'])
-        row.update(on=bool(g_on['DATA']['on']), skipped='not computed: the design already fails another gate or costs '
-                   'more than the best feasible design')
-        rows.append(row)
-        res['false_triggers'] = None
+    fl_day = sci['nominal']['flashes'] / max(W * 365.25, 1e-9)
+    false_day = 24 * a['false_triggers_per_hour']
+    gbit_day = (false_day + fl_day) * a['trigger_packet_mbit'] / 1000 + a['watch_overhead_gbit_day']
+    ratio = gbit_day / a['downlink_gbit_day']
+    add('DATA', ratio)
+    res['watch_data'] = dict(false_triggers_per_day=false_day, flashes_per_day=fl_day, gbit_per_day=gbit_day,
+                             downlink_gbit_per_day=a['downlink_gbit_day'], ratio=ratio)
     res.update(summarise(rows), seconds=time.time() - t0)
     return res
 

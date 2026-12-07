@@ -8,7 +8,7 @@ The explorer searches for the lowest-cost design that passes the active gates fo
 
 ## Run
 
-From this directory, with Python 3.11 or newer and a virtual environment activated:
+From this directory, with Python 3.12 or newer and a virtual environment activated. See the [quickstart](QUICKSTART.md) for platform-specific commands and [CALCULATIONS.md](CALCULATIONS.md) for the complete calculation chain.
 
 ```sh
 python -m pip install -r requirements.txt
@@ -27,10 +27,10 @@ Open http://localhost:8765 for the app. **Download assumptions** exports the cur
 2. Compute dark-surface coverage, flash ranges and MO-002 rate precision. The geometry and Fisher information helpers are in [architecture_trade/coverage_n.py](../architecture_trade/coverage_n.py).
 3. Compute imaging access and capacity. The S14 yield model combines these with detection probability and crater confirmation, accounts for false associations and applies the selected spacecraft survival rule.
 4. Calculate delta-v, power, mass and cost. The mass model is selectable between the workbook options and the S15 allocation. The cost model is selectable between the Arney & Wilhite CERs and NASA QuickCost 5.0.
-5. Apply the science, engineering, reliability and watch-phase data gates. The data gate uses the same event-camera response model to estimate false triggers.
+5. Apply the science, engineering, reliability and watch-phase data gates. The data gate adds the array-wide false-trigger allowance and flash packets to daily housekeeping and compares the total with the usable downlink.
 
-The live model reads the event-camera tables in [architecture_trade/data](../architecture_trade/data) and [validation/data](validation/data), including the low-head-count cases. The latter also contains the numerical watch-orbit keeping table. Input defaults and source references are in [assumptions.py](leto_orbit/assumptions.py) and [sources.py](leto_orbit/sources.py).
+The live model reads the event-camera tables in [architecture_trade/data](../architecture_trade/data) and [validation/data](validation/data), including the low-head-count cases. Own-camera imaging capacity uses the same daily downlink and a daily pointing allocation. Watch-orbit keeping uses the larger of the low-altitude power law and the high-altitude Earth-perturbation allowance. Input defaults and source references are in [assumptions.py](leto_orbit/assumptions.py) and [sources.py](leto_orbit/sources.py).
 
 Stage caches are keyed by inputs and model version. Stored runs in cache/runs/ can be reopened in the app and provide warm starts when enabled. The search uses a Halton screening sample followed by a compass search on the variable grid, so its result is a local optimum.
 
-The original architecture trade report, table generators, validation studies and v2 explorer are available at [commit 614f003](https://github.com/jcnazareno/LETO/tree/614f0037fb5c8866d41fbd6bea2b0f390d122f8c/02_SubSystems/09_MissionAnalysis).
+The original architecture trade report, table generators, validation studies, including the former keeping table, and v2 explorer are available at [commit 614f003](https://github.com/jcnazareno/LETO/tree/614f0037fb5c8866d41fbd6bea2b0f390d122f8c/02_SubSystems/09_MissionAnalysis).

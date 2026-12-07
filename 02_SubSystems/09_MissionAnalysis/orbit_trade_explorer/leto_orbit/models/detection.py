@@ -14,8 +14,6 @@ Validation (study at 614f003): fresh simulations at 10 heads/20 mm, 20 heads/30 
 6 heads/16 mm at f/2 agree with this shortcut within about +-5 % in pair yield (6-60 heads), which is the
 run-to-run noise of the 40-trial tables.
 
-False triggers (watch-phase data gate DATA) are recomputed with the response model's own threshold and texture functions for the
-design's head count, background and nadir pixel drift speed (measured-sensor case, as in the trade).
 """
 import json
 import math
@@ -23,7 +21,7 @@ import threading
 
 import numpy as np
 
-from .. import cache, paths
+from .. import paths
 
 import joint_model as jm            # noqa: E402  (S14 joint model, unchanged)
 import event_response as ER         # noqa: E402
@@ -77,31 +75,3 @@ def p_detect(pop, case, d_km, aperture_mm, f_number, n_heads):
         lnE = pop['x'] + 2 * np.log(3750.0 / d_km) + 2 * math.log(aperture_mm / ap)
         out = out + wt * tab(lnE, pop['lntau'], lnI0)
     return out
-
-
-# ---------------------------------------------------------------- false triggers (gate DATA)
-FT_VERSION = 'er-v3-texture-1'
-FT_LOCK = threading.Lock()
-I0_MEASURED_F1 = 13000.0        # e-/s per pixel at f/1, the measured-sensor operating point of the sensor trade
-
-
-def false_triggers(n_heads, f_number, v_px_s, case='measured'):
-    """False triggers per hour over all heads: assumed null model + moving albedo edges (contrast 2 in 1 % of groups)."""
-    base = BASE_SENSOR[case]
-    sens = dict(ER.SENSORS[base], n_heads=int(n_heads))
-    d = ER.dark_e(sens['dark_fA'])
-    I0 = d + (I0_MEASURED_F1 - d) / f_number**2
-    inputs = dict(sensor=base, n_heads=int(n_heads), I0=round(I0, -1), v=float(f'{v_px_s:.2g}'))
-
-    def run():
-        with FT_LOCK:                      # TEXTURE is a module-level setting of the response model
-            old = ER.TEXTURE['v_px_s']
-            ER.TEXTURE['v_px_s'] = inputs['v']
-            try:
-                thr = ER.thresholds(inputs['I0'], sens, rng=np.random.default_rng(20261203))
-                tc = ER.texture_check(sens, inputs['I0'], thr)
-            finally:
-                ER.TEXTURE['v_px_s'] = old
-        return dict(per_hour=float(tc['ratio2_1pct']), ratio2_10pct=float(tc['ratio2_10pct']))
-    out, hit = cache.cached('false_triggers', FT_VERSION, inputs, run)
-    return dict(out, inputs=inputs), hit

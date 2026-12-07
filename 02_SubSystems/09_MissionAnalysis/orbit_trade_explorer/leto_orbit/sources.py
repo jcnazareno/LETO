@@ -10,9 +10,8 @@ SOURCES = {
            'https://www.iceaaonline.com/wp-content/uploads/2016/10/SS02-ppt-Hunt-Quick-Cost-6.0.pdf',
     'INFL1': 'NIH Office of Budget, GDP Price Index annual and cumulative values 1950-2030 (FY26 table): FY2023 = 154.8 '
              'on FY2004 = 100. https://officeofbudget.od.nih.gov/pdfs/FY26/gbiPrice/',
-    'KEEP2': 'Watch-orbit keeping study (study at 614f003; validation/data/keeping.json): circular polar lunar orbits '
-             '100-30000 km propagated 1-5 yr with J2, J3, C22, Earth third body (6.68 deg) and Sun tide; deadband '
-             'eccentricity control. 5.1 m/s/yr at 3000 km (S2: 0-9). Values above 15000 km indicative only.',
+    'KEEP2': 'Watch-orbit keeping study at 614f003. The screening law approximates its steep high-altitude '
+             'Earth-perturbation trend using 30 m/s/yr at 10000 km and an altitude exponent of 2.3.',
     'LROC': 'M. S. Robinson et al., "Lunar Reconnaissance Orbiter Camera (LROC) Instrument Overview", Space Sci. Rev. 150, '
             '81-124, 2010, doi:10.1007/s11214-010-9634-2: NAC pair images a 5 km swath at 0.5 m from 50 km.',
     'TEL1': 'JPL Iris V2.2 deep-space transponder brochure (Sep 2022): tested information rates up to ~10.9 Mbit/s '

@@ -153,17 +153,12 @@ ASSUMPTIONS = [
     dict(key='sched_factor', group='Crater imaging', label='Scheduling factor', value=0.90, unit='-', kind='number',
          min=0.5, max=1.0, step=0.01, tbr=True, note='Share of accessible sites that the plan actually images (S14 draw 0.80-0.95).',
          source='S14'),
-    dict(key='downlink_mbps', group='Telemetry', label='Downlink rate (both phases)',
-         value=2.0, unit='Mbit/s', kind='number', min=0.05, max=20, step=0.05, tbr=True,
-         note='No LETO link budget yet. Iris-class X-band transponders are tested to ~5-11 Mbit/s information rate; '
-              '2 Mbit/s from lunar orbit to a 34 m DSN dish is a placeholder until the link budget exists.',
-         source='TEL1 (placeholder)'),
-    dict(key='contact_h_per_day', group='Telemetry', label='Ground contact per day', value=4.0,
-         unit='h/day', kind='number', min=0.5, max=24, step=0.5, tbr=True,
-         note='Ground-station allocation during the imaging phase.', source='assumption'),
-    dict(key='link_efficiency', group='Telemetry', label='Share of contact time carrying image data',
-         value=0.8, unit='-', kind='number', min=0.1, max=1.0, step=0.05, tbr=True,
-         note='Leaves room for housekeeping telemetry, acquisition and retransmission.', source='assumption'),
+    dict(key='downlink_gbit_day', group='Telemetry', label='Usable downlink per day', value=23.04,
+         unit='Gbit/day', kind='number', min=0.01, max=2000, step=0.01, tbr=True,
+         note='Baseline: 2 Mbit/s for 4 h/day at 80% efficiency. Used in both phases.', source='assumption'),
+    dict(key='false_triggers_per_hour', group='Telemetry', label='False-trigger allowance for all heads',
+         value=1.0, unit='1/h', kind='number', min=0, max=1000, step=0.1, tbr=True,
+         note='Array-wide budgeting rate based on the MR-005 allocation.', source='SRR MR-005'),
     dict(key='trigger_packet_mbit', group='Telemetry', label='Data per flash trigger (watch phase)', value=1.0,
          unit='Mbit', kind='number', min=0.01, max=100, step=0.01, tbr=True,
          note='Event cut-out around each trigger (real flash or false trigger) sent to ground: e.g. 64 x 64 px over '
@@ -172,28 +167,17 @@ ASSUMPTIONS = [
     dict(key='watch_overhead_gbit_day', group='Telemetry', label='Housekeeping and calibration data (watch phase)',
          value=0.5, unit='Gbit/day', kind='number', min=0, max=20, step=0.1, tbr=True,
          note='Telemetry that is sent regardless of triggers.', source='assumption'),
-    dict(key='image_bits', group='Crater imaging capacity', label='Bits per pixel', value=12.0, unit='bit',
-         kind='number', min=8, max=16, step=1, tbr=True, note='Detector ADC depth.', source='detector data sheets'),
-    dict(key='compression_ratio', group='Crater imaging capacity', label='Lossless compression ratio', value=2.0,
-         unit='-', kind='number', min=1, max=6, step=0.1, tbr=True,
-         note='Typical for CCSDS 121/123 lossless compression of lunar surface images.', source='CCSDS 123'),
+    dict(key='image_bits_per_site_pixel', group='Crater imaging capacity', label='Effective bits per pixel per site',
+         value=6.0, unit='bit', kind='number', min=0.1, max=100, step=0.1, tbr=True,
+         note='Includes compression and repeat images. Baseline: one 12-bit image compressed 2:1.', source='assumption'),
     dict(key='imaging_crop', group='Crater imaging capacity', label='Image product per site',
          value='crop to localisation box', unit='', kind='choice', options=['crop to localisation box', 'full frame'],
-         tbr=True, note='Crop: only a square of side 2 x edge localisation x margin is stored and sent.',
-         source='assumption'),
+         tbr=True, note='Crop: send a square covering the localisation box plus margin.', source='assumption'),
     dict(key='crop_margin', group='Crater imaging capacity', label='Crop margin on the localisation box', value=1.2,
          unit='-', kind='number', min=1.0, max=3.0, step=0.1, tbr=True, note='', source='assumption'),
-    dict(key='images_per_site', group='Crater imaging capacity', label='Images per site', value=1.0, unit='-',
-         kind='number', min=1, max=5, step=1, tbr=True, note='Repeat images (e.g. a second Sun angle) multiply the data.',
-         source='assumption'),
-    dict(key='slew_deg_s', group='Crater imaging capacity', label='Target-to-target slew rate', value=1.0, unit='deg/s',
-         kind='number', min=0.1, max=5, step=0.1, tbr=True,
-         note='Mean slew between targets is taken as the steering allowance.', source='assumption'),
-    dict(key='settle_s', group='Crater imaging capacity', label='Settle time per target', value=10.0, unit='s',
-         kind='number', min=0, max=120, step=1, tbr=True, note='', source='assumption'),
-    dict(key='imaging_duty', group='Crater imaging capacity', label='Share of sunlit time available for imaging',
-         value=0.5, unit='-', kind='number', min=0.05, max=1.0, step=0.05, tbr=True,
-         note='Covers power, thermal and downlink pointing conflicts.', source='assumption'),
+    dict(key='imaging_sites_per_day', group='Crater imaging capacity', label='Pointing capacity per day',
+         value=720.0, unit='sites/day', kind='number', min=1, max=10000, step=1, tbr=True,
+         note='Baseline: 6 usable hours per day at 30 s per site.', source='assumption'),
     dict(key='imager_snr_min', group='Crater imaging', label='Minimum imager SNR at the lowest Sun', value=10.0,
          unit='-', kind='number', min=0, max=50, step=1, tbr=True,
          note='Gate on the radiometric SNR with the exposure limited by 0.5 px smear (OTE radiometry).',
@@ -233,25 +217,13 @@ ASSUMPTIONS = [
     dict(key='v_inf_kms', group='Propulsion and mass', label='Arrival hyperbolic excess speed', value=0.8,
          unit='km/s', kind='number', min=0.3, max=1.2, step=0.05, tbr=True, note='Capture is one impulsive burn at the watch orbit.',
          source='S9'),
-    dict(key='keep_e_max', group='Propulsion and mass', label='Watch-orbit eccentricity threshold for keeping',
-         value=0.05, unit='-', kind='number', min=0.02, max=0.1, step=0.01, tbr=True,
-         note='Derived keeping: a correction removes the orbit-mean eccentricity when it exceeds this value (and keeps the '
-              'mean periapsis above h1/2). Above ~1500 km a smaller threshold is cheaper because eccentricity grows '
-              'exponentially (Earth-driven Lidov-Kozai growth on a polar orbit).',
-         source='KEEP2 (propagation study at 614f003)'),
-    dict(key='keep_case', group='Propulsion and mass', label='Watch-orbit keeping case',
-         value='mean over node orientations', unit='', kind='choice',
-         options=['mean over node orientations', 'worst node orientation'], tbr=True,
-         note='Mean or worst of four initial node orientations relative to the Earth-Moon orbit plane. Worst is up to '
-              '40 % higher above 7000 km.', source='KEEP2'),
     dict(key='keep_margin', group='Propulsion and mass', label='Watch-orbit keeping margin', value=1.0, unit='-',
-         kind='number', min=1.0, max=3.0, step=0.1, tbr=True,
-         note='Multiplies the derived keeping (navigation and burn errors, unmodelled gravity terms, plane drift above '
-              '~7000 km is not controlled).', source='assumption'),
+         kind='number', min=1.0, max=3.0, step=0.1, tbr=True, note='Scales the watch-orbit allowance.',
+         source='KEEP1, KEEP2'),
     dict(key='keep_low_ref_ms', group='Propulsion and mass', label='Low-orbit keeping at the reference altitude',
          value=130.0, unit='m/s per yr', kind='number', min=0, max=500, step=5, tbr=True,
-         note='LRO needed about 11 m/s per month at 50 km mean altitude. Keeping in the imaging orbit = '
-              'max(watch-orbit value, this x (reference altitude / h2)^exponent).', source='KEEP1 (Beckman 2007)'),
+         note='LRO needed about 11 m/s per month at 50 km mean altitude. This anchors the low-altitude power law.',
+         source='KEEP1 (Beckman 2007)'),
     dict(key='keep_low_ref_km', group='Propulsion and mass', label='Low-orbit keeping reference altitude', value=50.0,
          unit='km', kind='number', min=20, max=300, step=5, tbr=False, note='', source='KEEP1'),
     dict(key='keep_low_exp', group='Propulsion and mass', label='Low-orbit keeping altitude exponent', value=0.82,
@@ -332,7 +304,6 @@ CONSTANTS = [
     _c('rad_eband_wm2', 'Crater-camera radiometry', 'Solar irradiance in band', 185.0, 'W/m2', '', 'OTE §4.7'),
     _c('rad_lam_nm', 'Crater-camera radiometry', 'Photon wavelength for the electron count', 550.0, 'nm', '', 'OTE §4.7'),
     _c('rad_smear_px', 'Crater-camera radiometry', 'Allowed smear during exposure', 0.5, 'px', 'Sets the exposure time.', 'OTE §4.7'),
-    _c('sunlit_share', 'Crater imaging capacity', 'Sunlit share of each low orbit', 0.5, '-', 'Agility limit.', 'geometry'),
     _c('proc_kg', 'Mass model details', 'Event-camera processing and bias source', 3.0, 'kg', '', 'S15'),
     _c('dv_corrections_ms', 'Mass model details', 'Corrections and disposal delta-v', 40.0, 'm/s', '', 'S15'),
     _c('dv_margin', 'Mass model details', 'Delta-v margin', 0.10, '-', '', 'S15, ESA'),
@@ -365,7 +336,7 @@ CONSTANTS = [
 FIXED_KEYS = {'emission_max_deg', 'imager_wavelength_nm', 'keep_low_ref_ms', 'keep_low_ref_km', 'keep_low_exp',
               'head_ref_aperture_mm', 'imager_ref_kg', 'imager_ref_aperture_mm', 'power_kg_per_w', 'image_bits',
               'isp_s', 'learning_curve', 'tracker_ref', 'optics_ref_airy_ratio', 'centroid_floor_px',
-              'centroid_cap_px', 'keep_case', 'v_inf_kms', 'head_fixed_kg', 'head_optics_kg', 'alignment_urad',
+              'centroid_cap_px', 'v_inf_kms', 'head_fixed_kg', 'head_optics_kg', 'alignment_urad',
               'sample_seed', 'warm_starts', 'gate_sensor_cases', 'pair_gates_failures'}
 for _d in ASSUMPTIONS:
     _d.setdefault('tier', 'fixed' if _d['key'] in FIXED_KEYS else 'tune')
@@ -431,7 +402,7 @@ GATES = [
          unit='1 sigma', note='Equivalent to about 500 detected flashes.', source='AT §2.2, MR-003 [TBR]'),
     dict(key='DATA', label='Watch-phase data volume / downlink capacity', sense='<=', limit=1.0, on=True, unit='x',
          note='(false triggers per day + detected flashes per day) x data per trigger + housekeeping, against the daily '
-              'downlink. False triggers come from the moving-texture model for this head count and pixel speed. '
+              'downlink. False triggers use an array-wide budget allowance. '
               'Replaces MR-005 (< 1 false trigger per hour).', source='ER, Telemetry assumptions'),
     dict(key='FNUM', label='Optics f-numbers within their limits', sense='<=', limit=1.0, on=True, unit='x',
          note='Largest ratio by which an event-camera or crater-camera f-number limit is exceeded. Only fails when the '
@@ -462,9 +433,15 @@ def merged(cfg):
     """Fill a partial configuration from the UI with defaults (unknown keys are dropped)."""
     base = defaults()
     cfg = cfg or {}
-    for k in base['assumptions']:
-        if k in cfg.get('assumptions', {}):
-            base['assumptions'][k] = cfg['assumptions'][k]
+    supplied = cfg.get('assumptions', {})
+    a = base['assumptions']
+    a.update({k: supplied[k] for k in a.keys() & supplied.keys()})
+    if 'downlink_gbit_day' not in supplied:
+        a['downlink_gbit_day'] = 3.6 * supplied.get('downlink_mbps', 2.0) * supplied.get(
+            'contact_h_per_day', 4.0) * supplied.get('link_efficiency', 0.8)
+    if 'image_bits_per_site_pixel' not in supplied:
+        a['image_bits_per_site_pixel'] = supplied.get('image_bits', 12.0) * supplied.get(
+            'images_per_site', 1.0) / supplied.get('compression_ratio', 2.0)
     for k in base['variables']:
         base['variables'][k].update({kk: vv for kk, vv in cfg.get('variables', {}).get(k, {}).items()
                                      if kk in ('free', 'min', 'max', 'value')})
