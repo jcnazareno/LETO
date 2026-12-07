@@ -33,9 +33,8 @@ from .architectures import ARCHITECTURES
 from .evaluate import evaluate
 from .paths import CACHE
 
-VERSION = 'opt-4'
+VERSION = 'opt-5'
 VSPEC = {v['key']: v for v in AS.VARIABLES}
-REFERENCE = {v['key']: v['value'] for v in AS.VARIABLES}
 PRIMES = [2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43]
 MAX_EVALS = 1200
 SHORTLIST = 5          # screening results re-checked at full resolution
@@ -114,8 +113,7 @@ def rank(r):
 def _worker(args):
     design, arch_id, cfg, fidelity = args
     try:
-        r = evaluate(design, arch_id, cfg, fidelity=fidelity, need_ft=lambda p: p['feasible_known'], early_exit=True)
-        return r
+        return evaluate(design, arch_id, cfg, fidelity=fidelity, early_exit=True)
     except Exception as e:  # noqa: BLE001  (reported in the log, never silently)
         return dict(error=f'{type(e).__name__}: {e}', design=design, arch=arch_id)
 
@@ -123,7 +121,7 @@ def _worker(args):
 def _worker_full(args):
     design, arch_id, cfg, fidelity = args
     try:
-        return evaluate(design, arch_id, cfg, fidelity=fidelity, need_ft=lambda p: True)
+        return evaluate(design, arch_id, cfg, fidelity=fidelity)
     except Exception as e:  # noqa: BLE001
         return dict(error=f'{type(e).__name__}: {e}', design=design, arch=arch_id)
 
@@ -137,9 +135,8 @@ def short(r, keys):
         v = d[k]
         parts.append(f"{k}={v:g}" if isinstance(v, (int, float)) else f"{k}={v}")
     if r.get('screened_out'):
-        return f"skipped simulations: fails {','.join(r['failed'])} | " + ' '.join(
-            f"{k}={r['design'][k]:g}" if isinstance(r['design'][k], (int, float)) else f"{k}={r['design'][k]}" for k in keys)
-    status = 'PASS' if r['feasible'] else ('fails ' + ','.join(r['failed']) + (' (DATA not computed)' if r['unknown'] else ''))
+        return f"skipped simulations: fails {','.join(r['failed'])} | " + ' '.join(parts)
+    status = 'PASS' if r['feasible'] else ('fails ' + ','.join(r['failed']))
     return f"${r['cost']['total']:.1f}M, {r['spacecraft']['wet_kg']:.0f} kg, {status} | " + ' '.join(parts)
 
 
@@ -375,7 +372,7 @@ def mass_sensitivity(res, cfg, fidelity):
         for m in SENS_MODELS:
             c = json.loads(json.dumps(cfg))
             c['assumptions']['mass_model'] = m
-            e = evaluate(d, a, c, fidelity=r['best'].get('fidelity', fidelity), need_ft=lambda p: False)
+            e = evaluate(d, a, c, fidelity=r['best'].get('fidelity', fidelity))
             row[m] = dict(cost=e['cost']['total'], wet_kg=e['spacecraft']['wet_kg'])
         out[a] = row
     return out
