@@ -227,3 +227,20 @@ def test_phased_watchers_add_coverage():
         out, _ = COV.raw(3000, 16, 2, 3, 'along-track', 'screen', n_watch=n)
         assert abs(out['phi_geometric'] / one['phi_geometric'] - n) < 0.01 * n
         assert abs(out['sigma_apex_antapex'] - one['sigma_apex_antapex']) < 0.01
+
+
+def test_constellation_redundancy_and_quickcost_units():
+    """Watchers are 1-out-of-n redundant in REL; QuickCost prices units 2..n at qc_unit_fraction of the CER."""
+    cfg = AS.merged({})
+    p = evaluate(REF, 'A', cfg)['p_survive_each']
+    r2 = evaluate(REF, '2xA', cfg)
+    assert math.isclose(r2['p_survive'], 1 - (1 - p) ** 2)
+    ci = evaluate(REF, '2xC+I', cfg)
+    assert math.isclose(ci['p_survive'], ci['p_survive_each'])        # the single imager limits 'each spacecraft'
+    cfg['assumptions']['cost_model'] = 'NASA QuickCost 5.0'
+    one = evaluate(REF, 'A', cfg, early_exit=True)['cost']['lines']
+    three = evaluate(REF, '3xA', cfg, early_exit=True)['cost']['lines']
+    cer = one['Spacecraft incl. instruments, PM/SE/S&MA (QuickCost CER)']
+    q = math.log(cfg['assumptions']['learning_curve']) / math.log(2)
+    extra = next(v for k, v in three.items() if k.startswith('Spacecraft units 2-3'))
+    assert math.isclose(extra, 0.40 * cer * (2 ** q + 3 ** q))

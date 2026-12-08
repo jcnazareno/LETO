@@ -122,6 +122,7 @@ def evaluate(design, arch_id, cfg, fidelity='screen', early_exit=False):
     cfg = AS.merged(cfg)
     arch = ARCHITECTURES[arch_id]
     a = cfg['assumptions']
+    n_watch = arch['n_watch']
     design, notes = repair(design, arch, a, cfg.get('variables'))
     own = arch['route'] == 'own'
     ded = arch['route'] == 'dedicated'
@@ -186,7 +187,6 @@ def evaluate(design, arch_id, cfg, fidelity='screen', early_exit=False):
         return res
 
     # 2. coverage --------------------------------------------------------------------
-    n_watch = arch['n_watch']
     cov, hit = COV.watched_share(design['h1_km'], design['focal_mm'], design['cols'], design['rows'],
                                  design['orient'], fidelity, n_watch)
     hits['coverage'] = hit
@@ -208,8 +208,12 @@ def evaluate(design, arch_id, cfg, fidelity='screen', early_exit=False):
     separate = a['pair_gates_failures'].startswith('separate')
     hazard = 0.0 if separate else hazard_true
     p_one = math.exp(-hazard_true * M)                 # one spacecraft over the whole mission
-    p_all = p_one ** len(arch['kinds'])
-    p_survive = p_one if (len(arch['kinds']) == 1 or a['rel_two_sc'] == 'each spacecraft') else p_all
+    # Redundancy credit (team decision, 8 Dec 2026): the n identical watchers are one parallel-redundant element that
+    # works while at least one of them works, R = 1 - (1 - p)^n (1-out-of-n); a dedicated imager is a single element.
+    # 'each spacecraft': every element must reach the limit on its own; 'together': elements in series (product).
+    elements = [1.0 - (1.0 - p_one) ** n_watch] + [p_one] * (len(arch['kinds']) - n_watch)
+    p_all = math.prod(elements)
+    p_survive = min(elements) if a['rel_two_sc'] == 'each spacecraft' else p_all
     cases = sensor_cases(a)
     need = sorted(set(cases) | {'nominal'})
     sci = {}

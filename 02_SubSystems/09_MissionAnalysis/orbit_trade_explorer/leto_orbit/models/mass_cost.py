@@ -133,25 +133,31 @@ def cost(sc, dz, a):
 def cost_quickcost(scs, dz, a):
     """NASA QuickCost 5.0 (models/quickcost.py): satellite CER per distinct spacecraft (bus + instruments,
     DDT&E + one unit, incl. PM/SE/S&MA), ground systems 6 % and MO&DA 5 %/yr of that, launch floor as the
-    baseline. Escalated from 2004 $ to 2023 $."""
-    kinds = [s['kind'] for s in scs]
-    if len(set(kinds)) < len(kinds):
-        raise ValueError('QuickCost 5.0 publishes development + one unit as one figure, so identical units cannot '
-                         'be priced on a learning curve: use the Arney & Wilhite CERs for constellations')
+    baseline. Escalated from 2004 $ to 2023 $. Identical spacecraft (constellations): the CER is paid once; each
+    further unit k = 2..n costs qc_unit_fraction x CER x k**p (learning curve, p = ln S / ln 2)."""
     k = a['qc_escalation']
     life = 12.0 * dz['mission_years']
     names = {'A': 'Spacecraft', 'C': 'Watcher', 'I': 'Imager'}
-    lines, inputs = {}, {}
+    p = math.log(a['learning_curve']) / math.log(2)
+    by_kind = {}
     for s in scs:
+        by_kind.setdefault(s['kind'], []).append(s)
+    lines, inputs = {}, {}
+    for kind, group in by_kind.items():
+        s, n = group[0], len(group)
         c04, inp = QC.satellite(s['dry_kg'], life, a)
-        who = names[s['kind']] if len(scs) > 1 else 'Spacecraft'
+        who = names[kind] if len(scs) > 1 else 'Spacecraft'
         lines[who + ' incl. instruments, PM/SE/S&MA (QuickCost CER)'] = k * c04
-        inputs[s['kind']] = inp
+        if n > 1:
+            lines[who + f' units 2-{n} ({a["qc_unit_fraction"]:.0%} of CER, learning curve)'] =                 k * c04 * a['qc_unit_fraction'] * sum(j ** p for j in range(2, n + 1))
+        inputs[kind] = inp
     sat = sum(lines.values())
     lines['Ground systems (6 %)'] = 0.06 * sat
-    for s in scs:
-        key = (names[s['kind']] + ' launch (rideshare floor)') if len(scs) > 1 else 'Launch (rideshare floor)'
-        lines[key] = launch(s['wet_kg'], a)
+    for kind, group in by_kind.items():
+        key = (names[kind] + ' launch (rideshare floor)') if len(scs) > 1 else 'Launch (rideshare floor)'
+        if len(group) > 1:
+            key += f' (x{len(group)})'
+        lines[key] = sum(launch(s['wet_kg'], a) for s in group)
     lines['MO&DA (5 % per year)'] = 0.05 * sat * dz['mission_years']
     return dict(total=sum(lines.values()), lines=lines, model='NASA QuickCost 5.0 (2004 $ x %.3f)' % k, inputs=inputs)
 

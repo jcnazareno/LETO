@@ -11,7 +11,7 @@ the project images the sites.
 
 Constellations (n_watch > 1) follow the architecture trade (architecture_trade.md, sections 2-5, commit 614f003):
 n identical watchers in one polar plane, equally phased; one development per spacecraft design and identical
-units on the learning curve; one launch per spacecraft. nxA: every spacecraft carries a crater camera, lowers
+units on the learning curve; one launch per spacecraft. The watchers are parallel-redundant in the REL gate. nxA: every spacecraft carries a crater camera, lowers
 and images the shared target list. nxC+I: n camera-less watchers and one dedicated imager.
 """
 
@@ -44,7 +44,7 @@ ARCHITECTURES = {
 }
 
 CONSTELLATION_FLAG = ('Constellation: identical spacecraft in one polar plane, equally phased; development paid once, '
-                      'units on the learning curve, one launch each (architecture trade). Not costed under QuickCost.')
+                      'units on the learning curve, one launch each (architecture trade). QuickCost: further units at qc_unit_fraction of the CER.')
 for _n in (2, 3):
     _a = ARCHITECTURES['A']
     ARCHITECTURES[f'{_n}xA'] = dict(
