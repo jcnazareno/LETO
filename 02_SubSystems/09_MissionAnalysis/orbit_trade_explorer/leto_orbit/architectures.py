@@ -7,9 +7,12 @@ team workbook prescribes for split buses (sheet 03, Note 2).
 
 Routes: 'own' = the watcher lowers and images with its own crater camera; 'dedicated' = a second spacecraft
 carries the crater camera in the low orbit from arrival (trade timeline, trade.py); 'ext' = an orbiter outside
-the project images the sites. To add the trade's remaining options (several identical watchers, camera-less
-extra watchers), add an entry here and extend evaluate.py and models.science.failure_mc for the new timeline;
-the optimizer, cache and UI need no change.
+the project images the sites.
+
+Constellations (n_watch > 1) follow the architecture trade (architecture_trade.md, sections 2-5, commit 614f003):
+n identical watchers in one polar plane, equally phased; one development per spacecraft design and identical
+units on the learning curve; one launch per spacecraft. nxA: every spacecraft carries a crater camera, lowers
+and images the shared target list. nxC+I: n camera-less watchers and one dedicated imager.
 """
 
 ARCHITECTURES = {
@@ -39,3 +42,21 @@ ARCHITECTURES = {
         flags=['Two spacecraft: G4 (single-point failure) is still not applied.',
                'WIP: ' + 'Work in progress (Gordon, 3 Dec 2026): REL for C+I checks each spacecraft on its own, so C+I is held to the same survival test as A. This favours C+I, whose chance of having both spacecraft working is lower. Open: both together, failures inside the pair gates, or splitting R = 0.90 between the two spacecraft (about 0.95 each).']),
 }
+
+CONSTELLATION_FLAG = ('Constellation: identical spacecraft in one polar plane, equally phased; development paid once, '
+                      'units on the learning curve, one launch each (architecture trade). Not costed under QuickCost.')
+for _n in (2, 3):
+    _a = ARCHITECTURES['A']
+    ARCHITECTURES[f'{_n}xA'] = dict(
+        _a, id=f'{_n}xA', label=f'{_n}xA: {_n} combined spacecraft',
+        description=f'{_n} identical combined spacecraft, {360 // _n} deg apart in one polar watch orbit. Each '
+                    'watches, then lowers; together they image the shared list of flash sites with their own crater cameras '
+                    f'(trade option {_n}xA).',
+        kinds=['A'] * _n, n_watch=_n, cameras=_n, flags=[CONSTELLATION_FLAG])
+    _c = ARCHITECTURES['C+I']
+    ARCHITECTURES[f'{_n}xC+I'] = dict(
+        _c, id=f'{_n}xC+I', label=f'{_n}xC+I: {_n} watchers + dedicated imager',
+        description=f'{_n} identical watchers, {360 // _n} deg apart in one polar watch orbit for the whole '
+                    'mission, and one dedicated imager in the low orbit from arrival (trade option '
+                    f'{_n}xC+I).',
+        kinds=['C'] * _n + ['I'], n_watch=_n, cameras=1, flags=[CONSTELLATION_FLAG] + _c['flags'])

@@ -134,6 +134,10 @@ def cost_quickcost(scs, dz, a):
     """NASA QuickCost 5.0 (models/quickcost.py): satellite CER per distinct spacecraft (bus + instruments,
     DDT&E + one unit, incl. PM/SE/S&MA), ground systems 6 % and MO&DA 5 %/yr of that, launch floor as the
     baseline. Escalated from 2004 $ to 2023 $."""
+    kinds = [s['kind'] for s in scs]
+    if len(set(kinds)) < len(kinds):
+        raise ValueError('QuickCost 5.0 publishes development + one unit as one figure, so identical units cannot '
+                         'be priced on a learning curve: use the Arney & Wilhite CERs for constellations')
     k = a['qc_escalation']
     life = 12.0 * dz['mission_years']
     names = {'A': 'Spacecraft', 'C': 'Watcher', 'I': 'Imager'}
@@ -153,31 +157,42 @@ def cost_quickcost(scs, dz, a):
 
 
 def cost_arney(sc, dz, a):
-    """$M (2023). One spacecraft, or a list of distinct spacecraft (one unit each; each design pays its own
-    bus development, as duration_cost.cost() does per spacecraft kind; multi-unit learning returns with the
-    constellation follow-up). Operations: share of all development + production cost per mission year."""
+    """$M (2023). One spacecraft, or a list of spacecraft. Each design (spacecraft kind, event-camera payload,
+    crater camera) pays its development once; its n identical flight units cost T1 * sum k**p (learning curve),
+    as duration_cost.cost() of the architecture trade does. Every spacecraft has its own launch. Operations: share
+    of all development + production cost per mission year."""
     scs = sc if isinstance(sc, list) else [sc]
     names = {'A': '', 'C': '', 'I': ''} if len(scs) == 1 else {'A': 'Combined spacecraft ', 'C': 'Watcher ',
                                                                'I': 'Imager '}
+    S = a['learning_curve']
+    unit_label = lambda n: 'flight unit' if n == 1 else f'flight units (x{n})'
+    by_kind = {}
+    for s in scs:
+        by_kind.setdefault(s['kind'], []).append(s)
     lines = {}
     mp = 1 + a['margin_payload']
-    for s in scs:
-        pre = names[s['kind']]
+    n_event = sum(1 for s in scs if s['kind'] != 'I')
+    n_cam = sum(1 for s in scs if s['kind'] in ('A', 'I'))
+    for kind, group in by_kind.items():
+        s, n = group[0], len(group)
+        pre = names[kind]
         bus_m = s['dry_kg'] - mp * s['payload_kg']
         nr, t1 = cer(a, 'bus', bus_m)
         lines[pre + 'bus development (NR)'] = nr
-        lines[pre + 'bus flight unit'] = units(t1, 1, a['learning_curve'])
-        if s['kind'] != 'I':
+        lines[pre + 'bus ' + unit_label(n)] = units(t1, n, S)
+        if kind != 'I':
             nr, t1 = cer(a, 'ins', mp * s['event_payload_kg'])
             lines['Event-camera payload development (NR)'] = nr
-            lines['Event-camera payload flight unit'] = units(t1, 1, a['learning_curve'])
-        if s['kind'] in ('A', 'I'):
+            lines['Event-camera payload ' + unit_label(n_event)] = units(t1, n_event, S)
+        if kind in ('A', 'I'):
             nr, t1 = cer(a, 'ins', mp * s['camera_kg'])
             lines['Crater camera development (NR)'] = nr
-            lines['Crater camera flight unit'] = units(t1, 1, a['learning_curve'])
-    for s in scs:
-        lines[names[s['kind']] + 'launch (rideshare floor)' if len(scs) > 1 else 'Launch (rideshare floor)'] = \
-            launch(s['wet_kg'], a)
+            lines['Crater camera ' + unit_label(n_cam)] = units(t1, n_cam, S)
+    for kind, group in by_kind.items():
+        key = names[kind] + 'launch (rideshare floor)' if len(scs) > 1 else 'Launch (rideshare floor)'
+        if len(group) > 1:
+            key += f' (x{len(group)})'
+        lines[key] = sum(launch(s['wet_kg'], a) for s in group)
     lines = {k[0].upper() + k[1:]: v for k, v in lines.items()}
     hw = sum(v for k, v in lines.items() if 'aunch' not in k)
     lines['Operations'] = a['ops_fraction_per_year'] * hw * dz['mission_years']

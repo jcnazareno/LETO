@@ -32,11 +32,11 @@ ASSUMPTIONS = [
          note='Separate: G1/G2 count pairs for a spacecraft that survives, and gate REL checks the survival probability '
               'over the mission. Inside: as in the trade, failures are drawn in the pair Monte Carlo; with one '
               'spacecraft and R = 0.90 no design can then reach P(>= 40) >= 0.95.', source='AT §2.3; separate gate chosen by the team, 3 Dec 2026'),
-    dict(key='rel_two_sc', group='Reliability and programme', label='Reliability gate with two spacecraft (C+I)',
+    dict(key='rel_two_sc', group='Reliability and programme', label='Reliability gate with several spacecraft (C+I, constellations)',
          value='each spacecraft', unit='', kind='choice', options=['each spacecraft', 'both spacecraft together'], tbr=True,
-         note='Only for C+I with the separate reliability gate. Each spacecraft: REL checks the survival of one spacecraft '
-              'over the mission (the same number as for A). Both together: REL checks that the watcher and the imager '
-              'both survive, the product of the two; with R = 0.90 per spacecraft over 3.5 yr no two-spacecraft design '
+         note='Only for architectures with several spacecraft and the separate reliability gate. Each spacecraft: REL '
+              'checks the survival of one spacecraft over the mission (the same number as for A). Both together: REL '
+              'checks that every spacecraft of the architecture survives, the product over all of them; with R = 0.90 per spacecraft over 3.5 yr no two-spacecraft design '
               'can then pass a 0.90 limit.', source='SYS-001 [TBR]; open question to the team, 3 Dec 2026',
          wip='Work in progress (Gordon, 3 Dec 2026): REL for C+I checks each spacecraft on its own, so C+I is held to the same survival test as A. This favours C+I, whose chance of having both spacecraft working is lower. Open: both together, failures inside the pair gates, or splitting R = 0.90 between the two spacecraft (about 0.95 each).'),
     dict(key='ops_fraction_per_year', group='Reliability and programme', label='Operations cost per year, share of development + production cost (Arney & Wilhite model)',
@@ -47,7 +47,7 @@ ASSUMPTIONS = [
          source='OPS1 (Table 5, 0.11 x DDT&E per yr); OPS2 (MOCET)'),
     dict(key='learning_curve', group='Reliability and programme', label='Learning-curve slope',
          value=0.85, unit='-', kind='number', min=0.8, max=1.0, step=0.01, tbr=False,
-         note='Only matters once several identical spacecraft are built (follow-up work).',
+         note='Unit k of n identical units costs T1 k^p, p = ln S / ln 2 (constellation architectures).',
          source='AT §4.5, Arney & Wilhite'),
     dict(key='launch_factor', group='Reliability and programme', label='Launch price factor on the SSO rideshare floor',
          value=1.0, unit='x', kind='number', min=1, max=5, step=0.5, tbr=True,

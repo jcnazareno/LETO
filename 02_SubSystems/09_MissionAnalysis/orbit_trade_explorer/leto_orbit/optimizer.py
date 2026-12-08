@@ -342,17 +342,69 @@ class Optimizer:
         feas = {a: r for a, r in res.items() if r['best'].get('feasible')}
         winner = min(feas, key=lambda a: feas[a]['best']['cost']['total']) if feas else None
         sens = mass_sensitivity(res, self.cfg, self.fidelity)
+        cons = constellations(res)
         for a, row in sens.items():
             self.emit(kind='note', arch=a, text='Same optimum under the other mass models: ' + '; '.join(
                 f"{m}: ${v['cost']:.1f}M, {v['wet_kg']:.0f} kg" for m, v in row.items()))
         out = dict(run_key=key, version=VERSION, created=time.strftime('%Y-%m-%d %H:%M:%S'), config=self.cfg,
                    fidelity=self.fidelity, elapsed_s=time.time() - t0, winner=winner, architectures=res,
-                   mass_sensitivity=sens,
+                   mass_sensitivity=sens, constellations=cons,
                    cache=cache.summary())
         save_run(out)
+        for line in cons['lines']:
+            self.emit(kind='note', arch=None, text=line)
         self.emit(kind='phase', arch=None, text=('Winner: ' + winner + f" at ${feas[winner]['best']['cost']['total']:.1f}M")
                   if winner else 'No architecture passes every gate under these assumptions.')
         return out
+
+
+# ---------------------------------------------------------------- constellations
+def constellations(res):
+    """Do the multi-watcher architectures beat the best single-watcher one on cost, and how does each family's
+    optimum change from 1x to 2x and 3x? Only feasible optima are compared."""
+    def best(a):
+        b = res[a]['best']
+        return b if b.get('feasible') else None
+    n_of = lambda a: ARCHITECTURES[a]['n_watch']
+    singles = {a: best(a) for a in res if n_of(a) == 1 and best(a)}
+    multis = {a: best(a) for a in res if n_of(a) > 1 and best(a)}
+    cost = lambda b: b['cost']['total']
+    s_best = min(singles, key=lambda a: cost(singles[a])) if singles else None
+    m_best = min(multis, key=lambda a: cost(multis[a])) if multis else None
+    L = []
+    if not [a for a in res if n_of(a) > 1]:
+        return dict(single=s_best, multi=None, beats=None, families={}, lines=[])
+    if s_best is None or m_best is None:
+        L.append('Constellations: no comparison, because ' + ('no single-watcher' if s_best is None else 'no multi-watcher')
+                 + ' architecture passes every gate.')
+        beats = None if s_best is None and m_best is None else (m_best is not None)
+    else:
+        d = cost(multis[m_best]) - cost(singles[s_best])
+        beats = d < 0
+        L.append(f"Constellations: best multi-watcher {m_best} ${cost(multis[m_best]):.1f}M vs best single-watcher "
+                 f"{s_best} ${cost(singles[s_best]):.1f}M: {'cheaper' if beats else 'not cheaper'} "
+                 f"by ${abs(d):.1f}M ({d / cost(singles[s_best]):+.1%}).")
+    fam = {}
+    for base in ('A', 'C+I'):
+        ids = [a for a in (base, f'2x{base}', f'3x{base}') if a in res]
+        if len(ids) < 2:
+            continue
+        fam[base] = {a: (dict(cost=cost(best(a)), wet_kg=best(a)['spacecraft']['wet_kg'], design=best(a)['design'],
+                              binding=best(a).get('binding', [])) if best(a) else None) for a in ids}
+        ref = fam[base].get(base)
+        for a in ids[1:]:
+            r = fam[base][a]
+            if r is None:
+                L.append(f'  {a}: no design passes every gate.')
+                continue
+            head = f"  {a}: ${r['cost']:.1f}M, {r['wet_kg']:.0f} kg"
+            if ref is None:
+                L.append(head + f' ({base} has no passing design).')
+                continue
+            keys = [k for k in ARCHITECTURES[a]['variables'] if r['design'].get(k) != ref['design'].get(k)]
+            ch = ', '.join(f"{k} {ref['design'][k]} -> {r['design'][k]}" for k in keys) or 'same design'
+            L.append(head + f" ({r['cost'] - ref['cost']:+.1f}M vs {base}); changes from {base}: {ch}.")
+    return dict(single=s_best, multi=m_best, beats=beats, families=fam, lines=L)
 
 
 # ---------------------------------------------------------------- explanation
