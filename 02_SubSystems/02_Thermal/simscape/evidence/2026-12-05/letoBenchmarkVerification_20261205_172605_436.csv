@@ -1,3 +1,0 @@
-caseName,conductance_W_K,plate_K,camera_K,plateError_K,cameraError_K,worstResidual_W,endTimeReached,passed,modelNames
-benchmark_G0p50,0.5,364.746138557223,366.746138557221,-3.80850906367414e-12,-5.00222085975111e-12,3.16902060149005e-12,1,1,leto_benchmark_G0p50_20261205_172605_436
-benchmark_G1p00,1,364.746138557226,365.746138557226,0,0,0,1,1,leto_benchmark_G1p00_20261205_172605_436
