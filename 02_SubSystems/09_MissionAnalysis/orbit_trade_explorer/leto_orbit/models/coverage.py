@@ -149,8 +149,16 @@ def raw(h1, focal, cols, rows, orient='along-track', fidelity='screen', n_watch=
 
 
 def watched_share(h1, focal, cols, rows, orient='along-track', fidelity='screen', n_watch=1):
-    """The S1 scale factors come from the one-watcher baseline, so n watchers are scaled in the same units."""
-    out, hit = raw(h1, focal, cols, rows, orient, fidelity, n_watch)
+    """The S1 scale factors come from the one-watcher baseline. n watchers phased in one plane: the one-watcher
+    result times n (architecture trade, section 2.2 and 5.1: their footprints barely overlap, so the exposure map,
+    watched share and band hours multiply by n; the range distribution and the per-flash MO-002 precision are
+    unchanged). Team decision, 8 Dec 2026; the union over all watchers (raw(..., n_watch)) checks it in the tests.
+    This reuses the one-watcher coverage and yield caches."""
+    out, hit = raw(h1, focal, cols, rows, orient, fidelity)
+    if n_watch > 1:
+        out = dict(out, phi_geometric=out['phi_geometric'] * n_watch,
+                   band10_min_h_per_yr={b: h * n_watch for b, h in out['band10_min_h_per_yr'].items()},
+                   worst_band_h_per_yr=out['worst_band_h_per_yr'] * n_watch, n_watch=n_watch)
     base, _ = raw(BASE['h1'], BASE['focal'], BASE['cols'], BASE['rows'], BASE['orient'], fidelity)
     k = PHI_S1 / base['phi_geometric']
     hk = 306.1 / base['worst_band_h_per_yr'] if base['worst_band_h_per_yr'] > 0 else 1.0
