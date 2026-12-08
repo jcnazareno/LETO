@@ -1,0 +1,2 @@
+caseName,endTime_s,expectedEnd_s,endTimeReached,worst,balanceLimit_W,balancePassed,balanceStatus,coolerStatus,coolerElectrical_W,peakHeater_W,heaterEnergy_Wh
+safe_mode_7day_constant_cold_screen,604800,604800,1,NaN,1e-06,NaN,Not evaluated for transient,Not applicable,0,25,4106.43696663951

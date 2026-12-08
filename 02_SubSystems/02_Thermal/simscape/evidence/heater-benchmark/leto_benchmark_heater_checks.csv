@@ -1,0 +1,2 @@
+caseName,endTime_s,expectedEnd_s,endTimeReached,worst,balanceLimit_W,balancePassed,balanceStatus,coolerStatus,coolerElectrical_W,peakHeater_W,heaterEnergy_Wh
+benchmark_heater,10000,10000,1,NaN,1e-06,NaN,Not evaluated for transient,Not applicable,0,25,46.213227961191

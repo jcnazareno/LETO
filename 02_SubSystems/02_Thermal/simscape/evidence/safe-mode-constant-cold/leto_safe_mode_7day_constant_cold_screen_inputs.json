@@ -1,0 +1,176 @@
+{
+  "name": "safe_mode_7day_constant_cold_screen",
+  "description": "Seven-day fixed-load sensitivity for the ConOps safe-mode equipment allocation. Provisional lumped hardware, heat capacities, links, exposure and thermostat settings. No phase history or EPS model. No SYS-006 closure.",
+  "transient": {
+    "stop_time_s": 604800,
+    "initial_T_K": 288.15,
+    "_source": "Seven-day duration from SYS-006 [TBR]. Common initial temperature is a trial seed."
+  },
+  "nodes": [
+    {
+      "id": "bus_radiator",
+      "Q_W": 0,
+      "C_J_per_K": 12000,
+      "surfaces": [
+        {
+          "name": "trial bus radiator",
+          "area_m2": 0.5,
+          "eps_IR": 0.85,
+          "alpha_IR": 0.85,
+          "alpha_s": 0.2,
+          "q_inc_IR_W_per_m2": 0,
+          "q_inc_solar_W_per_m2": 0,
+          "q_inc_albedo_W_per_m2": 0,
+          "T_sink_K": 0,
+          "_source": "PLACEHOLDER constant cold exposure. Area and coating retained from screening."
+        }
+      ],
+      "_comment": "Combined bus and radiator. Trial exposed area and coating retained from screening.",
+      "_source_Q": "PLACEHOLDER fixed heat load.",
+      "_source_C": "PLACEHOLDER thermal capacitance."
+    },
+    {
+      "id": "battery",
+      "Q_W": 1,
+      "C_J_per_K": 2500,
+      "surfaces": [],
+      "_comment": "Discharge-only temperature screen. Electrical storage and cycling are outside this model.",
+      "_source_Q": "PLACEHOLDER fixed heat load.",
+      "_source_C": "PLACEHOLDER thermal capacitance."
+    },
+    {
+      "id": "eps_obdh",
+      "Q_W": 6,
+      "C_J_per_K": 1500,
+      "surfaces": [],
+      "_comment": "Aggregate trial local heat from essential electronics.",
+      "_source_Q": "PLACEHOLDER fixed heat load.",
+      "_source_C": "PLACEHOLDER thermal capacitance."
+    },
+    {
+      "id": "adcs_essential",
+      "Q_W": 3,
+      "C_J_per_K": 1500,
+      "surfaces": [],
+      "_comment": "Aggregate constant heat to represent a trial duty-averaged minimum set.",
+      "_source_Q": "PLACEHOLDER fixed heat load.",
+      "_source_C": "PLACEHOLDER thermal capacitance."
+    },
+    {
+      "id": "telecom_receiver",
+      "Q_W": 1,
+      "C_J_per_K": 700,
+      "surfaces": [],
+      "_comment": "Receive-only trial heat. No transmitter in this screen.",
+      "_source_Q": "PLACEHOLDER fixed heat load.",
+      "_source_C": "PLACEHOLDER thermal capacitance."
+    },
+    {
+      "id": "event_camera_idle",
+      "Q_W": 0,
+      "C_J_per_K": 900,
+      "surfaces": [],
+      "_comment": "Off-state placeholder. Survival limits are open.",
+      "_source_Q": "PLACEHOLDER fixed heat load.",
+      "_source_C": "PLACEHOLDER thermal capacitance."
+    },
+    {
+      "id": "crater_imager_idle",
+      "Q_W": 0,
+      "C_J_per_K": 1000,
+      "surfaces": [],
+      "_comment": "Off-state placeholder for the candidate assembly. Survival limits are open.",
+      "_source_Q": "PLACEHOLDER fixed heat load.",
+      "_source_C": "PLACEHOLDER thermal capacitance."
+    },
+    {
+      "id": "propulsion_valve_proxy",
+      "Q_W": 0,
+      "C_J_per_K": 600,
+      "surfaces": [],
+      "_comment": "Unpowered proxy for heater behaviour. No propellant inventory or valve qualification assumed.",
+      "_source_Q": "PLACEHOLDER fixed heat load.",
+      "_source_C": "PLACEHOLDER thermal capacitance."
+    }
+  ],
+  "conductive_links": [
+    {
+      "a": "battery",
+      "b": "bus_radiator",
+      "G_W_per_K": 0.2,
+      "_source": "PLACEHOLDER effective mounting conductance."
+    },
+    {
+      "a": "eps_obdh",
+      "b": "bus_radiator",
+      "G_W_per_K": 0.8,
+      "_source": "PLACEHOLDER effective mounting conductance."
+    },
+    {
+      "a": "adcs_essential",
+      "b": "bus_radiator",
+      "G_W_per_K": 0.6,
+      "_source": "PLACEHOLDER effective mounting conductance."
+    },
+    {
+      "a": "telecom_receiver",
+      "b": "bus_radiator",
+      "G_W_per_K": 0.4,
+      "_source": "PLACEHOLDER effective mounting conductance."
+    },
+    {
+      "a": "event_camera_idle",
+      "b": "bus_radiator",
+      "G_W_per_K": 0.2,
+      "_source": "PLACEHOLDER effective mounting conductance."
+    },
+    {
+      "a": "crater_imager_idle",
+      "b": "bus_radiator",
+      "G_W_per_K": 0.2,
+      "_source": "PLACEHOLDER effective mounting conductance."
+    },
+    {
+      "a": "propulsion_valve_proxy",
+      "b": "bus_radiator",
+      "G_W_per_K": 0.12,
+      "_source": "PLACEHOLDER effective mounting conductance."
+    }
+  ],
+  "heaters": [
+    {
+      "node": "battery",
+      "rating_W": 15,
+      "T_on_K": 278.15,
+      "T_off_K": 283.15,
+      "_source": "Trial 15 W and +5/+10 \u00b0C thermostat. Uses discharge lower bound as screening context."
+    },
+    {
+      "node": "propulsion_valve_proxy",
+      "rating_W": 10,
+      "T_on_K": 278.15,
+      "T_off_K": 283.15,
+      "_source": "Trial 10 W and +5/+10 \u00b0C illustrative heater. No survival setpoint approved."
+    }
+  ],
+  "temperature_limits": [
+    {
+      "node": "battery",
+      "minimum_C": 0,
+      "maximum_C": 40,
+      "basis": "Candidate VES16 cell discharge range [TBC]. Pack limits and reference point TBD."
+    },
+    {
+      "node": "event_camera_idle",
+      "basis": "Idle survival range TBD."
+    },
+    {
+      "node": "crater_imager_idle",
+      "basis": "Selected assembly survival range TBD."
+    },
+    {
+      "node": "propulsion_valve_proxy",
+      "basis": "Inactive survival limits TBD. Operating valve limits not applied."
+    }
+  ]
+}
