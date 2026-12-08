@@ -6,7 +6,7 @@ clc;
 
 % dv budgets
 dv_cap = 300; %m/s TLI lunar orbit capture (presumably gmat)
-dv_sk = 240; %m/s station keeping
+dv_sk = 240; %m/s station keeping 150/a 100km orbit 10/a 6000km orbit
 
 % Moon and orbital params
 GM_moon = 4902.800066;
@@ -19,7 +19,7 @@ h_orbit_high = 7000; %km
 g0 = 9.81; 
 
 % orbiter parameters
-M_orbiter_dry = 140; %kg
+M_orbiter_dry = 100; %kg
 
 % Orbital energies; assume tli with Hohmann transfer from 250km LEO
 
@@ -74,6 +74,7 @@ thrust = 3.6; %N
 T_spec = thrust/m_thruster; %N/kg
 M_prop = M_orbiter_dry * exp(dv_tot/(g0*isp)) - M_orbiter_dry %kg
 M_orbiter_tot = M_prop + M_orbiter_dry %kg
+M_prop_sys = M_prop + m_thruster
 
 % mass after innitial orbit insersion
 M_orbiter_1 = M_orbiter_tot/(exp(1000*dv_cap_wk/(g0*isp))); %kg
@@ -87,20 +88,22 @@ M_orbiter_3 = M_orbiter_2/(exp(1000*dv_per/(g0*isp))); %kg
 
 % assume T = isp*g0*mdot thus mdot = T/(isp*g0) thus burn duration 
 
-t_burn_ins = (M_orbiter_tot - M_orbiter_1) / (thrust/(g0*isp)) %s
-t_burn_ap = (M_orbiter_1 - M_orbiter_2) / (thrust/(g0*isp)) %s
-t_burn_per = (M_orbiter_2 - M_orbiter_3) / (thrust/(g0*isp)) %s
+t_burn_ins = (M_orbiter_tot - M_orbiter_1) / (thrust/(g0*isp)); %s
+t_burn_ap = (M_orbiter_1 - M_orbiter_2) / (thrust/(g0*isp)); %s
+t_burn_per = (M_orbiter_2 - M_orbiter_3) / (thrust/(g0*isp)); %s
+t_burn_tot = t_burn_per + t_burn_ap + t_burn_ins; %s
+t_burn_tot_frac = t_burn_tot/(2.5*365*24*60*60)
 
 % fractional burn time
 
 T_high = (2*pi*(r_Moon + h_orbit_high))/sqrt(2*(e_high - e_pot_high));
 T_low = (2*pi*(r_Moon + h_orbit_low))/sqrt(2*(e_low - e_pot_low));
-t_frac_ins = t_burn_ins/T_high
-t_frac_ap = t_burn_ap/T_high
-t_frac_per = t_burn_per/T_low
+t_frac_ins = t_burn_ins/T_high;
+t_frac_ap = t_burn_ap/T_high;
+t_frac_per = t_burn_per/T_low;
 
 %residual propellent mass
-M_prop_res = M_orbiter_3 - M_orbiter_dry %kg
+M_prop_res = M_orbiter_3 - M_orbiter_dry; %kg
 
 % dv = g0*isp*ln(m0/m)
 % dv/(g0+isp) = ln(m0/m)
