@@ -114,10 +114,12 @@ def gate_row(spec, value, limit):
 
 
 def evaluate(design, arch_id, cfg, fidelity='screen', early_exit=False):
-    """design: dict of variable values. cfg: merged configuration (assumptions.merged).
+    """Evaluate a design with configuration defaults and legacy inputs resolved locally.
     early_exit: stop before the simulations when a design-only gate (head count,
     crater-camera checks, mission length) already fails; used by the optimizer."""
     t0 = time.time()
+    # A worker can receive a configuration prepared by a server running older code.
+    cfg = AS.merged(cfg)
     arch = ARCHITECTURES[arch_id]
     a = cfg['assumptions']
     design, notes = repair(design, arch, a, cfg.get('variables'))

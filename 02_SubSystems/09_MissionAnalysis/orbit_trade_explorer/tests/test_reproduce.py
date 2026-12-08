@@ -134,6 +134,21 @@ def test_imaging_capacity():
     assert cap == min(d['n_data'], d['n_agility'])
 
 
+def test_worker_evaluates_legacy_imaging_and_link_inputs():
+    from leto_orbit.optimizer import _worker
+
+    cfg = AS.defaults()
+    for key in ('image_bits_per_site_pixel', 'downlink_gbit_day', 'imaging_sites_per_day', 'false_triggers_per_hour'):
+        del cfg['assumptions'][key]
+    cfg['assumptions'].update(image_bits=12, images_per_site=2, compression_ratio=3,
+                              downlink_mbps=5, contact_h_per_day=1, link_efficiency=0.5)
+    result = _worker((REF, 'A', cfg, 'screen'))
+    assert 'error' not in result, result.get('error')
+    assert math.isclose(result['watch_data']['downlink_gbit_per_day'], 9)
+    assert math.isclose(result['science']['nominal']['capacity_detail']['mbit_per_site'],
+                        (2400 * result['localisation']['edge_km'] / result['imager']['gsd_m']) ** 2 * 8 / 1e6)
+
+
 def test_interpolated_bus_is_continuous():
     """Default mass model: bus mass through the three reference missions, no jump at 15 / 30 kg, increasing."""
     from leto_orbit.models import parametric_mass as PM
