@@ -6,7 +6,7 @@ Order of the stages (each is cached on its own inputs, see cache.py):
   3. imaging access        share of sites imageable during the imaging window   (2 s, cached; A and C+I)
   4. yield per sensor case S14 joint model with this design's inputs         (2 s per case, cached)
   5. failure Monte Carlo   20 000 draws, constant failure rate                 (instant)
-  6. mass and cost         per spacecraft, summed for C+I; CERs, launch, ops    (instant)
+  6. mass and cost         per spacecraft, summed over the spacecraft; CERs, launch, ops (instant)
   7. watch data            daily link budget and false-trigger allowance
 """
 import math
@@ -186,8 +186,9 @@ def evaluate(design, arch_id, cfg, fidelity='screen', early_exit=False):
         return res
 
     # 2. coverage --------------------------------------------------------------------
+    n_watch = arch['n_watch']
     cov, hit = COV.watched_share(design['h1_km'], design['focal_mm'], design['cols'], design['rows'],
-                                 design['orient'], fidelity)
+                                 design['orient'], fidelity, n_watch)
     hits['coverage'] = hit
     phi = cov['phi']
     dz['range_edges_km'], dz['range_weights'] = cov['range_edges_km'], cov['range_weights']
@@ -226,12 +227,15 @@ def evaluate(design, arch_id, cfg, fidelity='screen', early_exit=False):
         if cam:
             # own: the camera images for Ti; dedicated: the imager images for W - lag (the trade's (2.5 + 0.25) yr)
             capacity, cap_detail = CAP.capacity(img, loc['edge_km'], Ti if own else t_img, a)
+            # every crater camera has its own downlink and pointing budget (trade: capacity x cameras)
+            capacity *= arch['cameras']
+            cap_detail = dict(cap_detail, capacity=capacity, cameras=arch['cameras'])
             cf = min(1.0, capacity / max(sites, 1e-9))
         else:
             capacity = a['ext_sites_max']
             cap_detail = dict(capacity=capacity, limit='external orbiter allocation (assumption)')
             cf = min(1.0, capacity / max(sites * a['ext_access'], 1e-9))
-        tot = SCI.failure_mc(Y1, phi, W, Ti, hazard, cf, arch['route'])
+        tot = SCI.failure_mc(Y1, phi, W, Ti, hazard, cf, arch['route'], n_watch=n_watch)
         st = SCI.pstats(tot)
         nfl = r['flashes'] * phi * W * a['availability_scale']
         sci[c] = dict(st, flashes=nfl, sites=sites, capacity=capacity, capacity_factor=cf, capacity_detail=cap_detail,
@@ -266,12 +270,13 @@ def evaluate(design, arch_id, cfg, fidelity='screen', early_exit=False):
                failures_in_pair_gates=not separate, mo002=mo002, spacecraft=sc,
                spacecraft_list=scs if len(scs) > 1 else None, cost=cost,
                gates=rows, hits=hits, flags=list(arch['flags']))
-    fl_day = sci['nominal']['flashes'] / max(W * 365.25, 1e-9)
+    # per watcher: each watcher downlinks its own triggers (the flashes split evenly between the watchers)
+    fl_day = sci['nominal']['flashes'] / max(W * 365.25, 1e-9) / n_watch
     false_day = 24 * a['false_triggers_per_hour']
     gbit_day = (false_day + fl_day) * a['trigger_packet_mbit'] / 1000 + a['watch_overhead_gbit_day']
     ratio = gbit_day / a['downlink_gbit_day']
     add('DATA', ratio)
-    res['watch_data'] = dict(false_triggers_per_day=false_day, flashes_per_day=fl_day, gbit_per_day=gbit_day,
+    res['watch_data'] = dict(per_watcher=True, false_triggers_per_day=false_day, flashes_per_day=fl_day, gbit_per_day=gbit_day,
                              downlink_gbit_per_day=a['downlink_gbit_day'], ratio=ratio)
     res.update(summarise(rows), seconds=time.time() - t0)
     return res

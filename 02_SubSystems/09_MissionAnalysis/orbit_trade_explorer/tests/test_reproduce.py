@@ -190,3 +190,40 @@ def test_split_follows_review_rules():
     r = evaluate(dict(REF, watch_years=3.0, imager_aperture_mm=400.0, imager_focal_mm=300.0), 'C+I', pinned,
                  early_exit=True)
     assert r['design']['imager_aperture_mm'] == 400.0 and 'FNUM' in r['failed']
+
+
+def test_constellation_learning_curve_and_one_development():
+    """nxA: one development per design, n flight units on the learning curve, one launch per spacecraft."""
+    from leto_orbit.evaluate import evaluate
+    cfg = AS.merged({})
+    one = evaluate(REF, 'A', cfg, early_exit=True)['cost']['lines']
+    two = evaluate(REF, '2xA', cfg, early_exit=True)['cost']['lines']
+    S = cfg['assumptions']['learning_curve']
+    assert math.isclose(two['Combined spacecraft bus development (NR)'], one['Bus development (NR)'])
+    assert math.isclose(two['Combined spacecraft bus flight units (x2)'],
+                        one['Bus flight unit'] * (1 + 2 ** (math.log(S) / math.log(2))))
+    assert math.isclose(two['Combined spacecraft launch (rideshare floor) (x2)'], 2 * one['Launch (rideshare floor)'])
+
+
+def test_constellation_failure_mc_reduces_to_one_watcher():
+    """n_watch = 1 gives the earlier draws exactly; without failures n watchers give the same total exposure."""
+    import numpy as np
+    from leto_orbit.models import science as SCI
+    Y1 = np.full(SCI.NDRAW, 100.0)
+    for route in ('own', 'dedicated', 'ext'):
+        a = SCI.failure_mc(Y1, 0.1, 2.5, 0.5, 0.03, 1.0, route)
+        b = SCI.failure_mc(Y1, 0.1, 2.5, 0.5, 0.03, 1.0, route, n_watch=1)
+        assert (a == b).all()
+        c = SCI.failure_mc(Y1, 0.2, 2.5, 0.5, 0.0, 1.0, route, n_watch=2)
+        d = SCI.failure_mc(Y1, 0.2, 2.5, 0.5, 0.0, 1.0, route, n_watch=1)
+        assert (c == d).all()
+
+
+def test_phased_watchers_add_coverage():
+    """Trade section 5.1 (W2x6s, W3x6s): watchers phased in one plane multiply the watched share by 2.00 and 3.00
+    and leave the per-flash MO-002 precision unchanged."""
+    one, _ = COV.raw(3000, 16, 2, 3, 'along-track', 'screen')
+    for n in (2, 3):
+        out, _ = COV.raw(3000, 16, 2, 3, 'along-track', 'screen', n_watch=n)
+        assert abs(out['phi_geometric'] / one['phi_geometric'] - n) < 0.01 * n
+        assert abs(out['sigma_apex_antapex'] - one['sigma_apex_antapex']) < 0.01
