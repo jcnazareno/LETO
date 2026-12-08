@@ -10,7 +10,7 @@ carries the crater camera in the low orbit from arrival (trade timeline, trade.p
 the project images the sites.
 
 Constellations (n_watch > 1) follow the architecture trade (architecture_trade.md, sections 2-5, commit 614f003):
-n identical watchers in one polar plane, equally phased; one development per spacecraft design and identical
+n identical watchers in one polar plane, equally phased (coverage = one watcher x n); one development per spacecraft design and identical
 units on the learning curve; one launch per spacecraft. The watchers are parallel-redundant in the REL gate. nxA: every spacecraft carries a crater camera, lowers
 and images the shared target list. nxC+I: n camera-less watchers and one dedicated imager.
 """

@@ -244,3 +244,10 @@ def test_constellation_redundancy_and_quickcost_units():
     q = math.log(cfg['assumptions']['learning_curve']) / math.log(2)
     extra = next(v for k, v in three.items() if k.startswith('Spacecraft units 2-3'))
     assert math.isclose(extra, 0.40 * cer * (2 ** q + 3 ** q))
+
+
+def test_constellation_coverage_is_one_watcher_times_n():
+    one, _ = COV.watched_share(3000, 16, 2, 3, 'along-track', 'screen')
+    three, _ = COV.watched_share(3000, 16, 2, 3, 'along-track', 'screen', n_watch=3)
+    assert math.isclose(three['phi'], 3 * one['phi']) and three['range_weights'] == one['range_weights']
+    assert three['sigma_apex_antapex'] == one['sigma_apex_antapex']
