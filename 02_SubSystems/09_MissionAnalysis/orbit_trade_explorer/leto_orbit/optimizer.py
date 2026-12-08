@@ -506,14 +506,20 @@ def _json_default(o):
 
 def warm_starts(arch_id, keys, cfg):
     """Best designs of this architecture from earlier stored runs, snapped to the current bounds and grid.
-    They are only starting points: each is re-evaluated under the current assumptions."""
+    They are only starting points: each is re-evaluated under the current assumptions.
+    A constellation (2xA, 3xC+I, ...) also starts from the stored optima of its one-watcher family."""
     base = base_design(arch_id, cfg)
     out, seen = [], {dkey(base, keys)}
-    for p in sorted(_rundir().glob('*.json'), key=lambda p: p.stat().st_mtime, reverse=True):
-        try:
-            d = json.loads(p.read_text())['architectures'][arch_id]['best']['design']
-        except (ValueError, KeyError, TypeError):
-            continue
+    family = arch_id.split('x', 1)[1] if ARCHITECTURES[arch_id]['n_watch'] > 1 else None
+    runs = sorted(_rundir().glob('*.json'), key=lambda p: p.stat().st_mtime, reverse=True)
+    designs = []
+    for a in [arch_id] + ([family] if family else []):
+        for p in runs:
+            try:
+                designs.append(json.loads(p.read_text())['architectures'][a]['best']['design'])
+            except (ValueError, KeyError, TypeError):
+                continue
+    for d in designs:
         w = dict(base)
         for k in keys:
             if k in d:
