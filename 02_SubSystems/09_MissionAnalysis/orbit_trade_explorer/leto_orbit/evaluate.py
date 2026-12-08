@@ -7,7 +7,7 @@ Order of the stages (each is cached on its own inputs, see cache.py):
   4. yield per sensor case S14 joint model with this design's inputs         (2 s per case, cached)
   5. failure Monte Carlo   20 000 draws, constant failure rate                 (instant)
   6. mass and cost         per spacecraft, summed for C+I; CERs, launch, ops    (instant)
-  7. false triggers        response-model thresholds and moving texture         (6 s, cached; only when needed)
+  7. watch data            daily link budget and false-trigger allowance
 """
 import math
 import time
@@ -18,7 +18,6 @@ from . import assumptions as AS
 from .architectures import ARCHITECTURES
 from .models import capacity as CAP
 from .models import coverage as COV
-from .models import detection as DET
 from .models import geometry as G
 from .models import mass_cost as MC
 from .models import science as SCI
@@ -114,13 +113,13 @@ def gate_row(spec, value, limit):
                 ok=bool(ok), margin=float(margin))
 
 
-def evaluate(design, arch_id, cfg, fidelity='screen', log=None, need_ft=None, early_exit=False):
-    """design: dict of variable values. cfg: merged configuration (assumptions.merged).
-    need_ft: callable(partial_result) -> bool deciding whether the (slower) false-trigger stage is run;
-    None runs it always. early_exit: stop before the simulations when a design-only gate (head count,
+def evaluate(design, arch_id, cfg, fidelity='screen', early_exit=False):
+    """Evaluate a design with configuration defaults and legacy inputs resolved locally.
+    early_exit: stop before the simulations when a design-only gate (head count,
     crater-camera checks, mission length) already fails; used by the optimizer."""
     t0 = time.time()
-    log = log or (lambda *_: None)
+    # A worker can receive a configuration prepared by a server running older code.
+    cfg = AS.merged(cfg)
     arch = ARCHITECTURES[arch_id]
     a = cfg['assumptions']
     design, notes = repair(design, arch, a, cfg.get('variables'))
@@ -158,8 +157,6 @@ def evaluate(design, arch_id, cfg, fidelity='screen', log=None, need_ft=None, ea
         img['optics_factor'] = max(1.0, math.sqrt(1 + r * r) / math.sqrt(1 + r0 * r0))
         img['gsd_effective_m'] = img['gsd_steer_radial_m'] * img['optics_factor']
         dz['gsd_conf_m'] = max(img['gsd_effective_m'], a['archive_gsd_m'])
-    log(f"geometry: {n_heads} heads at f/{dz['f_number']:.2f}, edge localisation {loc['edge_km']:.3f} km"
-        + (f", crater-camera GSD {img['gsd_m']:.2f} m nadir / {img['gsd_steer_radial_m']:.2f} m at the steering limit, SNR {img['snr']:.1f}" if cam else ''))
     g_on = cfg['gates']
     spec = {g['key']: g for g in AS.GATES}
     rows = []
@@ -178,7 +175,6 @@ def evaluate(design, arch_id, cfg, fidelity='screen', log=None, need_ft=None, ea
     add('FRAME', img['frame_margin'] if cam else a['ext_frame_km'] / (2 * loc['edge_km']))
     pre = summarise(rows)
     if early_exit and pre['failed']:
-        log('design-only gates fail (' + ', '.join(pre['failed']) + '): simulations skipped')
         res = dict(arch=arch_id, design=design, repairs=notes, fidelity=fidelity, n_heads=n_heads, f_number=dz['f_number'],
                    localisation=loc, pixel_speed_px_s=v_px, imager=img, gates=rows, hits={}, flags=list(arch['flags']),
                    screened_out=True)
@@ -195,7 +191,6 @@ def evaluate(design, arch_id, cfg, fidelity='screen', log=None, need_ft=None, ea
     hits['coverage'] = hit
     phi = cov['phi']
     dz['range_edges_km'], dz['range_weights'] = cov['range_edges_km'], cov['range_weights']
-    log(f"coverage ({fidelity}, {'from cache' if hit else 'simulated'}): watched share {phi:.4f}")
 
     # 3. imaging access ------------------------------------------------------------
     if cam:
@@ -204,8 +199,6 @@ def evaluate(design, arch_id, cfg, fidelity='screen', log=None, need_ft=None, ea
         hits['access'] = hit
         dz['access_lat'], dz['access_share'] = lat, share
         acc_area = float(np.sum(share * np.cos(np.radians(lat))) / np.sum(np.cos(np.radians(lat))))
-        log(f"imaging access ({'cache' if hit else 'simulated'}): {acc_area:.1%} of the surface reachable in sunlight "
-            f"within {Ti:.2f} yr")
     else:
         acc_area = None
 
@@ -232,7 +225,7 @@ def evaluate(design, arch_id, cfg, fidelity='screen', log=None, need_ft=None, ea
         sites = r['sites'] * phi * W * a['availability_scale']
         if cam:
             # own: the camera images for Ti; dedicated: the imager images for W - lag (the trade's (2.5 + 0.25) yr)
-            capacity, cap_detail = CAP.capacity(design['h2_km'], img, loc['edge_km'], Ti if own else t_img, a)
+            capacity, cap_detail = CAP.capacity(img, loc['edge_km'], Ti if own else t_img, a)
             cf = min(1.0, capacity / max(sites, 1e-9))
         else:
             capacity = a['ext_sites_max']
@@ -245,13 +238,9 @@ def evaluate(design, arch_id, cfg, fidelity='screen', log=None, need_ft=None, ea
                       pairs_no_failure=float(np.median(Y1) * phi * t_img * cf),
                       contamination=r['contamination'], false_per_true=false_per_true, e50_median_J=r['e50_median_J'],
                       range_median_km=r['range_median_km'], r95_median_km=r['r95_median_km'])
-        log(f"yield, {c} sensor ({'cache' if hit else 'computed'}): median {st['p50']:.0f} pairs, "
-            f"P(>=40) {st['P40']:.3f}, P(>=100) {st['P100']:.3f}, {nfl:.0f} flashes"
-            + f"; imaging capacity {capacity:.0f} sites ({cap_detail['limit']}) for {sites:.0f} selected, "
-              f"factor {cf:.2f}")
 
     # MO-002 precision
-    # MO-002 precision from this design's exposure map (ratemodel.py Fisher information, per flash)
+    # MO-002 precision from this design's exposure map (Fisher information per flash)
     nfl = max(sci['nominal']['flashes'], 1e-9)
     mo002 = dict(pole_equator=cov['sigma_pole_equator'] / math.sqrt(nfl),
                  apex_antapex=cov['sigma_apex_antapex'] / math.sqrt(nfl))
@@ -259,10 +248,6 @@ def evaluate(design, arch_id, cfg, fidelity='screen', log=None, need_ft=None, ea
     # 6. mass and cost --------------------------------------------------------------------
     sc, scs = masses(arch, dz, a)
     cost = MC.cost(scs, dz, a)
-    for s in scs:
-        log(f"mass ({s['kind']}): payload {s['payload_kg']:.1f} kg, delta-v {s['dv_ms']:.0f} m/s, wet {s['wet_kg']:.1f} kg "
-            f"({s['mass_model']})")
-    log(f"mass and cost: wet {sc['wet_kg']:.1f} kg" + (' in total' if len(scs) > 1 else '') + f", cost ${cost['total']:.1f}M")
 
     # science gates -------------------------------------------------------------------------
     add('G1', min(sci[c]['P40'] for c in cases))
@@ -281,29 +266,13 @@ def evaluate(design, arch_id, cfg, fidelity='screen', log=None, need_ft=None, ea
                failures_in_pair_gates=not separate, mo002=mo002, spacecraft=sc,
                spacecraft_list=scs if len(scs) > 1 else None, cost=cost,
                gates=rows, hits=hits, flags=list(arch['flags']))
-    res.update(summarise(rows))
-    # 7. false triggers (lazy) ----------------------------------------------------------------
-    run_ft = need_ft is None or need_ft(res)
-    if run_ft:
-        ft, hit = DET.false_triggers(n_heads, dz['f_number'], v_px)
-        hits['false_triggers'] = hit
-        fl_day = sci['nominal']['flashes'] / max(W * 365.25, 1e-9)
-        trig_day = ft['per_hour'] * 24.0 + fl_day
-        gbit_day = trig_day * a['trigger_packet_mbit'] / 1e3 + a['watch_overhead_gbit_day']
-        cap_day = a['downlink_mbps'] * a['contact_h_per_day'] * 3600.0 * a['link_efficiency'] / 1e3
-        data = dict(false_triggers_per_day=ft['per_hour'] * 24.0, flashes_per_day=fl_day, gbit_per_day=gbit_day,
-                    downlink_gbit_per_day=cap_day, ratio=gbit_day / cap_day)
-        add('DATA', data['ratio'])
-        res['false_triggers'] = ft
-        res['watch_data'] = data
-        log(f"false triggers ({'cache' if hit else 'computed'}): {ft['per_hour']:.2f} per hour over {n_heads} heads "
-            f"at {v_px:.2f} px/s; watch-phase data {gbit_day:.2f} of {cap_day:.1f} Gbit/day")
-    else:
-        row = gate_row(spec['DATA'], None, g_on['DATA']['limit'])
-        row.update(on=bool(g_on['DATA']['on']), skipped='not computed: the design already fails another gate or costs '
-                   'more than the best feasible design')
-        rows.append(row)
-        res['false_triggers'] = None
+    fl_day = sci['nominal']['flashes'] / max(W * 365.25, 1e-9)
+    false_day = 24 * a['false_triggers_per_hour']
+    gbit_day = (false_day + fl_day) * a['trigger_packet_mbit'] / 1000 + a['watch_overhead_gbit_day']
+    ratio = gbit_day / a['downlink_gbit_day']
+    add('DATA', ratio)
+    res['watch_data'] = dict(false_triggers_per_day=false_day, flashes_per_day=fl_day, gbit_per_day=gbit_day,
+                             downlink_gbit_per_day=a['downlink_gbit_day'], ratio=ratio)
     res.update(summarise(rows), seconds=time.time() - t0)
     return res
 

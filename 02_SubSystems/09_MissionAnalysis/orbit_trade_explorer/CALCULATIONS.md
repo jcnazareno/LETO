@@ -1,23 +1,9 @@
 # CALCULATIONS
 
 **LETO Orbit Trade Explorer**  
-Source baseline: [LETO main at b5f34a0][commit], 6 December 2026.
+Live source: the code in this directory. The [earlier revision][commit] provides historical study scripts and data generators.
 
-This calculation reference follows the executable Python and browser entry points from a design vector to the architecture comparison. Sections 1–9 follow one evaluation. Section 10 explains the search. Sections 11–14 trace the saved results and numerical input tables. Code links point to the audited revision. Defaults here are the executable defaults. GitHub renders the LaTeX equations directly in this Markdown file.
-
-## Implementation findings
-
-| Finding | Effect on results |
-| --- | --- |
-| The C+I lag can exceed the mission. The bounds permit $W=0.5$ yr and $T_i=1$ yr. The exposure is clipped to zero, but the capacity receives $W-T_i<0$. The pair exposure is zero, while the reported capacity can be negative. The no-failure summary multiplies the negative time by the negative capacity factor and can report positive pairs even when the Poisson totals are zero. [Timeline and capacity][evalchain], [Poisson mean][failure] | No gate enforces $T_i\le W$. Keep these values in view when reading the capacity and pair summaries. |
-| C+I defaults to the survival probability of one spacecraft. With survival 0.90 each, independent survival of both is about 0.81. [Reliability calculation][evalchain] | Check whether the run uses each-spacecraft or both-together reliability. |
-| An SNR override in `gates.SNR.limit` is bypassed by `imager_snr_min`. FRAME for A and C+I uses nadir footprint, while confirmation uses steered GSD. [Imager and gates][evalpre] | The SNR assumption controls its threshold. FRAME certifies the implemented nadir-footprint test. |
-| DATA uses thresholds adapted to the null and texture model, including disabling a window/group that reaches the count cap. Detection tables retain their original thresholds. C+I budgets watch and imaging data separately against the configured daily link. [Threshold solver][null], [Detection and DATA][detection], [Imaging capacity][capacity] | A DATA pass does not measure the detection loss from updated thresholds or prove that simultaneous data loads fit a shared link. |
-| Coverage uses a hard-coded $65^\circ$ emission limit, while localisation reads `emission_max_deg`. [Coverage constants][covhelpers], [Localisation call][evalpre] | An override can move the localisation edge independently of the watched footprint. |
-| The yield grid evaluates chance associations at nominal $N_{10}$ and unit confirmation ceiling. The outer Monte Carlo varies those factors multiplicatively, with one nominal contamination penalty per sensor. [Science grid][scirate], [Outer draws][failure] | The uncertainty in those factors does not propagate through the chance-association exponent or contamination ratio. |
-| Fine neighbours are diagnostics. An improving fine neighbour does not automatically replace the screen optimum. The explanation and neighbour table still come from screening when full confirmation picks a different design. [Selection][optsearch] | Use `best` and the confirmation rows for full-mode selection. |
-| Optics repair can leave the search grid. A free float with zero-width bounds divides by zero in the fine-neighbour phase. The $+10$ screened-out score does not guarantee that all simulated designs rank ahead of it. [Repair][evalpre], [Search][optsearch] | Keep sampled and evaluated vectors distinct. Pin a variable whose value is fixed. |
-| The optics mass law drops at an aperture ratio of 0.5. The discrete automatic bus model jumps down at its class boundaries. Repeat images increase the data volume, but pointing capacity retains one exposure per site. [Optics mass][hardware], [Workbook model][paramass], [Capacity][capacity] | These behaviours can affect the search near a boundary or change which capacity limit binds. |
+This calculation reference follows the executable Python and browser entry points from a design vector to the architecture comparison. Sections 1–9 follow one evaluation. Section 10 explains the search. Sections 11–14 trace the saved results and numerical input tables. Live code links follow this checkout. Archived generators are linked at their original revision. Defaults here are the executable defaults. GitHub renders the LaTeX equations directly in this Markdown file.## Implementation findings
 
 ## Contents
 
@@ -32,8 +18,8 @@ This calculation reference follows the executable Python and browser entry point
 - [9. Watch telemetry and feasibility gates](#9-watch-telemetry-and-feasibility-gates)
 - [10. Search, ranking and architecture selection](#10-search-ranking-and-architecture-selection)
 - [11. Stored evaluation inputs and displayed outputs](#11-stored-evaluation-inputs-and-displayed-outputs)
-- [12. Event-response calculation behind lookup tables and DATA](#12-event-response-calculation-behind-lookup-tables-and-data)
-- [13. How the watch station-keeping input table is generated](#13-how-the-watch-station-keeping-input-table-is-generated)
+- [12. Archived event-response calculation behind detection tables](#12-archived-event-response-calculation-behind-detection-tables)
+- [13. Archived watch station-keeping propagation](#13-archived-watch-station-keeping-propagation)
 - [14. Checked-in numerical inputs and validation helpers](#14-checked-in-numerical-inputs-and-validation-helpers)
 - [Numerical spot checks](#numerical-spot-checks)
 
@@ -286,28 +272,20 @@ A hit requires $t_{kp}\le D$, $\Delta\lambda\le$ half-width $+10^{-12}$, and $\s
 
 ### 4.2 Data-volume and pointing limits
 
-For imaging duration $T_{\rm cap}=T_i$ (A) or $W-T_i$ (C+I), let $D_{\rm cap}=365.25T_{\rm cap}$ days. For crop margin $m_{\rm crop}=1.2$,
+For imaging duration $T_{\rm cap}=T_i$ (A) or $W-T_i$ (C+I), use $D_{\rm cap}=365.25T_{\rm cap}$ days.
 
 $$
 \begin{aligned}
-\ell_{\rm crop}&=2 L_{\rm edge}\cdot1000m_{\rm crop},\\
-N_{\rm px}&=\begin{cases}\min(n_xn_y,(\ell_{\rm crop}/g_0)^2)&\text{crop mode, default}\\
-n_xn_y&\text{full frame},\end{cases}\\
-B_{\rm site}&=N_{\rm px}b_{\rm px}n_{\rm img}/c_{\rm comp},\\
-B_{\rm day}&=10^6 R_{\rm link,Mbit/s}t_{\rm contact,h/day}\,3600\eta_{\rm link},\\
-N_{\rm data}&=D_{\rm cap}B_{\rm day}/B_{\rm site}.
+\ell_{\rm crop}&=2000L_{\rm edge}m_{\rm crop},\\
+N_{\rm px}&=\begin{cases}\min(n_xn_y,(\ell_{\rm crop}/g_0)^2)&\text{crop mode}\\n_xn_y&\text{full frame},\end{cases}\\
+B_{\rm site,Mbit}&=N_{\rm px}b_{\rm eff}/10^6,\\
+N_{\rm data}&=1000D_{\rm cap}G_{\rm link}/B_{\rm site,Mbit},\\
+N_{\rm pointing}&=D_{\rm cap}S_{\rm pointing,day},\qquad
+N_{\rm cap}=\min(N_{\rm data},N_{\rm pointing}).
 \end{aligned}
 $$
 
-Defaults are 12 bits/px, lossless compression factor 2, one image per site, 2 Mbit/s, 4 h/day and link efficiency 0.8. The pointing estimate and final cap are
-
-$$
-t_{\rm target}=\beta_{\rm deg}/\omega_{\rm slew,deg/s}+t_{\rm settle}+t_{\rm exp},\qquad
-N_{\rm agility}=\frac{D_{\rm cap}\,86400 f_{\rm sunlit} f_{\rm duty}}{t_{\rm target}},\qquad
-N_{\rm cap}=\min(N_{\rm data},N_{\rm agility}).
-$$
-
-Defaults are 1 deg/s, 10 s settle, sunlit share 0.5 and imaging duty 0.5. A tie is labelled data-limited. Further outputs are $N_{\rm px}/10^6$, $B_{\rm site}/10^6$, $B_{\rm day}/10^9$, $B_{\rm day}/B_{\rm site}$ and $T(h_2)/3600$. The period is reporting-only. The capacity uses a continuous count, without a specific target schedule or storage simulation. §6 shows how it limits pair yield. C+ext substitutes 1,000 sites per mission by default. [Capacity equations][capacity], [Input defaults][asmdetail], [Capacity factor][evalchain]
+The defaults are $m_{\rm crop}=1.2$, $b_{\rm eff}=6$ bits per pixel per site, $G_{\rm link}=23.04$ Gbit/day and $S_{\rm pointing,day}=720$ sites/day. Effective bits include compression and repeat images. The pointing allowance represents six usable hours per day at 30 s per site. A tie is labelled data-limited. C+ext substitutes 1,000 sites per mission by default. [Capacity equations][capacity], [Capacity factor][evalchain]
 
 ## 5. Synthetic flash population, detection and crater association
 
@@ -382,7 +360,13 @@ P_{10}(s)=\int_{x_{\rm low}}^{x_{\rm low}+100}b\,e^{-b(x-x_{\rm low})}
 \bar\Phi_{\rm N}\!\left(\frac{\ln10-a_0-\alpha x}{\sigma_{\ln D}}\right)\,dx .
 $$
 
-This is numerical quadrature with interval limit 500 and break point $\ln E_{\rm ref}$. The default whole-Moon normalisation is $N_{10}=184$ craters per year with a 46 yr⁻¹ uncertainty (§6). [Crater normalisation][scinorm]
+The code changes variables to $y=a_0+\alpha x$ and evaluates the integral in closed form. Define $S_{\rm EG}(q;\ell,\sigma,s)=P(\ell+X+Z\ge q)$ for $X\sim\operatorname{Exp}(s)$ and independent $Z\sim\mathcal N(0,\sigma^2)$. The finite interval contribution is
+
+$$
+J(q,\ell,u,\sigma,s)=S_{\rm EG}(q;\ell,\sigma,s)-e^{-s(u-\ell)}S_{\rm EG}(q;u,\sigma,s).
+$$
+
+The second term subtracts the contribution above the upper bound by exponential memorylessness. With $\ell=a_0+\alpha x_{\rm low}$, the code computes $P_{10}=J(\ln10,\ell,\ell+100\alpha,\sigma_{\ln D},s)$. The default whole-Moon rate remains $N_{10}=184$ craters per year with a 46 yr⁻¹ uncertainty (§6). [Crater normalisation][scinorm], [Ex-Gaussian reference](https://doi.org/10.20982/tqmp.04.1.p035)
 
 ### 5.5 True pairs, false pairs, selected sites and flashes
 
@@ -404,7 +388,7 @@ A_{\rm Moon}=3.79\times 10^7\ \mathrm{km^2}.
 \end{aligned}
 $$
 
-The unrelated integral uses a quadrature interval limit of 400. With nominal observing availability $f_{\rm avail}$, localisation fraction $p_{\rm loc}$ and before-image fraction $f_{\rm before}$,
+The same closed form gives $\rho_{\rm u}=N_{10}c_{\max}20^sJ(\ln(kg),\ln0.5,\ln1000,k_w,s)/A_{\rm Moon}$. The factor $20^s$ moves the rate reference from 10 m to 0.5 m. With nominal observing availability $f_{\rm avail}$, localisation fraction $p_{\rm loc}$ and before-image fraction $f_{\rm before}$,
 
 $$
 K=\frac{N_{10}f_{\rm avail}p_{\rm loc}f_{\rm before}}{P_{10}(s)n_{\rm pop}},\qquad
@@ -511,16 +495,14 @@ $$
 \Delta v_{12}=1000\sum_{j=1}^2\left|\sqrt{\mu/r_j}-\sqrt{\mu(2/r_j-1/a_t)}\right|.
 $$
 
-The watch keeping table gives a rate $K_{\rm tab}(h_1,e_{\max},W,\mathrm{case})$. Select the mean or worst initial node, default mean, with $e_{\max}=0.05$. Clamp altitude, eccentricity threshold and duration at their table endpoints. For each relevant table slice interpolate the rate linearly against $\ln h_1$, then linearly against $e_{\max}$, then linearly against duration $W$. The input data also include full-run averages, used by the helper when duration is omitted. Live spacecraft mass always supplies $W$. The propagation that creates the table is in §13. The implemented watch and low-orbit rates are
+Watch-orbit station keeping uses the larger of the low-altitude power law and a high-altitude allowance for Earth perturbations. The imaging orbit uses the low-altitude law.
 
 $$
-\begin{aligned}
-K_{\rm watch}&=m_K\max\!\left(K_{\rm tab},K_{\rm ref}(h_{\rm ref}/\max(h_1,1))^\gamma\right),\\
-K_{\rm low}&=K_{\rm ref}(h_{\rm ref}/h_2)^\gamma .
-\end{aligned}
+K_{\rm low}(h)=K_{\rm ref}(h_{\rm ref}/h)^\gamma,\qquad
+K_{\rm watch}(h_1)=m_K\max\!\left(K_{\rm low}(h_1),30(h_1/10000)^{2.3}\right).
 $$
 
-Defaults are $m_K=1$, $K_{\rm ref}=130$ m/s/yr, $h_{\rm ref}=50$ km, $\gamma=0.82$. The low-orbit line in the spacecraft model uses only this power law. Let $d_c=40$ m/s and $m_v=0.10$ be the default correction/disposal allowance and fractional $\Delta v$ margin.
+Here $h$ is in km and the rates are in m/s/yr. Defaults are $m_K=1$, $K_{\rm ref}=130$ m/s/yr, $h_{\rm ref}=50$ km and $\gamma=0.82$. The two exponents and the high-altitude coefficient are project screening assumptions. Section 13 records the earlier propagation study. The default correction/disposal allowance is $d_c=40$ m/s and the fractional $\Delta v$ margin is $m_v=0.10$.
 
 | Spacecraft kind | Unmargined $\Delta v$ in m/s |
 | --- | --- |
@@ -528,7 +510,7 @@ Defaults are $m_K=1$, $K_{\rm ref}=130$ m/s/yr, $h_{\rm ref}=50$ km, $\gamma=0.8
 | C | $\Delta v_{\rm cap}(h_1)+K_{\rm watch}W+d_c$ |
 | I | $\Delta v_{\rm cap}(h_2)+K_{\rm low}M+d_c$ |
 
-Multiply the sum by $1+m_v$. The margin line is the difference of the total and the original sum. No additional plane-change burn is included. [Orbital manoeuvres][geo], [Keeping interpolator][keeplive], [Spacecraft allocation][mass]
+Multiply the sum by $1+m_v$. The margin line is the difference of the total and the original sum. No additional plane-change burn is included. [Orbital manoeuvres][geo], [Spacecraft allocation][mass]
 
 ### 7.2 Payload and power adjustments
 
@@ -662,26 +644,15 @@ The default escalation is $f_{\rm esc}=1.548$. Ground systems are 6% and MO&DA 5
 
 ### 9.1 False triggers and watch-phase downlink
 
-The evaluator normally calls the false-trigger model with the **measured** sensor, independently of the chosen pair-gate sensor cases. It copies that sensor model and sets its head count to $n_H$. With measured dark current $d=1.1\times10^{-15}/(1.602\times10^{-19})$ electrons/s/pixel, the background input is
+The watch-phase screening allowance is $r_{\rm FT}=1$ false trigger/hour across all heads. The link budget uses one daily usable downlink $G_{\rm link}$ for both calculation paths.
 
 $$
-I_{0,\rm DATA}=\operatorname{round}\big[d+(13000-d)/N_1^2,-1\big].
-$$
-
-The nadir drift speed is quantised to two significant digits using Python's `.2g` format. On a stage-cache miss the model temporarily sets the texture speed to this value and computes the event thresholds with seed 20261203, restores the old speed, and returns all-head false triggers per hour $r_{\rm FT}$ for contrast 2 affecting 1% of pixel groups. The returned 10% result is diagnostic. §12 provides the underlying PMF, threshold, and hourly-rate equations. [Live false-trigger path][detection], [Thresholds][null]
-
-The watch demand and downlink capacity in Gbit/day are
-
-$$
-\begin{aligned}
-F_{\rm day}&=\frac{F_{\rm mission,nominal}}{\max(365.25W,10^{-9})},\\
-G_{\rm demand}&=(24r_{\rm FT}+F_{\rm day})B_{\rm trigger,Mbit}/1000+G_{\rm overhead},\\
-G_{\rm link}&=R_{\rm link,Mbit/s}t_{\rm contact,h/day}\,3600\eta_{\rm link}/1000,\qquad
+F_{\rm day}=\frac{F_{\rm mission,nominal}}{\max(365.25W,10^{-9})},\qquad
+G_{\rm demand}=\frac{(24r_{\rm FT}+F_{\rm day})B_{\rm trigger,Mbit}}{1000}+G_{\rm overhead},\qquad
 \mathrm{DATA}=G_{\rm demand}/G_{\rm link}.
-\end{aligned}
 $$
 
-Default packet size is 1 Mbit and daily overhead 0.5 Gbit. Imaging capacity uses the same link inputs, with bits for its intermediate calculations. DATA does not use particle-check counts, and the 10% texture stress rate does not enter the gate. [Telemetry equations][evalgates], [Defaults][asmdetail]
+Defaults are 1 Mbit per trigger, 0.5 Gbit/day overhead, and 23.04 Gbit/day usable downlink. The latter corresponds to 2 Mbit/s for 4 h/day at 80% efficiency. Legacy configurations convert those inputs to the daily budget and convert image depth, repeats and compression to effective bits per pixel when the new inputs are absent. [Telemetry equations][evalgates], [Defaults][asmdetail]
 
 ### 9.2 Gate values and exact comparisons
 
@@ -718,7 +689,7 @@ $$
 V=\sum_{\rm active,\ failed}\min(10,-m).
 $$
 
-A screen worker skips simulations after an active design-only failure and adds 10 to $V$, while still calculating mass and cost. After the science stages, it runs DATA only if `feasible_known` is true. This predicate does not check the incumbent cost, even though the skipped-stage display mentions cost. The full worker and direct evaluator run DATA regardless of earlier gate outcomes. DATA switched off removes its effect on ranking, but does not by itself bypass the false-trigger computation. [Summaries and lazy evaluation][evalgates], [Worker functions][optrank], [Design-only exit][evalpre]
+A screen worker skips simulations after an active design-only failure and adds 10 to $V$, while still calculating mass and cost. Every fully simulated evaluation calculates DATA. The gate switch controls whether DATA affects ranking. [Gate summaries][evalgates], [Worker functions][optrank], [Design-only exit][evalpre]
 
 ## 10. Search, ranking and architecture selection
 
@@ -768,7 +739,7 @@ Retain the best endpoint of the starts. Form its diagnostic neighbour table at e
 
 If the requested output mode is full, form a deduplicated list from the screen optimum, the five best nonerror and nonscreened-out simulated screening results, and each fine neighbour that passed or has $V<0.05$ without an error. For the five stored screening results, the list takes their repaired result designs. It uses the proposed vectors for the optimum and neighbour entries. Full evaluation reruns the chain with its finer coverage step and always computes DATA. Among full passes, take the least expensive. If none pass, choose the best full result by rank. Screen mode returns the screening optimum. Neither mode searches all grid combinations or certifies a global optimum. [Shortlisting][optbatch], [Confirmation][optsearch]
 
-Among architectures whose chosen `best` passes, the overall winner is the architecture with minimum chosen total cost. No passing architecture yields a null winner. Worker exceptions become error records with type and message. The search uses up to four process workers by default, processing architecture searches in sequence. It copies each selected best design to reprice it using the interpolated, discrete automatic, and S15 mass models. It keeps the cost model, uses the selected design's fidelity and skips DATA on the sensitivity pass. The sensitivity table reports cost and wet mass at that design. It does not feed winner selection. [Architecture winner][optwinner], [Mass sensitivity][optexplain]
+Among architectures whose chosen `best` passes, the overall winner is the architecture with minimum chosen total cost. No passing architecture yields a null winner. Worker exceptions become error records with type and message. The search uses up to four process workers by default, processing architecture searches in sequence. It copies each selected best design to reprice it using the interpolated, discrete automatic, and S15 mass models. It keeps the cost model, uses the selected design's fidelity. The sensitivity table reports cost and wet mass at that design. It does not feed winner selection. [Architecture winner][optwinner], [Mass sensitivity][optexplain]
 
 ## 11. Stored evaluation inputs and displayed outputs
 
@@ -779,17 +750,16 @@ Each scalar-stage key hashes the canonical JSON tuple `[stage, version, inputs]`
 | Coverage, `coverage_n+ranges-2` | $h_1$ to 0.1 km, $f_1$ to 0.01 mm, integer columns/rows, orientation-rotation flag, fidelity |
 | Access, `ote-v2-port-1` | $h_2$ to 0.1 km, steering and Sun bounds to 0.01°, duration to 0.001 day |
 | Yield, `S14-generalised-5` | Sensor and route, $h_1$ to 0.1 km, each range weight to 6 decimals, range edge to 0.01 km, $D_1$ and $N_1$ to 0.001, integer head count, $f_1$ to 0.01 mm, raw centroid/attitude/orbit and centroid limits, GSD to 4 decimals (fixed 0.9 external), access shares to 4 decimals (none external), cut multiplier to 4 decimals, and the S14 constants/scenario object |
-| False triggers, `er-v3-texture-1` | Sensor tag, integer head count, $I_0$ rounded to nearest 10 e⁻/s/px, and drift speed to two significant digits |
 
-The yield calculator uses the rounded values on cache misses and the unrounded fixed absolute-latitude grid for interpolation. The outer Monte Carlo, gate limits and cost are applied outside these stage caches. Coverage's same-fidelity calibration includes a separate lookup of the reference. The reference cache totals can include records from older runs. [Cache implementation][cache], [Coverage][covout], [Access][access], [Yield inputs][scirate], [False trigger inputs][detection]
+The yield calculator uses the rounded values on cache misses and the unrounded fixed absolute-latitude grid for interpolation. The outer Monte Carlo, gate limits and cost are applied outside these stage caches. Coverage's same-fidelity calibration includes a separate lookup of the reference. The reference cache totals can include records from older runs. [Cache implementation][cache], [Coverage][covout], [Access][access], [Yield inputs][scirate]
 
-The run key is the first 16 hex digits of SHA-256 of sorted-key JSON of `[opt-4, fidelity, merged config, sorted architecture IDs, budget, warm starts]`. If it exists the optimizer returns the saved JSON, otherwise it writes the result at completion. Run records contain the chosen best and screen best per architecture, abbreviated full confirmations, evaluation history, neighbour deltas, explanations, bounds, mass-model sensitivities and cache summary. Stage and run keys depend on embedded model-version strings. They do not hash dependency files. [Run key and persistence][optruns], [Stored result][optwinner]
+The run key is the first 16 hex digits of SHA-256 of sorted-key JSON of `[opt-5, fidelity, merged config, sorted architecture IDs, budget, warm starts]`. If it exists the optimizer returns the saved JSON, otherwise it writes the result at completion. Run records contain the chosen best and screen best per architecture, abbreviated full confirmations, evaluation history, neighbour deltas, explanations, bounds, mass-model sensitivities and cache summary. Stage and run keys depend on embedded model-version strings. They do not hash dependency files. [Run key and persistence][optruns], [Stored result][optwinner]
 
 The browser displays the chosen best values, renders binding margins as percentages, and uses the unscaled worst 10° band exposure in the performance card. Cost, mass and $\Delta v$ stacks show only positive finite lines with width $100v_i/\sum_jv_j$ percent. The convergence plot traces running minimum violation until the first feasible screen evaluation and running minimum feasible cost thereafter. For plot size $300\times120$, horizontal coordinates are $40+(n-1)(300-40-36)/\max(1,n_{\max}-1)$ with $n_{\max}\ge2$. For the vertical raster, write $H=120-8-20$. Violation uses $8+H(1-v/v_{\max})$ with $v_{\max}\ge0.01$. Cost uses $8+H[1-(c-c_{\min})/d_c]$, where $d_c=\max(10^{-9},c_{\max}-c_{\min})$ with a replacement denominator of 1 if the spread is zero. These display calculations do not affect optimization. The what-if reports its cost difference from the chosen best. The web API presents nonfinite internal numbers as null. The assumptions buttons export the **current settings** to Markdown or CSV. Markdown also includes variable and gate settings and source descriptions. [Browser formatting and calculations][ui], [Exports][uiexport], [API conversion][server]
 
-## 12. Event-response calculation behind lookup tables and DATA
+## 12. Archived event-response calculation behind detection tables
 
-This section follows the implementation that generates response grids and is called live for DATA. Optimizer science reads $p_{\rm detect}$ from stored tables (§5). It does not simulate each flash's pixel time series or use the raw energy reconstruction diagnostics. [Event response][erpixel], [Grid generator][ergrid], [Detection lookup][detection]
+This section follows the archived implementation that generates the response grids. The live DATA gate uses the budgeting equation in §9. Optimizer science reads $p_{\rm detect}$ from stored tables (§5). It does not simulate each flash's pixel time series or use the raw energy reconstruction diagnostics. [Event response][erpixel], [Grid generator][ergrid], [Detection lookup][detection]
 
 ### 12.1 Electron counts and event generation
 
@@ -909,9 +879,9 @@ Store median $\ln(\widehat E/E)$, its population standard deviation when more th
 
 Optional generator particle checks inject a random log-uniform charge in $[10^2,10^5]$ electrons along a rounded 1–5 px straight track in the patch. They compare clipped/unclipped finite-trigger fractions and calculate an upper-bound hourly rate using $\mathcal F A_{\rm sensor}n_H(3600)f_{\rm event}$ times the sum over windows of $5n_{\rm groups}Q_0(\max(0,m_t-k_{\max}),n)$ with its minimum active pixel count set to zero. $\mathcal F=5$ cm⁻²s⁻¹, $f_{\rm event}=0.05$, $A_{\rm sensor}=1280\cdot720(4.86\times10^{-4})^2$ cm², and $(n_{\rm groups},k_{\max})=(4,3),(9,5)$ for the two group sizes. The single-event charge proxy is $I_0\tau_{\rm cap}(e^{C_{\rm sensor}}-1)$. These outputs are saved for diagnostics and are outside the optimizer's gate path. [Event reconstruction][erevents], [Particle check][erparticle], [Grid diagnostics][ergrid]
 
-## 13. How the watch station-keeping input table is generated
+## 13. Archived watch station-keeping propagation
 
-The live optimizer reads the checked-in table and interpolates §7's rate. This section follows the orbit propagation in `validation/keeping_study.py`, which is run separately to produce the table. [Study source][keepingstudy], [Input table][keepingdata]
+The earlier optimizer interpolated this table. The current optimizer uses the power laws in §7. This section follows the orbit propagation in `validation/keeping_study.py`, which is run separately to produce the table. [Study source][keepingstudy], [Input table][keepingdata]
 
 ### 13.1 Force model
 
@@ -985,10 +955,10 @@ The generator also records uncontrolled fates, maximum mean eccentricities and p
 | [Observed background sample][npz] | Supplies correlated range, earthshine and latitude of the sampled reference observations in §5. Its near/far column is carried but unused. The runtime treats the archive as a fixed numerical input. The identical Git blob also appears in the payload simulator, where it is read for calibration. A generator for the archive was not located in the checked-in Python analysis. [Payload calibration reader][payloadcal] |
 | [Parent response table][ertable] | Supplies the six-head 16 mm and 15-head 25 mm response grids for the three sensor families. The live path reads probabilities and grid coordinates. |
 | [Architecture-trade response data][higherdata] | Supplies the 28- and 60-head entries at 35 and 50 mm. |
-| [Explorer validation data][validdata] | Supplies the 1-, 2- and 4-head entries at 16 mm and the watch station-keeping table. Fresh validation-case response data in the same folder do not enter the main lookup. |
+| [Explorer validation data][validdata] | Supplies the 1-, 2- and 4-head entries at 16 mm used by the live lookup. |
 | [Default parameter and source registry][assumptions], [Reference catalog][sources] | Map configured numbers to the project studies and hardware sources. The formulas above were traced to their executable definitions. |
 
-The dedicated validation generator produces nominal and pessimistic comparisons at $(n_H,D_{\rm mm},N_1)=(10,20,1),(20,30,1),(4,12,1),(6,16,2)$. It uses the grid energies and decays in §12, 40 trials per cell by default, nominal reference backgrounds $(6500,13000,25000,40000)$ and pessimistic $(40000,60000)$. For the $f/2$ geometry, replace each background $I$ by $d+(I-d)/4$ for the relevant dark rate $d$. It uses seed $900+7919(i+1)$ for the sorted comparison case index $i$, plus 50,000 when the trial count is not 40, incrementing after each threshold calculation and after each trial batch. Outputs are validation detection fractions and Wilson intervals. [Validation generator][validation]
+The archived validation generator produces nominal and pessimistic comparisons at $(n_H,D_{\rm mm},N_1)=(10,20,1),(20,30,1),(4,12,1),(6,16,2)$. It uses the grid energies and decays in §12, 40 trials per cell by default, nominal reference backgrounds $(6500,13000,25000,40000)$ and pessimistic $(40000,60000)$. For the $f/2$ geometry, replace each background $I$ by $d+(I-d)/4$ for the relevant dark rate $d$. It uses seed $900+7919(i+1)$ for the sorted comparison case index $i$, plus 50,000 when the trial count is not 40, incrementing after each threshold calculation and after each trial batch. Outputs are validation detection fractions and Wilson intervals. [Validation generator][validation]
 
 The comparison helper is separate from the live optimizer. Its intended comparison uses the table from the fresh runs and the lookup shortcut on the same population. It maps the reference range through the same-altitude emission inversion and forward calculation at 3000 km, uses $I_0=d+\mathrm{es}/N_1^2$ and $x_{\rm tab}=x+2\ln(3750/d_i)$ for the direct table, and uses §5.2 for the shortcut. Its confirmable weighting is $w_i(s_{\rm nom})\Phi_{\rm N}[(y_i-\ln(3.5\cdot0.9))/k_w]$. For any two probability vectors $p_{\rm direct},p_{\rm lookup}$, the flash difference is $(\sum p_{\rm lookup}-\sum p_{\rm direct})/\sum p_{\rm direct}$ and the pair-yield proxy difference replaces each summand by its confirmability-weighted probability. Its $E_{50}$ uses 120 log-energy edges and the geometric midpoint of the first qualifying bin. At this revision, `compare.py` calls `S.population()` without the now-required constants argument. The missing argument blocks the comparison as written. The committed comparison JSON is a saved result. [Comparison code][validationcompare], [Population signature][scipop], [Existing comparisons][validationout]
 
@@ -1016,37 +986,37 @@ These values use the literal direct-evaluation reference design and the default 
 [payloadcal]: https://github.com/jcnazareno/LETO/blob/b5f34a00f5ec612441ec12bba5cbf02fc993e4b2/02_SubSystems/01_Payload/event_stream_simulator/analysis/event_stream_sim/eventsim/calibrate.py#L19-L64
 
 [commit]: https://github.com/jcnazareno/LETO/tree/b5f34a00f5ec612441ec12bba5cbf02fc993e4b2/02_SubSystems/09_MissionAnalysis/orbit_trade_explorer
-[arch]: https://github.com/jcnazareno/LETO/blob/b5f34a00f5ec612441ec12bba5cbf02fc993e4b2/02_SubSystems/09_MissionAnalysis/orbit_trade_explorer/leto_orbit/architectures.py#L15-L41
-[cli]: https://github.com/jcnazareno/LETO/blob/b5f34a00f5ec612441ec12bba5cbf02fc993e4b2/02_SubSystems/09_MissionAnalysis/orbit_trade_explorer/leto_orbit/__main__.py#L46-L86
-[server]: https://github.com/jcnazareno/LETO/blob/b5f34a00f5ec612441ec12bba5cbf02fc993e4b2/02_SubSystems/09_MissionAnalysis/orbit_trade_explorer/leto_orbit/server.py#L33-L149
-[asmmerge]: https://github.com/jcnazareno/LETO/blob/b5f34a00f5ec612441ec12bba5cbf02fc993e4b2/02_SubSystems/09_MissionAnalysis/orbit_trade_explorer/leto_orbit/assumptions.py#L454-L479
-[asmquick]: https://github.com/jcnazareno/LETO/blob/b5f34a00f5ec612441ec12bba5cbf02fc993e4b2/02_SubSystems/09_MissionAnalysis/orbit_trade_explorer/leto_orbit/assumptions.py#L42-L85
-[asmdetail]: https://github.com/jcnazareno/LETO/blob/b5f34a00f5ec612441ec12bba5cbf02fc993e4b2/02_SubSystems/09_MissionAnalysis/orbit_trade_explorer/leto_orbit/assumptions.py#L130-L220
-[asmconstants]: https://github.com/jcnazareno/LETO/blob/b5f34a00f5ec612441ec12bba5cbf02fc993e4b2/02_SubSystems/09_MissionAnalysis/orbit_trade_explorer/leto_orbit/assumptions.py#L307-L335
-[busdefaults]: https://github.com/jcnazareno/LETO/blob/b5f34a00f5ec612441ec12bba5cbf02fc993e4b2/02_SubSystems/09_MissionAnalysis/orbit_trade_explorer/leto_orbit/assumptions.py#L336-L361
-[variables]: https://github.com/jcnazareno/LETO/blob/b5f34a00f5ec612441ec12bba5cbf02fc993e4b2/02_SubSystems/09_MissionAnalysis/orbit_trade_explorer/leto_orbit/assumptions.py#L374-L418
-[gates]: https://github.com/jcnazareno/LETO/blob/b5f34a00f5ec612441ec12bba5cbf02fc993e4b2/02_SubSystems/09_MissionAnalysis/orbit_trade_explorer/leto_orbit/assumptions.py#L420-L451
-[assumptions]: https://github.com/jcnazareno/LETO/blob/b5f34a00f5ec612441ec12bba5cbf02fc993e4b2/02_SubSystems/09_MissionAnalysis/orbit_trade_explorer/leto_orbit/assumptions.py
-[sources]: https://github.com/jcnazareno/LETO/blob/b5f34a00f5ec612441ec12bba5cbf02fc993e4b2/02_SubSystems/09_MissionAnalysis/orbit_trade_explorer/leto_orbit/sources.py
-[evalpre]: https://github.com/jcnazareno/LETO/blob/b5f34a00f5ec612441ec12bba5cbf02fc993e4b2/02_SubSystems/09_MissionAnalysis/orbit_trade_explorer/leto_orbit/evaluate.py#L27-L190
-[evalchain]: https://github.com/jcnazareno/LETO/blob/b5f34a00f5ec612441ec12bba5cbf02fc993e4b2/02_SubSystems/09_MissionAnalysis/orbit_trade_explorer/leto_orbit/evaluate.py#L192-L251
-[evalgates]: https://github.com/jcnazareno/LETO/blob/b5f34a00f5ec612441ec12bba5cbf02fc993e4b2/02_SubSystems/09_MissionAnalysis/orbit_trade_explorer/leto_orbit/evaluate.py#L253-L318
-[geo]: https://github.com/jcnazareno/LETO/blob/b5f34a00f5ec612441ec12bba5cbf02fc993e4b2/02_SubSystems/09_MissionAnalysis/orbit_trade_explorer/leto_orbit/models/geometry.py#L13-L89
-[imager]: https://github.com/jcnazareno/LETO/blob/b5f34a00f5ec612441ec12bba5cbf02fc993e4b2/02_SubSystems/09_MissionAnalysis/orbit_trade_explorer/leto_orbit/models/geometry.py#L93-L126
-[access]: https://github.com/jcnazareno/LETO/blob/b5f34a00f5ec612441ec12bba5cbf02fc993e4b2/02_SubSystems/09_MissionAnalysis/orbit_trade_explorer/leto_orbit/models/geometry.py#L130-L183
-[covhelpers]: https://github.com/jcnazareno/LETO/blob/b5f34a00f5ec612441ec12bba5cbf02fc993e4b2/02_SubSystems/09_MissionAnalysis/architecture_trade/coverage_n.py#L25-L71
-[bands]: https://github.com/jcnazareno/LETO/blob/b5f34a00f5ec612441ec12bba5cbf02fc993e4b2/02_SubSystems/09_MissionAnalysis/architecture_trade/bands.py#L18-L27
-[fish]: https://github.com/jcnazareno/LETO/blob/b5f34a00f5ec612441ec12bba5cbf02fc993e4b2/02_SubSystems/09_MissionAnalysis/architecture_trade/ratemodel.py#L44-L64
-[coverage]: https://github.com/jcnazareno/LETO/blob/b5f34a00f5ec612441ec12bba5cbf02fc993e4b2/02_SubSystems/09_MissionAnalysis/orbit_trade_explorer/leto_orbit/models/coverage.py#L24-L102
-[covout]: https://github.com/jcnazareno/LETO/blob/b5f34a00f5ec612441ec12bba5cbf02fc993e4b2/02_SubSystems/09_MissionAnalysis/orbit_trade_explorer/leto_orbit/models/coverage.py#L105-L156
-[capacity]: https://github.com/jcnazareno/LETO/blob/b5f34a00f5ec612441ec12bba5cbf02fc993e4b2/02_SubSystems/09_MissionAnalysis/orbit_trade_explorer/leto_orbit/models/capacity.py#L22-L52
-[detection]: https://github.com/jcnazareno/LETO/blob/b5f34a00f5ec612441ec12bba5cbf02fc993e4b2/02_SubSystems/09_MissionAnalysis/orbit_trade_explorer/leto_orbit/models/detection.py#L33-L110
-[hardware]: https://github.com/jcnazareno/LETO/blob/b5f34a00f5ec612441ec12bba5cbf02fc993e4b2/02_SubSystems/09_MissionAnalysis/orbit_trade_explorer/leto_orbit/models/hardware.py#L8-L55
-[scipop]: https://github.com/jcnazareno/LETO/blob/b5f34a00f5ec612441ec12bba5cbf02fc993e4b2/02_SubSystems/09_MissionAnalysis/orbit_trade_explorer/leto_orbit/models/science.py#L39-L76
-[scinorm]: https://github.com/jcnazareno/LETO/blob/b5f34a00f5ec612441ec12bba5cbf02fc993e4b2/02_SubSystems/09_MissionAnalysis/orbit_trade_explorer/leto_orbit/models/science.py#L79-L109
-[scirate]: https://github.com/jcnazareno/LETO/blob/b5f34a00f5ec612441ec12bba5cbf02fc993e4b2/02_SubSystems/09_MissionAnalysis/orbit_trade_explorer/leto_orbit/models/science.py#L112-L157
-[rangemap]: https://github.com/jcnazareno/LETO/blob/b5f34a00f5ec612441ec12bba5cbf02fc993e4b2/02_SubSystems/09_MissionAnalysis/orbit_trade_explorer/leto_orbit/models/science.py#L160-L183
-[failure]: https://github.com/jcnazareno/LETO/blob/b5f34a00f5ec612441ec12bba5cbf02fc993e4b2/02_SubSystems/09_MissionAnalysis/orbit_trade_explorer/leto_orbit/models/science.py#L186-L226
+[arch]: leto_orbit/architectures.py
+[cli]: leto_orbit/__main__.py
+[server]: leto_orbit/server.py
+[asmmerge]: leto_orbit/assumptions.py
+[asmquick]: leto_orbit/assumptions.py
+[asmdetail]: leto_orbit/assumptions.py
+[asmconstants]: leto_orbit/assumptions.py
+[busdefaults]: leto_orbit/assumptions.py
+[variables]: leto_orbit/assumptions.py
+[gates]: leto_orbit/assumptions.py
+[assumptions]: leto_orbit/assumptions.py
+[sources]: leto_orbit/sources.py
+[evalpre]: leto_orbit/evaluate.py
+[evalchain]: leto_orbit/evaluate.py
+[evalgates]: leto_orbit/evaluate.py
+[geo]: leto_orbit/models/geometry.py
+[imager]: leto_orbit/models/geometry.py
+[access]: leto_orbit/models/geometry.py
+[covhelpers]: ../architecture_trade/coverage_n.py
+[bands]: ../architecture_trade/coverage_n.py
+[fish]: ../architecture_trade/coverage_n.py
+[coverage]: leto_orbit/models/coverage.py
+[covout]: leto_orbit/models/coverage.py
+[capacity]: leto_orbit/models/capacity.py
+[detection]: leto_orbit/models/detection.py
+[hardware]: leto_orbit/models/hardware.py
+[scipop]: leto_orbit/models/science.py
+[scinorm]: leto_orbit/models/science.py
+[scirate]: leto_orbit/models/science.py
+[rangemap]: leto_orbit/models/science.py
+[failure]: leto_orbit/models/science.py
 [jointconst]: https://github.com/jcnazareno/LETO/blob/b5f34a00f5ec612441ec12bba5cbf02fc993e4b2/02_SubSystems/09_MissionAnalysis/supporting_studies/analysis/flash_crater_models/joint_model.py#L41-L52
 [dettable]: https://github.com/jcnazareno/LETO/blob/b5f34a00f5ec612441ec12bba5cbf02fc993e4b2/02_SubSystems/09_MissionAnalysis/supporting_studies/analysis/flash_crater_models/joint_model.py#L60-L110
 [tri]: https://github.com/jcnazareno/LETO/blob/b5f34a00f5ec612441ec12bba5cbf02fc993e4b2/02_SubSystems/09_MissionAnalysis/supporting_studies/analysis/flash_crater_models/joint_model.py#L201-L209
@@ -1061,7 +1031,7 @@ These values use the literal direct-evaluation reference design and the default 
 [ertable]: https://github.com/jcnazareno/LETO/blob/b5f34a00f5ec612441ec12bba5cbf02fc993e4b2/02_SubSystems/09_MissionAnalysis/supporting_studies/data/flash_crater_models/event_response.json
 [npz]: https://github.com/jcnazareno/LETO/blob/b5f34a00f5ec612441ec12bba5cbf02fc993e4b2/02_SubSystems/09_MissionAnalysis/supporting_studies/data/flash_crater_models/observed_background_samples.npz
 [highheads]: https://github.com/jcnazareno/LETO/blob/b5f34a00f5ec612441ec12bba5cbf02fc993e4b2/02_SubSystems/09_MissionAnalysis/architecture_trade/heads_detect.py#L15-L35
-[higherdata]: https://github.com/jcnazareno/LETO/tree/b5f34a00f5ec612441ec12bba5cbf02fc993e4b2/02_SubSystems/09_MissionAnalysis/architecture_trade/data
+[higherdata]: ../architecture_trade/data
 [lowheads]: https://github.com/jcnazareno/LETO/blob/b5f34a00f5ec612441ec12bba5cbf02fc993e4b2/02_SubSystems/09_MissionAnalysis/orbit_trade_explorer/validation/heads_lowcount.py#L19-L42
 [keepingstudy]: https://github.com/jcnazareno/LETO/blob/b5f34a00f5ec612441ec12bba5cbf02fc993e4b2/02_SubSystems/09_MissionAnalysis/orbit_trade_explorer/validation/keeping_study.py
 [keepingforces]: https://github.com/jcnazareno/LETO/blob/b5f34a00f5ec612441ec12bba5cbf02fc993e4b2/02_SubSystems/09_MissionAnalysis/orbit_trade_explorer/validation/keeping_study.py#L48-L112
@@ -1071,22 +1041,22 @@ These values use the literal direct-evaluation reference design and the default 
 [validation]: https://github.com/jcnazareno/LETO/blob/b5f34a00f5ec612441ec12bba5cbf02fc993e4b2/02_SubSystems/09_MissionAnalysis/orbit_trade_explorer/validation/detect_validation.py#L33-L77
 [validationcompare]: https://github.com/jcnazareno/LETO/blob/b5f34a00f5ec612441ec12bba5cbf02fc993e4b2/02_SubSystems/09_MissionAnalysis/orbit_trade_explorer/validation/compare.py#L28-L63
 [validationout]: https://github.com/jcnazareno/LETO/blob/b5f34a00f5ec612441ec12bba5cbf02fc993e4b2/02_SubSystems/09_MissionAnalysis/orbit_trade_explorer/validation/data/compare.json
-[validdata]: https://github.com/jcnazareno/LETO/tree/b5f34a00f5ec612441ec12bba5cbf02fc993e4b2/02_SubSystems/09_MissionAnalysis/orbit_trade_explorer/validation/data
-[tests]: https://github.com/jcnazareno/LETO/blob/b5f34a00f5ec612441ec12bba5cbf02fc993e4b2/02_SubSystems/09_MissionAnalysis/orbit_trade_explorer/tests/test_reproduce.py
+[validdata]: validation/data
+[tests]: tests/test_reproduce.py
 [keeplive]: https://github.com/jcnazareno/LETO/blob/b5f34a00f5ec612441ec12bba5cbf02fc993e4b2/02_SubSystems/09_MissionAnalysis/orbit_trade_explorer/leto_orbit/models/keeping.py#L28-L79
-[mass]: https://github.com/jcnazareno/LETO/blob/b5f34a00f5ec612441ec12bba5cbf02fc993e4b2/02_SubSystems/09_MissionAnalysis/orbit_trade_explorer/leto_orbit/models/mass_cost.py#L27-L123
-[paramass]: https://github.com/jcnazareno/LETO/blob/b5f34a00f5ec612441ec12bba5cbf02fc993e4b2/02_SubSystems/09_MissionAnalysis/orbit_trade_explorer/leto_orbit/models/parametric_mass.py#L22-L95
-[massaggregate]: https://github.com/jcnazareno/LETO/blob/b5f34a00f5ec612441ec12bba5cbf02fc993e4b2/02_SubSystems/09_MissionAnalysis/orbit_trade_explorer/leto_orbit/models/mass_cost.py#L187-L202
-[quickcost]: https://github.com/jcnazareno/LETO/blob/b5f34a00f5ec612441ec12bba5cbf02fc993e4b2/02_SubSystems/09_MissionAnalysis/orbit_trade_explorer/leto_orbit/models/quickcost.py#L26-L43
-[cost]: https://github.com/jcnazareno/LETO/blob/b5f34a00f5ec612441ec12bba5cbf02fc993e4b2/02_SubSystems/09_MissionAnalysis/orbit_trade_explorer/leto_orbit/models/mass_cost.py#L126-L184
-[busI]: https://github.com/jcnazareno/LETO/blob/b5f34a00f5ec612441ec12bba5cbf02fc993e4b2/02_SubSystems/09_MissionAnalysis/architecture_trade/yields.py#L53-L57
-[learning]: https://github.com/jcnazareno/LETO/blob/b5f34a00f5ec612441ec12bba5cbf02fc993e4b2/02_SubSystems/09_MissionAnalysis/architecture_trade/duration_cost.py#L47-L49
-[optrank]: https://github.com/jcnazareno/LETO/blob/b5f34a00f5ec612441ec12bba5cbf02fc993e4b2/02_SubSystems/09_MissionAnalysis/orbit_trade_explorer/leto_orbit/optimizer.py#L36-L128
-[optbatch]: https://github.com/jcnazareno/LETO/blob/b5f34a00f5ec612441ec12bba5cbf02fc993e4b2/02_SubSystems/09_MissionAnalysis/orbit_trade_explorer/leto_orbit/optimizer.py#L146-L216
-[optsearch]: https://github.com/jcnazareno/LETO/blob/b5f34a00f5ec612441ec12bba5cbf02fc993e4b2/02_SubSystems/09_MissionAnalysis/orbit_trade_explorer/leto_orbit/optimizer.py#L218-L320
-[optwinner]: https://github.com/jcnazareno/LETO/blob/b5f34a00f5ec612441ec12bba5cbf02fc993e4b2/02_SubSystems/09_MissionAnalysis/orbit_trade_explorer/leto_orbit/optimizer.py#L322-L358
-[optexplain]: https://github.com/jcnazareno/LETO/blob/b5f34a00f5ec612441ec12bba5cbf02fc993e4b2/02_SubSystems/09_MissionAnalysis/orbit_trade_explorer/leto_orbit/optimizer.py#L365-L427
-[optruns]: https://github.com/jcnazareno/LETO/blob/b5f34a00f5ec612441ec12bba5cbf02fc993e4b2/02_SubSystems/09_MissionAnalysis/orbit_trade_explorer/leto_orbit/optimizer.py#L430-L495
-[cache]: https://github.com/jcnazareno/LETO/blob/b5f34a00f5ec612441ec12bba5cbf02fc993e4b2/02_SubSystems/09_MissionAnalysis/orbit_trade_explorer/leto_orbit/cache.py#L15-L98
-[ui]: https://github.com/jcnazareno/LETO/blob/b5f34a00f5ec612441ec12bba5cbf02fc993e4b2/02_SubSystems/09_MissionAnalysis/orbit_trade_explorer/orbit_trade_explorer.html#L329-L466
-[uiexport]: https://github.com/jcnazareno/LETO/blob/b5f34a00f5ec612441ec12bba5cbf02fc993e4b2/02_SubSystems/09_MissionAnalysis/orbit_trade_explorer/orbit_trade_explorer.html#L254-L275
+[mass]: leto_orbit/models/mass_cost.py
+[paramass]: leto_orbit/models/parametric_mass.py
+[massaggregate]: leto_orbit/models/mass_cost.py
+[quickcost]: leto_orbit/models/quickcost.py
+[cost]: leto_orbit/models/mass_cost.py
+[busI]: leto_orbit/models/mass_cost.py
+[learning]: leto_orbit/models/mass_cost.py
+[optrank]: leto_orbit/optimizer.py
+[optbatch]: leto_orbit/optimizer.py
+[optsearch]: leto_orbit/optimizer.py
+[optwinner]: leto_orbit/optimizer.py
+[optexplain]: leto_orbit/optimizer.py
+[optruns]: leto_orbit/optimizer.py
+[cache]: leto_orbit/cache.py
+[ui]: orbit_trade_explorer.html
+[uiexport]: orbit_trade_explorer.html

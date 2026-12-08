@@ -5,21 +5,19 @@ orbit, Sun, mosaic, emission-angle limit, night condition and Sun exclusion; its
 are imported. One thing is added in the time loop: for every watched point and time step the range from the
 spacecraft is recorded, so that
   * the yield model gets this design's distribution of flash ranges (instead of the 3000 km sample of S14), and
-  * the MO-002 rate-model precision is computed from this design's own exposure map (ratemodel.py's Fisher
+  * the MO-002 rate-model precision is computed from this design's own exposure map (Fisher
     information, per_flash_sigmas(), imported unchanged).
-The surface grid is bands.py's area-weighted band grid (6 x 48 points per 10 deg band, 5184 points), which is the
-grid ratemodel.py uses. Two fidelities: 'screen' (time step 3600 s) and 'full' (coverage_n's own step).
+The trade's area-weighted grid has 6 x 48 points per 10 deg band (5184 points).
+Screening uses a 3600 s step; full fidelity uses the trade's step.
 The watched share is scaled to the S1 value of the baseline exactly as the trade does (phi x 0.0639 / phi_base).
 """
 import math
 
 import numpy as np
 
-from .. import cache, paths  # noqa: F401  (paths puts the trade folders on sys.path)
+from .. import cache
 
-import coverage_n as C          # noqa: E402  architecture_trade/coverage_n.py
-import bands as B               # noqa: E402
-import ratemodel as RM          # noqa: E402
+import coverage_n as C  # shared trade geometry and rate model
 
 VERSION = 'coverage_n+ranges-2'
 DT = {'screen': 3600.0, 'full': None}
@@ -34,7 +32,7 @@ def run_coverage(alt_km, focal_mm, cols, rows, rot90=False, dt=None, days=365.25
     period = 2 * math.pi / n
     dt = dt or min(600.0, period / 60)
     nt = int(round(days * 86400 / dt))
-    pts, _ = B.band_grid()
+    pts, _ = C.band_grid()
     lat_e = np.floor(np.clip(np.degrees(pts[:, 0]), -89.999, 89.999) / 10) * 10
     area = (np.sin(np.radians(lat_e + 10)) - np.sin(np.radians(lat_e))) / 288.0
     area = area / area.sum()
@@ -112,14 +110,14 @@ def _run(inp):
     sig, sig4 = inf, inf
     if s.sum() > 0:
         try:
-            sig = RM.per_flash_sigmas(lat, pts[:, 1], s / s.sum())
-            sig4 = RM.per_flash_sigmas(lat, pts[:, 1], s / s.sum(), p4=True)
+            sig = C.per_flash_sigmas(lat, pts[:, 1], s / s.sum())
+            sig4 = C.per_flash_sigmas(lat, pts[:, 1], s / s.sum(), p4=True)
         except np.linalg.LinAlgError:
             pass
     latd = np.degrees(lat)
     bands = {}
     for lo in range(-90, 90, 10):
-        m = (latd >= lo) & ((latd < lo + 10) if lo + 10 < 90 else (latd <= 90))
+        m = (latd >= lo) & (latd < lo + 10)
         bands[f'{lo}..{lo + 10}'] = float(hours[m].min())
     return dict(phi_geometric=phi, band10_min_h_per_yr=bands, worst_band_h_per_yr=float(min(bands.values())),
                 range_edges_km=[float(x) for x in redges], range_weights=[float(x) for x in rhist],
@@ -143,14 +141,3 @@ def watched_share(h1, focal, cols, rows, orient='along-track', fidelity='screen'
     k = PHI_S1 / base['phi_geometric']
     hk = 306.1 / base['worst_band_h_per_yr'] if base['worst_band_h_per_yr'] > 0 else 1.0
     return dict(out, phi=out['phi_geometric'] * k, s1_scale=k, band_h_scaled=out['worst_band_h_per_yr'] * hk), hit
-
-
-def range_sampler(cov):
-    """Quantile function of the exposure-weighted range distribution of this design."""
-    e = np.array(cov['range_edges_km'])
-    w = np.array(cov['range_weights'])
-    cdf = np.concatenate([[0.0], np.cumsum(w)])
-    if cdf[-1] <= 0:
-        return None
-    cdf /= cdf[-1]
-    return lambda q: np.interp(q, cdf, e)

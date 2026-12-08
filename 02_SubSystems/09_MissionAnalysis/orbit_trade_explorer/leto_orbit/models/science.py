@@ -1,28 +1,14 @@
-"""Pair and flash yield (S14 joint model) and the failure Monte Carlo of the architecture trade.
+"""S14 flash and crater-pair yield for each orbit and camera design.
 
-What is reused unchanged from joint_model.py: the impact population (400 000 draws, same seed), the crater
-relation, the analytic D >= 10 m normalisation, the confirmation curve, the unrelated-crater rate, the factor
-ranges of the Monte Carlo (SCEN) and the triangular sampling. What is generalised (each was a constant for the
-3000 km / 300 km / 16 mm design in S14):
-  * range to each flash        -> this design's exposure-weighted range distribution from the coverage run,
-                                  assigned by quantile so the joint range/earthshine/latitude sample keeps its order;
-  * detection table            -> detection.p_detect (aperture, f-number, head count);
-  * 95 % error radius r95(d)   -> geometry.r95_of_range (focal length, attitude, orbit knowledge) with a per-flash
-                                  centroid error scaled as 1/sqrt(signal) from the value at the median detected flash;
-  * confirmation pixel scale   -> max(new-image nadir GSD at h2, archive GSD) (OTE §4.3);
-  * imaging access by latitude -> geometry.access_profile (h2, steering, Sun window, imaging-phase length);
-  * sites selected for imaging -> energy cut scaled with the confirmation pixel scale and the design variable
-                                  img_cut; the cut now also applies to the true pairs (S14 applied it to sites
-                                  and false pairs only, which counted pairs at sites that are never imaged).
-The yield per unit watched share and year is computed on the S14 grid of crater index s and confirmation factor
-k (5 x 5) and interpolated for each Monte Carlo draw, exactly as yields.rate_samples() does.
+Combine the weighted impact population with detection, localisation, imaging access,
+and the shared image-selection cut. Interpolate the yield grid over crater slope and
+confirmation factor for the mission uncertainty and failure draws.
 """
 import math
 
 import numpy as np
-from scipy.integrate import quad
 from scipy.interpolate import RegularGridInterpolator
-from scipy.stats import norm
+from scipy.stats import exponnorm, norm
 
 from .. import cache
 from . import detection as D
@@ -76,22 +62,24 @@ def weights(pop, s, C):
     return (b / pop['b0']) * np.exp(-(b - pop['b0']) * (pop['x'] - jm.X_LOW))
 
 
-_NORM = {}
+def _bounded_exgaussian_tail(threshold, lo, hi, sigma, slope):
+    # Ex-Gaussian survival function (Lacouture & Cousineau, doi:10.20982/tqmp.04.1.p035).
+    # Remove the mass above hi using the exponential distribution's memoryless property.
+    shape = 1 / (slope * sigma)
+    return (exponnorm.sf(threshold, shape, loc=lo, scale=sigma)
+            - math.exp(-slope * (hi - lo)) * exponnorm.sf(threshold, shape, loc=hi, scale=sigma))
 
 
 def norm10(s, C):
-    """Analytic P(D >= 10 m) per impact above X_LOW (jm.norm10 with editable constants)."""
-    key = (s, C['alpha'], C['d_ref'], C['e_ref'], C['sig_phys'])
-    if key not in _NORM:
-        b = C['alpha'] * s
-        f = lambda x: b * math.exp(-b * (x - jm.X_LOW)) * norm.sf((math.log(10.0) - a0(C) - C['alpha'] * x) / C['sig_phys'])
-        _NORM[key] = quad(f, jm.X_LOW, jm.X_LOW + 100, limit=500, points=[math.log(C['e_ref'])])[0]
-    return _NORM[key]
+    lo = a0(C) + C['alpha'] * jm.X_LOW
+    return _bounded_exgaussian_tail(math.log(10), lo, lo + 100 * C['alpha'], C['sig_phys'], s)
 
 
 def unrelated_rate(s, n10, k, gsd, cmax, C):
-    f = lambda lnD: s * math.exp(-s * (lnD - math.log(10.0))) * cmax * norm.cdf((lnD - math.log(k * gsd)) / C['kw'])
-    return n10 * quad(f, math.log(0.5), math.log(1000.0), limit=400)[0] / C['a_moon']
+    lo, hi = math.log(0.5), math.log(1000)
+    integral = _bounded_exgaussian_tail(math.log(k * gsd), lo, hi, C['kw'], s)
+    # 20**s converts the rate above 10 m to the rate above the 0.5 m integration bound.
+    return n10 * cmax * 20**s * integral / C['a_moon']
 
 
 def terms(pop, pf, w, acc, r95, gsd, C, s, n10, k, cmax, avail, p_loc, f_before, e_img):

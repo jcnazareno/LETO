@@ -10,9 +10,8 @@ SOURCES = {
            'https://www.iceaaonline.com/wp-content/uploads/2016/10/SS02-ppt-Hunt-Quick-Cost-6.0.pdf',
     'INFL1': 'NIH Office of Budget, GDP Price Index annual and cumulative values 1950-2030 (FY26 table): FY2023 = 154.8 '
              'on FY2004 = 100. https://officeofbudget.od.nih.gov/pdfs/FY26/gbiPrice/',
-    'KEEP2': 'Watch-orbit keeping study (validation/keeping_study.py, data/keeping.json): circular polar lunar orbits '
-             '100-30000 km propagated 1-5 yr with J2, J3, C22, Earth third body (6.68 deg) and Sun tide; deadband '
-             'eccentricity control. 5.1 m/s/yr at 3000 km (S2: 0-9). Values above 15000 km indicative only.',
+    'KEEP2': 'Watch-orbit keeping study at 614f003. The screening law approximates its steep high-altitude '
+             'Earth-perturbation trend using 30 m/s/yr at 10000 km and an altitude exponent of 2.3.',
     'LROC': 'M. S. Robinson et al., "Lunar Reconnaissance Orbiter Camera (LROC) Instrument Overview", Space Sci. Rev. 150, '
             '81-124, 2010, doi:10.1007/s11214-010-9634-2: NAC pair images a 5 km swath at 0.5 m from 50 km.',
     'TEL1': 'JPL Iris V2.2 deep-space transponder brochure (Sep 2022): tested information rates up to ~10.9 Mbit/s '
@@ -29,10 +28,10 @@ SOURCES = {
     'S14': 'Proposal simulation report, S14 joint flash-crater model '
            '(supporting_studies/analysis/flash_crater_models/joint_model.py).',
     'S15': 'Proposal simulation report, S15 bottom-up mass allocation (Options A and C).',
-    'AT': 'Mission architecture trade, 2 Dec 2026 (09_MissionAnalysis/architecture_trade/architecture_trade.md).',
+    'AT': 'Mission architecture trade, 2 Dec 2026 (architecture_trade study at 614f003).',
     'ER': 'Event-camera response model v3 (flash_crater_models/event_response.py) and head tables '
-          '(architecture_trade/heads_detect.py, orbit_trade_explorer/validation/).',
-    'OTE': 'Orbit trade explorer v2 and its walkthrough (orbit_trade_explorer/legacy/).',
+          '(detection studies at 614f003).',
+    'OTE': 'Orbit trade explorer v2 and its walkthrough (at 614f003).',
     'SMAD 3rd ed. §9.5': 'J. R. Wertz and W. J. Larson (eds.), Space Mission Analysis and Design, 3rd ed., Microcosm/'
                          'Kluwer, 1999, §9.5 "Payload sizing by scaling", Eqs. 9-15 to 9-17: R = A_i/A_o, '
                          'W_i = K R^3 W_o, P_i = K R^3 P_o, K = 2 when R < 0.5 (else 1).',
@@ -49,5 +48,5 @@ SOURCES = {
              'Table VII bus split; Lunar Trailblazer, Ehlmann et al. 2022; LADEE, Elphic et al. 2014; ESA margin rules '
              'ESA-SREPA2011097) and sheet 03 five-step mass calculator. Implemented in leto_orbit/models/parametric_mass.py.',
     'Arney & Wilhite': 'D. Arney and A. Wilhite, cost estimating relationships for spacecraft bus and scientific '
-                       'instruments, as used in architecture_trade/duration_cost.py [C1].',
+                       'instruments, as used in the architecture trade [C1].',
 }

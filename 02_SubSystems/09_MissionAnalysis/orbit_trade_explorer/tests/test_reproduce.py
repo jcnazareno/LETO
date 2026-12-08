@@ -62,8 +62,8 @@ def test_trade_1xA6_reproduced(monkeypatch):
 def test_pairs_follow_the_imaging_cut():
     """Review finding 1: pairs, sites and false pairs use one selection rule, so a higher cut never adds pairs."""
     cfg = AS.merged({})
-    lo = evaluate(dict(REF, img_cut=0.5), 'A', cfg, need_ft=lambda p: False)['science']['nominal']
-    hi = evaluate(dict(REF, img_cut=2.0), 'A', cfg, need_ft=lambda p: False)['science']['nominal']
+    lo = evaluate(dict(REF, img_cut=0.5), 'A', cfg)['science']['nominal']
+    hi = evaluate(dict(REF, img_cut=2.0), 'A', cfg)['science']['nominal']
     assert hi['sites'] < lo['sites'] and hi['pairs_no_failure'] < lo['pairs_no_failure']
 
 
@@ -101,7 +101,7 @@ def test_trade_1xC6_I_reproduced(monkeypatch):
     _s14_pair_rule(monkeypatch)
     cfg = AS.merged({'assumptions': {'pair_gates_failures': 'inside pair gates (trade)', 'mass_model': 'S15 bottom-up (trade)',
                                      'survival_per_year': 0.96 ** (1 / 3.5)}})
-    r = evaluate(dict(REF, watch_years=3.0), 'C+I', cfg, need_ft=lambda p: False)
+    r = evaluate(dict(REF, watch_years=3.0), 'C+I', cfg)
     n, p = r['science']['nominal'], r['science']['pessimistic']
     assert abs(n['p50'] - 223) <= 4 and abs(p['p50'] - 80) <= 3
     assert abs(n['flashes'] - 1439) / 1439 < 0.01
@@ -116,7 +116,7 @@ def test_trade_1xC6_I_reproduced(monkeypatch):
 
 def test_split_uses_workbook_per_spacecraft():
     """Workbook sheet 03 Note 2: one run per distinct spacecraft, wet masses summed; auto ratio per payload."""
-    r = evaluate(dict(REF, watch_years=3.0), 'C+I', AS.merged({}), need_ft=lambda p: False)
+    r = evaluate(dict(REF, watch_years=3.0), 'C+I', AS.merged({}))
     w, i = r['spacecraft_list']
     assert w['parametric']['model'] == 'interpolated' and i['parametric']['model'] == 'interpolated'
     assert math.isclose(r['spacecraft']['wet_kg'], w['wet_kg'] + i['wet_kg'])
@@ -128,10 +128,25 @@ def test_imaging_capacity():
     from leto_orbit.models import capacity as CAP
     a = dict(AS.defaults()['assumptions'])
     img = dict(gsd_m=0.9, nx=9344, ny=7000, t_exp_s=0.0003)
-    cap, d = CAP.capacity(300.0, img, 1.282, 0.5, a)
+    cap, d = CAP.capacity(img, 1.282, 0.5, a)
     # 2 x 1.282 km x 1.2 / 0.9 m = 3419 px side -> 11.7 Mpx x 12 bit / 2 = 70.1 Mbit per site
     assert abs(d['mbit_per_site'] - 70.1) < 0.5
     assert cap == min(d['n_data'], d['n_agility'])
+
+
+def test_worker_evaluates_legacy_imaging_and_link_inputs():
+    from leto_orbit.optimizer import _worker
+
+    cfg = AS.defaults()
+    for key in ('image_bits_per_site_pixel', 'downlink_gbit_day', 'imaging_sites_per_day', 'false_triggers_per_hour'):
+        del cfg['assumptions'][key]
+    cfg['assumptions'].update(image_bits=12, images_per_site=2, compression_ratio=3,
+                              downlink_mbps=5, contact_h_per_day=1, link_efficiency=0.5)
+    result = _worker((REF, 'A', cfg, 'screen'))
+    assert 'error' not in result, result.get('error')
+    assert math.isclose(result['watch_data']['downlink_gbit_per_day'], 9)
+    assert math.isclose(result['science']['nominal']['capacity_detail']['mbit_per_site'],
+                        (2400 * result['localisation']['edge_km'] / result['imager']['gsd_m']) ** 2 * 8 / 1e6)
 
 
 def test_interpolated_bus_is_continuous():
@@ -156,8 +171,8 @@ def test_quickcost_cer():
     c, inp = QC.satellite(150.0, 36.0, a)
     assert math.isclose(c, math.exp(ln), rel_tol=1e-12) and inp['atp'] == 67
     assert abs(QC.power_cer(150.0, 1.0) - math.exp(1.03 + 0.818 * math.log(150) + 0.639)) < 1e-9
-    base = evaluate(REF, 'A', AS.merged({}), need_ft=lambda p: False)
-    qc = evaluate(REF, 'A', AS.merged({'assumptions': {'cost_model': 'NASA QuickCost 5.0'}}), need_ft=lambda p: False)
+    base = evaluate(REF, 'A', AS.merged({}))
+    qc = evaluate(REF, 'A', AS.merged({'assumptions': {'cost_model': 'NASA QuickCost 5.0'}}))
     assert base['cost']['model'].startswith('Arney') and qc['cost']['model'].startswith('NASA QuickCost 5.0')
     sat = sum(v for k, v in qc['cost']['lines'].items() if 'QuickCost CER' in k)
     assert math.isclose(qc['cost']['lines']['Ground systems (6 %)'], 0.06 * sat)
@@ -166,8 +181,8 @@ def test_quickcost_cer():
 def test_split_follows_review_rules():
     """C+I uses the imaging cut on the imager's site list, the steered pixel scale and the crater-camera FNUM check."""
     cfg = AS.merged({})
-    lo = evaluate(dict(REF, watch_years=3.0, img_cut=0.5), 'C+I', cfg, need_ft=lambda p: False)
-    hi = evaluate(dict(REF, watch_years=3.0, img_cut=2.0), 'C+I', cfg, need_ft=lambda p: False)
+    lo = evaluate(dict(REF, watch_years=3.0, img_cut=0.5), 'C+I', cfg)
+    hi = evaluate(dict(REF, watch_years=3.0, img_cut=2.0), 'C+I', cfg)
     assert hi['science']['nominal']['sites'] < lo['science']['nominal']['sites']
     assert lo['imager']['gsd_steer_radial_m'] > lo['imager']['gsd_m']
     pinned = AS.merged({'variables': {'imager_aperture_mm': {'free': False, 'value': 400.0},

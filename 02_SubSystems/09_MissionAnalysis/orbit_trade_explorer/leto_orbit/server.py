@@ -12,7 +12,6 @@ import json
 import math
 import threading
 import time
-import traceback
 import uuid
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
@@ -82,7 +81,7 @@ class Job:
             self.state = 'done'
         except Exception as e:  # noqa: BLE001
             self.error = f'{type(e).__name__}: {e}'
-            self.emit('note', None, 'ERROR ' + self.error + '\n' + traceback.format_exc())
+            self.emit('note', None, 'ERROR ' + self.error)
             self.state = 'error'
 
 
