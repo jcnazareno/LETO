@@ -251,3 +251,18 @@ def test_constellation_coverage_is_one_watcher_times_n():
     three, _ = COV.watched_share(3000, 16, 2, 3, 'along-track', 'screen', n_watch=3)
     assert math.isclose(three['phi'], 3 * one['phi']) and three['range_weights'] == one['range_weights']
     assert three['sigma_apex_antapex'] == one['sigma_apex_antapex']
+
+
+def test_cache_reads_past_blank_and_damaged_lines(tmp_path, monkeypatch):
+    """A blank or damaged line (two processes appending at once) must not hide the records after it."""
+    from leto_orbit import cache
+    monkeypatch.setattr(cache, 'CACHE', tmp_path)
+    monkeypatch.setattr(cache, '_MEM', {})
+    monkeypatch.setattr(cache, '_POS', {})
+    cache.put('t', 'v', {'x': 1}, 1)
+    with open(tmp_path / 't.jsonl', 'a') as f:
+        f.write('\n{"key": broken\n')
+    cache.put('t', 'v', {'x': 2}, 2)
+    monkeypatch.setattr(cache, '_MEM', {})
+    monkeypatch.setattr(cache, '_POS', {})
+    assert cache.get('t', 'v', {'x': 1}) == 1 and cache.get('t', 'v', {'x': 2}) == 2
