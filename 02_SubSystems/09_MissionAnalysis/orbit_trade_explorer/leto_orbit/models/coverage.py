@@ -64,6 +64,8 @@ def run_coverage(alt_km, focal_mm, cols, rows, rot90=False, dt=None, days=365.25
         sun = np.stack([np.cos(dec) * np.cos(lam), np.cos(dec) * np.sin(lam), np.sin(dec)], -1)
         night = (rhat * sun[:, None, :]).sum(-1) < 0
         dmin = np.full(night.shape, np.inf)          # range to the nearest watcher that sees the point
+        tn, pn = np.nonzero(night)                    # only night points can be watched: compute nothing else
+        Pn, rn = P[tn, pn], rhat[tn, pn]
         for w in range(n_watch):
             u = n * t[:, 0] + 2 * np.pi * w / n_watch
             r_hat = np.cos(u)[:, None] * Nv + np.sin(u)[:, None] * Zv
@@ -71,18 +73,19 @@ def run_coverage(alt_km, focal_mm, cols, rows, rot90=False, dt=None, days=365.25
             S = a * r_hat
             zb, xb = -r_hat, v_hat
             yb = np.cross(zb, xb)
-            V = P - S[:, None, :]
+            V = Pn - S[tn]
             dist = np.linalg.norm(V, axis=-1)
-            d = V / dist[..., None]
-            cos_e = -(rhat * d).sum(-1)
-            ok = night & (cos_e >= math.cos(C.EMIS_MAX))
+            d = V / dist[:, None]
+            cos_e = -(rn * d).sum(-1)
+            ok = cos_e >= math.cos(C.EMIS_MAX)
             ss = (S * sun).sum(-1)
             perp = np.linalg.norm(S - ss[:, None] * sun, axis=-1)
             hidden = (ss < 0) & (perp < C.R)
-            ti, pi = np.nonzero(ok)                    # only night points inside the emission limit can be watched
-            if len(ti) == 0:
+            k = np.nonzero(ok)[0]                      # night points inside the emission limit
+            if len(k) == 0:
                 continue
-            dd = d[ti, pi]
+            ti, pi = tn[k], pn[k]
+            dd = d[k]
             dx = (dd * xb[ti]).sum(-1); dy = (dd * yb[ti]).sum(-1); dz = (dd * zb[ti]).sum(-1)
             sx, sy, sz = (sun * xb).sum(-1), (sun * yb).sum(-1), (sun * zb).sum(-1)
             inf = np.zeros(len(ti), bool)
@@ -99,7 +102,7 @@ def run_coverage(alt_km, focal_mm, cols, rows, rot90=False, dt=None, days=365.25
                 sun_ok = (cs < math.cos(C.SUN_EXCL)) | hidden
                 inf |= fov & sun_ok[ti]
             tw, pw = ti[inf], pi[inf]
-            dmin[tw, pw] = np.minimum(dmin[tw, pw], dist[tw, pw])
+            dmin[tw, pw] = np.minimum(dmin[tw, pw], dist[k[inf]])
         tw, pw = np.nonzero(np.isfinite(dmin))
         np.add.at(hours, pw, dt / 3600.0)
         rhist += np.histogram(dmin[tw, pw], bins=redges, weights=area[pw])[0]
