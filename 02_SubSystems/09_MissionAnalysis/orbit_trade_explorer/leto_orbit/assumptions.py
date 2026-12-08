@@ -34,10 +34,11 @@ ASSUMPTIONS = [
               'spacecraft and R = 0.90 no design can then reach P(>= 40) >= 0.95.', source='AT §2.3; separate gate chosen by the team, 3 Dec 2026'),
     dict(key='rel_two_sc', group='Reliability and programme', label='Reliability gate with several spacecraft (C+I, constellations)',
          value='each spacecraft', unit='', kind='choice', options=['each spacecraft', 'both spacecraft together'], tbr=True,
-         note='Only for architectures with several spacecraft and the separate reliability gate. Each spacecraft: REL '
-              'checks the survival of one spacecraft over the mission (the same number as for A). Both together: REL '
-              'checks that every spacecraft of the architecture survives, the product over all of them; with R = 0.90 per spacecraft over 3.5 yr no two-spacecraft design '
-              'can then pass a 0.90 limit.', source='SYS-001 [TBR]; open question to the team, 3 Dec 2026',
+         note='Only for architectures with several spacecraft and the separate reliability gate. The n identical '
+              'watchers of a constellation count as one parallel-redundant element, R = 1 - (1 - p)^n (works while '
+              'one watcher works); a dedicated imager is its own element. Each spacecraft: REL checks every element '
+              'on its own (the lowest). Both together: REL checks all elements in series, the product; with R = 0.90 '
+              'per spacecraft over 3.5 yr no design with a separate imager can then pass a 0.90 limit.', source='SYS-001 [TBR]; open question to the team, 3 Dec 2026',
          wip='Work in progress (Gordon, 3 Dec 2026): REL for C+I checks each spacecraft on its own, so C+I is held to the same survival test as A. This favours C+I, whose chance of having both spacecraft working is lower. Open: both together, failures inside the pair gates, or splitting R = 0.90 between the two spacecraft (about 0.95 each).'),
     dict(key='ops_fraction_per_year', group='Reliability and programme', label='Operations cost per year, share of development + production cost (Arney & Wilhite model)',
          value=0.11, unit='1/yr', kind='number', min=0, max=0.5, step=0.01, tbr=True,
@@ -81,6 +82,11 @@ ASSUMPTIONS = [
     dict(key='qc_power_w', group='Cost model', label='QuickCost: total power (0 = from mass)', value=0.0, unit='W',
          kind='number', min=0, max=2000, step=5, tbr=True,
          note='0 uses the QuickCost 5.0 power CER from dry mass and destination.', source='QC5'),
+    dict(key='qc_unit_fraction', group='Cost model', label='QuickCost: flight-unit share of the CER (identical units)',
+         value=0.40, unit='-', kind='number', min=0.05, max=1.0, step=0.01, tbr=True,
+         note='QuickCost 5.0 gives development + one unit as one figure. For constellations the first unit is in the '
+              'CER; unit k = 2..n costs this share of the CER times k^p on the learning curve.',
+         source='Team decision (Gordon, 8 Dec 2026)'),
     dict(key='qc_escalation', group='Cost model', label='QuickCost: escalation 2004 $ to 2023 $', value=1.548, unit='x',
          kind='number', min=1, max=2.5, step=0.001, tbr=False, note='GDP price index, FY2004 to FY2023.', source='INFL1'),
     # --- sensor and science
