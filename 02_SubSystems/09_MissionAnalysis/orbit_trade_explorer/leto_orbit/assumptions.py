@@ -218,6 +218,13 @@ ASSUMPTIONS = [
               'three missions (9.5 kg -> 71 kg, 20 kg -> 79 kg, 49.6 kg -> 128 kg), so it has no jump. "auto by payload mass" '
               'switches ratio at 15 and 30 kg (the bus mass then drops when the payload grows). S15 bottom-up reproduces the architecture trade (no system margin).',
          source='MASS1 (team workbook, sheet 03), ESA-SREPA2011097; interpolation chosen by Gordon, 3 Dec 2026'),
+    dict(key='min_dry_kg', group='Propulsion and mass', label='Minimum spacecraft dry mass', value=16.0, unit='kg',
+         kind='number', min=0, max=100, step=1, tbr=True,
+         note='Floor on the dry mass of every spacecraft (unallocated bus mass, propellant scaled with it). The parametric '
+              'models scale the bus with the payload down to zero, so a dedicated crater imager came out at 5 kg dry / '
+              '7.5 kg wet with about 1.2 km/s. No spacecraft under 25 kg wet has reached lunar orbit; 16 kg dry is about '
+              '25 kg wet at 1.2 km/s and 300 s. 0 turns the floor off.',
+         source='MIN1; team decision (Gordon, 9 Dec 2026)'),
     dict(key='isp_s', group='Propulsion and mass', label='Specific impulse', value=300.0, unit='s', kind='number',
          min=200, max=330, step=5, tbr=True, note='Biprop reference. Hydrazine is about 220 s.', source='S15, SRR'),
     dict(key='v_inf_kms', group='Propulsion and mass', label='Arrival hyperbolic excess speed', value=0.8,

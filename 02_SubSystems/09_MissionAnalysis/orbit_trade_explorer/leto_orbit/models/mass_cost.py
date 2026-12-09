@@ -117,6 +117,16 @@ def spacecraft(kind, dz, a):
         used = f"workbook, {pm['model']} ratio {pm['ratio']:.2f}"
         mass_lines = {'Payload (margined)': pm['payload_margined_kg'], 'Bus (margined)': pm['bus_margined_kg'],
                       'ESA system margin': pm['system_margin_kg'], 'Propellant (with residuals)': pm['propellant_kg']}
+    # minimum spacecraft size (no lunar orbiter under ~25 kg wet has flown): the shortfall is unallocated bus mass,
+    # and the propellant grows with the dry mass at the same mass ratio
+    floor = a.get('min_dry_kg', 0.0)
+    if floor and dry < floor:
+        ratio = wet / dry
+        add = floor - dry
+        mass_lines['Minimum-size allowance'] = add
+        mass_lines[[k for k in mass_lines if k.startswith('Propellant')][0]] = floor * (ratio - 1)
+        bus, dry, wet = bus + add, floor, floor * ratio
+        used += f', dry mass raised to the {floor:g} kg minimum'
     return dict(kind=kind, head_kg=m_head, camera_kg=cam, payload_kg=pl,
                 event_payload_kg=(heads * m_head + a['proc_kg']) if kind != 'I' else 0.0, bus_kg=bus,
                 dry_kg=dry, wet_kg=wet, power_delta_w=d_power_w, power_delta_kg=d_power_kg, adcs_delta_kg=d_adcs_kg,

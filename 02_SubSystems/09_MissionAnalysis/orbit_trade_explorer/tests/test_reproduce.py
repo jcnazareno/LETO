@@ -266,3 +266,17 @@ def test_cache_reads_past_blank_and_damaged_lines(tmp_path, monkeypatch):
     monkeypatch.setattr(cache, '_MEM', {})
     monkeypatch.setattr(cache, '_POS', {})
     assert cache.get('t', 'v', {'x': 1}) == 1 and cache.get('t', 'v', {'x': 2}) == 2
+
+
+def test_minimum_dry_mass_floor():
+    """A small dedicated imager is raised to the 16 kg dry minimum at the same mass ratio; 0 turns the floor off;
+    spacecraft above the floor are unchanged."""
+    d = dict(REF, watch_years=3.0, imager_aperture_mm=50.0)
+    off = evaluate(d, 'C+I', AS.merged({'assumptions': {'min_dry_kg': 0.0}}))
+    on = evaluate(d, 'C+I', AS.merged({}))
+    (w0, i0), (w1, i1) = off['spacecraft_list'], on['spacecraft_list']
+    assert i0['dry_kg'] < 16.0 and i1['dry_kg'] == 16.0
+    assert math.isclose(i1['wet_kg'] / i1['dry_kg'], i0['wet_kg'] / i0['dry_kg'])
+    assert math.isclose(i1['propellant_kg'], i1['wet_kg'] - i1['dry_kg'])
+    assert w1['wet_kg'] == w0['wet_kg']
+    assert on['cost']['total'] > off['cost']['total']
