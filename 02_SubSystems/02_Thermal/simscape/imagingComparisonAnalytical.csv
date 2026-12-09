@@ -1,0 +1,13 @@
+case,camera,altitude_km,contact_W_per_K,bus_path_W_per_K,radiator_m2,panel_absorbed_W,imager_C,tracker_C,panel_C,mount_difference_K,screen_lower_C,screen_upper_C,screen_margin_K
+imaging_compare_triscape_260_base,triscape,260,0.5,2,0.5,260.655,40.5236,43.4747,54.85603,11.3511,-10,50,9.4764
+imaging_compare_triscape_180_base,triscape,180,0.5,2,0.5,282.85946,46.87781,50.49519,62.67605,12.01738,-10,50,3.12219
+imaging_compare_triscape_180_contact1,triscape,180,1,2,0.5,282.85946,41.87781,50.49519,62.67605,12.01738,-10,50,8.12219
+imaging_compare_triscape_180_contact2,triscape,180,2,2,0.5,282.85946,39.37781,50.49519,62.67605,12.01738,-10,50,10.62219
+imaging_compare_triscape_180_bus4,triscape,180,0.5,4,0.5,282.85946,34.47841,40.08862,54.66087,14.01021,-10,50,15.52159
+imaging_compare_triscape_180_area075,triscape,180,0.5,2,0.75,282.85946,36.5695,41.8502,56.02703,13.6807,-10,50,13.4305
+imaging_compare_gmax_260_base,gmax,260,0.5,2,0.5,260.655,40.5236,43.4747,54.85603,11.3511,0,40,-0.5236
+imaging_compare_gmax_180_base,gmax,180,0.5,2,0.5,282.85946,46.87781,50.49519,62.67605,12.01738,0,40,-6.87781
+imaging_compare_gmax_180_contact1,gmax,180,1,2,0.5,282.85946,41.87781,50.49519,62.67605,12.01738,0,40,-1.87781
+imaging_compare_gmax_180_contact2,gmax,180,2,2,0.5,282.85946,39.37781,50.49519,62.67605,12.01738,0,40,0.62219
+imaging_compare_gmax_180_bus4,gmax,180,0.5,4,0.5,282.85946,34.47841,40.08862,54.66087,14.01021,0,40,5.52159
+imaging_compare_gmax_180_area075,gmax,180,0.5,2,0.75,282.85946,36.5695,41.8502,56.02703,13.6807,0,40,3.4305

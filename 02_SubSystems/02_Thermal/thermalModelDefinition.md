@@ -21,6 +21,16 @@ The [run evidence](simscape/evidence/2026-12-05/README.md) contains the original
 | [Thermal input register](thermalInputRegister.xlsx) | Starting values by case, their basis, and what needs clarification |
 | [Simscape instructions](simscape/README.md) | Commands and how to read the terminal and Excel reports |
 
+## Matched imager screening
+
+The [8 December MATLAB batch](simscape/evidence/2026-12-08/README.md) compared TriScape200 and GMAX3265-based imager labels with matched provisional 5 W loads and heat paths. All 12 cases passed. Moving from 260 km to 180 km increased the baseline imager temperature from 40.52 to 46.88 °C. At 180 km, increasing imager contact from 0.5 to 2.0 W/K reduced the imager temperature to 39.38 °C and retained the 12.02 K mount-to-mount difference. The cited GMAX3265 camera ranges vary by module and temperature reference. The 0 to +40 °C commercial-camera band is a screening analogue. See [matched imager comparison](simscape/imagingComparison.md) for the calculation, sources and sweep results.
+
+## Ground operations and thermal interfaces
+
+The themed pitch Ground & Operations slide uses a preliminary downlink sizing assumption of 2 Mbit/s for 4 h/day at 80% efficiency, equivalent to 23.04 Gbit/day. This is a throughput assumption. Communication thermal cases require actual transmit and receive dissipation, attitude, contact timing and overlap with science. These inputs remain open. ConOps defines the mode histories with Telecom, OBDH, ADCS and EPS. Thermal evaluates the governing temperature excursions and heater demand.
+
+The seven-day SYS-006 case is a no-ground-contact endurance case. Use the same equipment states, attitude, illumination, eclipse and recharge timeline in Thermal and EPS. The archived steady runs and the matched-imager batch do not establish safe-mode endurance.
+
 ## Screening boundaries and verification status
 
 The imaging case is an optical-panel network. Its combined bus and radiator node excludes imaging-mode bus dissipation. A confirmed spacecraft case requires an imaging-mode heat load and a validated heat path from the bus to the radiator. A separate bus node is appropriate if the installed connection has appreciable resistance. The archived imaging temperatures support a panel screening comparison.
@@ -109,3 +119,11 @@ The radiation blocks use 0 K as an ideal reference. Replacing it with 2.7 K chan
 - [Mission Analysis disturbance environment](https://github.com/jcnazareno/LETO/blob/db7a6a52016cea0be25c8864dad6692bda2d27c7/02_SubSystems/09_MissionAnalysis/supporting_studies/outputs/disturbance_environment_research_2026-10-29/disturbance_environment_research.md)
 
 - [Mission Analysis T1 equipment entry](../09_MissionAnalysis/orbit_trade_explorer/leto_orbit/models/hardware.py)
+
+## ConOps case coverage
+
+The [ConOps thermal interface](thermalConOpsInterface.md) maps the screening cases to the proposed operating states and records the shared thermal and EPS inputs needed for safe mode. The single-heater fixture passed its analytical comparison in MATLAB. The provisional seven-day constant-cold screen completed in MATLAB. It reported 25.00 W coincident heater peak and 4,106.44 Wh, with a battery minimum of +3.45 °C and essential electronics minima below −69 °C under the trial inputs. See the [safe-mode screen evidence](simscape/evidence/safe-mode-constant-cold/README.md). The closed-loop Thermal/EPS mission case and hardware-limit verification remain open. Approved mission allocations and the remaining governing runs are required for verification.
+
+The fixed cold-exposure screen places the battery below the candidate +10 °C charge minimum while remaining above the candidate 0 °C discharge floor. For TH-011 and SYS-006, compare battery temperature with the charge window during the EPS recharge opportunities in the shared safe-mode timeline.
+
+The [2,700 km observation screen](simscape/evidence/observation-2700km/README.md) records the three MATLAB heat-balance passes, IMX636 temperatures and cooler status for the pitch orbit.

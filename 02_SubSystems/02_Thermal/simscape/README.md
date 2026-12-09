@@ -37,3 +37,5 @@ The current cases use trial hardware inputs and numerical settling settings. For
 Case JSON defines the benchmark temperature tolerance, steady residual tolerance and available temperature-screen limits. A transient case produces node extrema and heater power and energy over the completed logged interval. The report marks the steady residual check as not evaluated. Mission transient validation, approved mode histories and the storage term of a transient energy balance remain open. The 5 December archive contains the previous steady runs. The reporting changes require a MATLAB acceptance run.
 
 The temperature screen calculates distance to an available lower or upper limit. A prescribed zero-pump fault is labelled as a cooler-off command. The runner explicitly rejects transient expected-result fields and check times because transient verification currently requires a separate acceptance case and stored-energy check.
+
+The [2,700 km observation screen](evidence/observation-2700km/README.md) records the three MATLAB heat-balance passes, IMX636 temperatures and cooler status for the pitch orbit.

@@ -2,13 +2,30 @@
 
 LETO (Lunar Event-camera Transient Observatory) is a TUM Space Mission Design project (AY 2026–2027), moving from ECSS Phase A into Phase B. Documentation reviewed **2 December 2026 (Europe/Berlin)**. Evidence dates remain study-specific.
 
+## Source-of-truth hierarchy and lookup order
+
+When looking up project values, requirements, baselines, or technical parameters, ALWAYS follow this strict 4-step order:
+
+1. **First — Mid-Term Pitch Presentation**: Check [LETO_MidTermPitch.pdf](00_OrganizationalMatters/LETO_MidTermPitch/LETO_MidTermPitch.pdf) first for the most current agreed mission and subsystem baseline.
+2. **Second — Cross-check with the Repository**: Verify whether the values in `LETO_MidTermPitch.pdf` match the active working files in the repository (`00_OrganizationalMatters/` tables and `02_SubSystems/*`). Explicitly report any clashes or outdated values found.
+3. **Third — Search the Repository for missing details**: For any parameters, equations, or technical details not printed in `LETO_MidTermPitch.pdf`, look in the repository (`02_SubSystems/*`, `00_OrganizationalMatters/`, and `01_ExternalResources/`).
+4. **Fourth — Fall back to the latest LaTeX Report**: If information is still missing, read the latest update in [LETO_LaTeXReport](00_OrganizationalMatters/LETO_LaTeXReport/).
+
+**Explicit source exclusions:**
+- **Do NOT use [LETO__SRR.pdf](00_OrganizationalMatters/LETO_SystemRequirementsReport/LETO__SRR.pdf)** as current numerical or requirements authority — most values printed in the submitted SRR (such as the old 229.8 kg wet mass, 141.7 kg dry mass, and 30/80 pair counts) are outdated.
+- **Do NOT use `lumio_comparison_research.md`** as a source — it is untrusted. For LUMIO and NELIOTA facts, use only the primary sources in [00_OrganizationalMatters](00_OrganizationalMatters/) and the supervisor-selected papers in [01_ExternalResources/AB_SupervisorSelectedResources](01_ExternalResources/AB_SupervisorSelectedResources/).
+
+## Subsystem write-scope boundary
+
+- **ONLY modify files inside [02_SubSystems/05_Structure](02_SubSystems/05_Structure/) and [02_SubSystems/10_LaunchAndDeployment](02_SubSystems/10_LaunchAndDeployment/)** (plus `AGENTS.md` when explicitly asked by the user).
+- **NEVER edit, delete, or overwrite files in `02_SubSystems/02_Thermal/` or any other subsystem folder.** Other subsystems are strictly read-only for cross-checking interfaces and clashes.
+
 ## Authority and scope
 
-- The [course concept proposal](<00_OrganizationalMatters/LETO_ProjectDescription/Lunar Impact Flash Monitoring with Event Camera Concept Proposal.pdf>) requires event-camera flash coverage of the entire lunar surface, including both poles, and a recording-quality comparison with ground networks and LUMIO. Cooperative coverage may be credited only with named observers, compatible recording conditions, documented availability and demonstrated whole-surface coverage (A2).
-- The [submitted SRR](00_OrganizationalMatters/LETO_SystemRequirementsReport/LETO__SRR.pdf) of **20 November 2026** is the requirements authority. MO-001 is the empirical relation between 600–900 nm emitted flash energy and fresh-crater diameter. MSC-001 adds fit-precision targets to the 30-pair minimum and 80-pair full-success counts. The two rate analyses in §1.3 are secondary. Apply the printed verification methods and carry every `[TBR]` and `[TBD]` marker until the team closes it.
-- Track flash surveying under MR-003 (306 h per year in darkness per 10° latitude band over 2.5 years) and crater follow-up under its printed MR-009 band (66° S to 66° N [TBR]). Association requires a before–flash–after sequence, a single new confirmable crater in the 95% flash region and at most 1% false accepted pairs (MR-002/010/011). Keep the printed MR-004 detection case and the broader MSC-003 cases traceable. Calibrated 600–900 nm flash products are required under MR-008 and the science return. Calibration implementation and event-snippet retention remain separate trades.
-- Use the SRR's 229.8 kg forward sizing case (141.7 kg dry with margins, 88.1 kg propellant for 1,400 m/s at 300 s with 2% residuals). The earlier ~80 kg wet-propulsion ceiling was a study screen. Keep the near-300 km crater-optics analogy and 260 km power fixture separate pending a matched trade. The SRR's single-spacecraft, two-phase concept is the Phase A reference. Monitoring altitude, head count/optics, crater-imaging architecture and propulsion remain Phase B trades.
-- Keep the work sized for four contributors and a 50 A4 LaTeX page working budget. The [course guide](<00_OrganizationalMatters/LETO_ReportGuidelines/Space Mission Design - Report Guide WS26_27.pdf>) counts appendices toward its 50-page limit and excludes formal front matter and bibliography. See the [decision queue](outputs/general/documentation_consistency_questions.md) for recorded decisions and open items.
+- The [course concept proposal](<00_OrganizationalMatters/LETO_ProjectDescription/Lunar Impact Flash Monitoring with Event Camera Concept Proposal.pdf>) requires event-camera flash coverage of the entire lunar surface, including both poles, and a recording-quality comparison with ground networks and LUMIO. It explicitly states that the mission is not restricted to a CubeSat form factor (p. 16).
+- Carry every `[TBR]` and `[TBD]` marker until the team closes it, and apply the printed verification methods (`A`, `T`, `R`, `I`, `S`).
+- For current baseline parameters (e.g., Architecture A combined spacecraft at 180.2 kg wet / ~113 kg dry, 2,700 km watch / 180 km imaging, 3.6 + 0.1 = 3.7 yr timeline, 2×4 IMX636 heads + GMAX3265 crater imager, 40 min / 100 full pairs), follow the 4-step lookup hierarchy above and flag any clashes between `LETO_MidTermPitch.pdf`, `02_SubSystems/*`, and `LETO_LaTeXReport`.
+- Keep the final report sized for the team and the 50 A4 LaTeX page working budget. The [course guide](<00_OrganizationalMatters/LETO_ReportGuidelines/Space Mission Design - Report Guide WS26_27.pdf>) counts appendices toward its 50-page limit and excludes formal front matter and bibliography. See the [decision queue](outputs/general/documentation_consistency_questions.md) for recorded decisions and open items.
 
 ## File map and research handoff
 
