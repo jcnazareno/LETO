@@ -2,11 +2,20 @@
 
 ## SRR reference architecture
 
-The sequence below describes architecture A, the combined spacecraft. The submitted SRR gives a 2.5-year observation phase and a six-month imaging phase in SYS-002 and SYS-003. The intermediate report and Phase B system requirements workbook retain those durations. The operational order is a proposed definition for §7.1. Detailed planning, phase durations outside science and acceptance criteria remain TBD.
+The sequence below describes architecture A, the combined spacecraft. The submitted SRR gives a 2.5-year observation phase and a six-month imaging phase in SYS-002 and SYS-003. The operational order is a proposed definition for §7.1. Detailed planning, phase durations outside science and acceptance criteria remain TBD.
 
 ## Mission timeline and duration verification
 
-Figure 7.1a shows the SRR reference sequence. Blocks represent phase order. Dates and non-science durations remain TBD.
+Figure 7.1a shows the submitted phase order and durations. Dates and non-science durations remain TBD. Use the applicable source revision for schedule sizing.
+
+| Source | Lifetime (SYS-001) | Flash observation and minimum availability (SYS-002) | Imaging period (SYS-003) |
+| --- | --- | --- | --- |
+| Submitted SRR §2.4 | At least 3.5 years [TBR] after launch | 2.5 years at 35% [TBR] | Six months |
+| [System workbook on main, reviewed 10 December](https://github.com/jcnazareno/LETO/blob/15e1d2a33842a0a0dc1e80703becff7406155851/00_OrganizationalMatters/LETO_SystemRequirements/systemRequirements.xlsx) | At least 3.5 years [TBR] after launch | 2.5 years at 70% [TBR] | Six months |
+| [9 December system workbook](https://github.com/jcnazareno/LETO/blob/6497ceb69ceea1bcc5c56705147cab7ec5d6fd57/00_OrganizationalMatters/LETO_SystemRequirements/systemRequirements.xlsx) | At least 3.8 years [TBR] after launch | 3.7 years at 70% [TBR] | One month |
+| [Midterm pitch, slide 19](https://github.com/jcnazareno/LETO/blob/4f018832c6bce1788dd8b38c562f89709b3f19d8/00_OrganizationalMatters/LETO_MidTermPitch/LETO_MidTermPitch.pdf) | 3.7 years of named science phases | 3.6 years at 70% [TBR] | 0.1 years |
+
+Agree a common timeline before checking schedule, dose and endurance. Keep months and fractional years as printed when comparing sources.
 
 ```mermaid
 flowchart LR
@@ -16,11 +25,11 @@ flowchart LR
     IMG --> EOL["End of life — Duration TBD"]
 ```
 
-**Figure 7.1a.** Reference sequence for a combined spacecraft, with working science phase durations.
+**Figure 7.1a.** Reference sequence for a combined spacecraft, with the submitted SRR science phase durations.
 
-**SYS-001 (A: mission timeline).** The combined spacecraft shall operate for at least 3.5 years [TBR] after launch. The two named science phases total 3.0 years. A schedule ending at exactly 3.5 years leaves 0.5 years for all other phases combined. Closure requires a dated timeline with the actual transfer, commissioning, orbit lowering, imaging checkout and end-of-life intervals, and a consistent definition of the operational end point. A longer schedule changes the duration-dependent budget inputs.
+**SYS-001 verification by mission timeline (A).** For the submitted SRR case, the minimum operational life is 3.5 years [TBR] after launch. The two named science phases total 3.0 years. A schedule ending at exactly 3.5 years leaves 0.5 years for all other phases combined. Closure requires a dated timeline with the actual transfer, commissioning, orbit lowering, imaging checkout and end-of-life intervals, and a consistent definition of the operational end point. A longer schedule changes the duration-dependent budget inputs.
 
-**SYS-007 interface.** Provide the dated phase and orbit history to the radiation analysis. The current requirement uses 3.5 years [TBR] and a dose design margin of 2 [TBR]. The radiation analysis must reconcile the selected timeline with those inputs.
+**SYS-007 interface.** Provide the dated phase and orbit history to the radiation analysis. The submitted SRR uses 3.5 years [TBR] and a dose design margin of 2 [TBR]. The radiation analysis must reconcile the selected timeline with those inputs.
 
 | Phase | Spacecraft activity | Ground activity and phase exit |
 |---|---|---|
@@ -44,7 +53,7 @@ The proposed science operations function produces a target record from each vali
 
 Architecture A is the submitted SRR reference for the detailed sequence. The pitch trade shows C+I with higher median pair yield and lower wet mass, while A has lower estimated cost. The §7.1 sequence and §7.2 transitions require revision for separate spacecraft if C+I is selected.
 
-The §7.1 sequence and the SYS-003 imaging schedule require reconciliation after architecture selection. The submitted SRR, intermediate report and Phase B system requirements workbook share the SYS-003 working criterion of 880 sites [TBR], two frames per site within six months. The pitch crater-imager slide states one frame per site. Confirm whether that describes target coverage within one frame or a proposed change to the number of acquisitions. Retain the SYS-003 requirement until an update is approved. The schedule requires access windows, pointing and settling time, image size, storage and downlink.
+The §7.1 sequence and the SYS-003 imaging schedule require reconciliation after architecture selection. The SRR and both workbook revisions specify 880 sites [TBR] and two frames per site with the respective periods above. The midterm pitch crater-imager slide (slide 12) states one frame per site. Confirm whether that describes target coverage within one frame or a proposed change to the number of acquisitions. Retain the SYS-003 requirement until an update is approved. The schedule requires access windows, pointing and settling time, image size, storage and downlink.
 
 Proposed responsibility for SYS-003 simulation: Mission Analysis supplies access and attitude geometry, ConOps assembles the schedule, and Payload, ADCS, Telecom and OBDH provide acquisition, settling, storage and downlink constraints. The team must confirm the verification owner.
 

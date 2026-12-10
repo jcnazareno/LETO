@@ -4,7 +4,7 @@ subtitle: "Methods, assumptions and verification, revision 5 (2 November 2026; d
 date: "11 November 2026"
 ---
 
-> **LETO SRR applicability, 22 November 2026.** Use these saved simulations as evidence under their recorded conditions. See the submitted SRR for requirement IDs and the decision record for forward sizing and verification decisions. The 3,000/300 km, six-head model and its pair-yield results retain their original inputs. [Submitted SRR](../../../00_OrganizationalMatters/LETO_SystemRequirementsReport/LETO__SRR.pdf) · [Decision record](../../../outputs/general/documentation_consistency_questions.md)
+> **LETO SRR applicability, 22 November 2026.** Use these saved simulations as evidence under their recorded conditions. See the submitted SRR for requirement IDs and the project guidance for forward sizing and verification decisions. The 3,000/300 km, six-head model and its pair-yield results retain their original inputs. [Submitted SRR](../../../00_OrganizationalMatters/LETO_SystemRequirementsReport/LETO__SRR.pdf) · [Project guidance](../../../AGENTS.md#authority-and-scope)
 
 > Recorded models, assumptions and results for the revision-5 impact-energy-conversion proposal. The proposal and complete original analysis tree are in the source SMD workspace. These are concept screens, not maintained trajectories, calibrated sensor performance or priced designs.
 
