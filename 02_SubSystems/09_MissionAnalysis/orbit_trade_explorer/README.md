@@ -1,10 +1,12 @@
 # LETO orbit trade explorer
 
-The explorer searches for the lowest-cost design that passes the active gates for each selected architecture. Fix assumptions, choose the free variables and their bounds, then run the optimizer. The result includes the design, gates, mass and cost breakdown, and the evaluated one-step neighbours.
+The explorer searches for the lowest-cost design that passes the active screening gates for each selected architecture. Fix assumptions, choose the free variables and their bounds, then run the optimizer. The result includes the design, gates, mass and cost breakdown, and the evaluated one-step neighbours.
 
 - **A** watches for flashes, then lowers its orbit to image the craters.
 - **C+ext** watches for flashes and uses an external orbiter for crater images.
 - **C+I** flies a watcher and a dedicated crater imager. Each spacecraft has its own mass, delta-v, cost and launch. The imager follows flash detections after a configurable delay.
+
+The [midterm pitch](https://github.com/jcnazareno/LETO/blob/4f018832c6bce1788dd8b38c562f89709b3f19d8/00_OrganizationalMatters/LETO_MidTermPitch/LETO_MidTermPitch.pdf) compares A and C+I and includes a constellation sensitivity from the development branch. That sweep uses coverage scaled by watcher count and disables REL, DATA and operations gates. Check the architecture list in the checkout used to reproduce a saved run.
 
 ## Run
 
@@ -24,10 +26,12 @@ Open http://localhost:8765 for the app. **Download assumptions** exports the cur
 ## Evaluation and inputs
 
 1. Derive observing geometry, localisation, crater-camera resolution, SNR and frame fit.
-2. Compute dark-surface coverage, flash ranges and MO-002 rate precision. The geometry and Fisher information helpers are in [architecture_trade/coverage_n.py](../architecture_trade/coverage_n.py).
+2. Compute dark-surface coverage, flash ranges and precision for the two secondary spatial-rate contrasts. The geometry and Fisher information helpers are in [architecture_trade/coverage_n.py](../architecture_trade/coverage_n.py).
 3. Compute imaging access and capacity. The S14 yield model combines these with detection probability and crater confirmation, accounts for false associations and applies the selected spacecraft survival rule.
 4. Calculate delta-v, power, mass and cost. The mass model is selectable between the workbook options and the S15 allocation. The cost model is selectable between the Arney & Wilhite CERs and NASA QuickCost 5.0.
 5. Apply the science, engineering, reliability and watch-phase data gates. The data gate adds the array-wide false-trigger allowance and flash packets to daily housekeeping and compares the total with the usable downlink.
+
+The pair gates screen the Phase B working counts of 40 and 100; fit precision remains a separate science check. The rate-contrast gate and band-hour diagnostic leave whole-surface coverage verification open. The DATA gate screens downlink capacity under an assumed false-trigger allowance; MR-005 requires its own evidence. See [submitted SRR §§2.2–2.3](../../../00_OrganizationalMatters/LETO_SystemRequirementsReport/LETO__SRR.pdf).
 
 The live model reads the event-camera tables in [architecture_trade/data](../architecture_trade/data) and [validation/data](validation/data), including the low-head-count cases. Own-camera imaging capacity uses the same daily downlink and a daily pointing allocation. Watch-orbit keeping uses the larger of the low-altitude power law and the high-altitude Earth-perturbation allowance. Input defaults and source references are in [assumptions.py](leto_orbit/assumptions.py) and [sources.py](leto_orbit/sources.py).
 

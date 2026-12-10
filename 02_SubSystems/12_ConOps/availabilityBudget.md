@@ -1,6 +1,12 @@
 # Flash-observation availability budget
 
-SYS-002 is verified by an availability budget. The submitted SRR specified 35% [TBR]. The intermediate report and the Phase B requirements workbook used for this draft specify 70% [TBR] over the 2.5-year observation phase. At 365.25 days per year the phase is 21,915 h and the maximum unavailable time at the working threshold is 6,574.5 h.
+SYS-002 uses an availability budget. The submitted SRR specifies 35% [TBR] over 2.5 years. The [timeline comparison](missionSequence.md#mission-timeline-and-duration-verification) traces the Phase B 70% [TBR] target to three working observation durations. At 365.25 days per year the corresponding loss allowances are:
+
+| Observation phase | Phase time | Maximum unavailable time at 70% |
+|---|---:|---:|
+| 2.5 years (main workbook) | 21,915 h | 6,574.5 h |
+| 3.6 years (pitch) | 31,557.6 h | 9,467.28 h |
+| 3.7 years (9 December workbook) | 32,434.2 h | 9,730.26 h |
 
 | Budget item | Contribution (h) or availability (%) | Data needed |
 |---|---:|---|
@@ -10,13 +16,13 @@ SYS-002 is verified by an availability budget. The submitted SRR specified 35% [
 | Communication | TBD | Contacts, transmit duration, slew time and the overlap with valid flash observation |
 | Safe-mode recovery | TBD | Fault, isolation, reconfiguration and recovery scenarios. Count time until valid observation resumes. |
 | Total unavailable time | TBD | Duration of the union of loss intervals within the observation phase |
-| Availability | TBD | 1 − total unavailable time / 21,915 h |
+| Availability | TBD | 1 − total unavailable time / applicable phase time |
 
 The allowance sets the maximum loss at the 70% target. Use an operating schedule or a justified time-loss model to estimate the five losses. Count overlapping intervals once.
 
 ## Communication sensitivity
 
-The submitted SRR §4 Appendix, C: Estimated Power Budget, uses a 25% X-band transmitter duty assumption for its power calculation. If the transmitter operated for 25% of the entire observation phase and every transmitting hour displaced valid observation, the associated loss would be 5,478.75 h, or 83.3% of the allowable downtime. The remaining allowance would be 1,095.75 h before the other losses. This calculation provides neither a contact-time estimate nor a verified downtime bound. Actual communication downtime depends on the contact schedule and whether power, pointing and data handling permit valid observation during downlink.
+The submitted SRR §4 Appendix, C: Estimated Power Budget, uses a 25% X-band transmitter duty assumption for its power calculation. For the 2.5-year example at 70% availability, if the transmitter operated for 25% of the entire observation phase and every transmitting hour displaced valid observation, the associated loss would be 5,478.75 h, or 83.3% of the allowable downtime. The remaining allowance would be 1,095.75 h before the other losses. This calculation provides neither a contact-time estimate nor a verified downtime bound. Actual communication downtime depends on the contact schedule and whether power, pointing and data handling permit valid observation during downlink.
 
 ## Mission Analysis and SYS-002 interpretation
 

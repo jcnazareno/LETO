@@ -3,7 +3,9 @@
 **LETO Orbit Trade Explorer**  
 Live source: the code in this directory. The [earlier revision][commit] provides historical study scripts and data generators.
 
-This calculation reference follows the executable Python and browser entry points from a design vector to the architecture comparison. Sections 1–9 follow one evaluation. Section 10 explains the search. Sections 11–14 trace the saved results and numerical input tables. Live code links follow this checkout. Archived generators are linked at their original revision. Defaults here are the executable defaults. GitHub renders the LaTeX equations directly in this Markdown file.## Implementation findings
+This calculation reference follows the executable Python and browser entry points from a design vector to the architecture comparison. Sections 1–9 follow one evaluation. Section 10 explains the search. Sections 11–14 trace the saved results and numerical input tables. Live code links follow this checkout. Archived generators are linked at their original revision. Defaults here are the executable defaults. GitHub renders the LaTeX equations directly in this Markdown file.
+
+The calculation chain describes the single-watcher implementation on `main`. See the [explorer README](README.md#evaluation-and-inputs) for the scope of the screening gates and use the saved run revision for constellation results.
 
 ## Contents
 
@@ -223,7 +225,7 @@ $$
 
 Both references use the same fidelity at $(3000\,\mathrm{km},16\,\mathrm{mm},2,3,\text{along-track})$. The range histogram and Fisher matrix use unscaled exposure weights. The worst-band result is diagnostic. [Axes and FOV][covhelpers], [Coverage loop][coverage], [Calibration and outputs][covout]
 
-### 3.3 MO-002 from Poisson Fisher information
+### 3.3 Rate contrasts from Poisson Fisher information
 
 Let $q_i=H_iw_i/\sum_jH_jw_j$, $x_i=\sin\phi_i$, and $c_i=\cos\phi_i\cos(\lambda_i-270^\circ)$. The log-rate basis and Fisher matrix per detection are
 
@@ -837,7 +839,7 @@ I_{\rm hi}=d+\frac{2b\mathcal C}{1+\mathcal C},\quad
 \mu_{\rm tex}=n\frac{\ln(I_{\rm hi}/I_{\rm lo})}{C_{\rm sensor}}\min(1,wv_{\rm px}/1.5).
 $$
 
-The texture tail is $Q_{\rm tex}(m_t,n)=\sum_{k\ge m_t}[p^{*n} * \operatorname{PoisPMF}_{0:79}(\mu_{\rm tex})](k)$ when $\mu_{\rm tex}>0$. If $\mu_{\rm tex}\le0$ omit the extra convolution. This tail does not impose the null tail's three-pixel requirement. The template contrast is 2.0, template affected share is 0.01, and the original table drift-speed default is 0.41 px/s.
+The texture tail is $Q_{\rm tex}(m_t,n)=\sum_{k\ge m_t}\bigl\{p^{*n} * \operatorname{PoisPMF}_{0:79}(\mu_{\rm tex})\bigr\}(k)$ when $\mu_{\rm tex}>0$. If $\mu_{\rm tex}\le0$ omit the extra convolution. This tail does not impose the null tail's three-pixel requirement. The template contrast is 2.0, template affected share is 0.01, and the original table drift-speed default is 0.41 px/s.
 
 The total test count per hour is
 

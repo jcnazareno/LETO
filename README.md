@@ -5,16 +5,16 @@ Systems, TUM (AY 2026-2027). The team is taking a lunar impact-flash mission fro
 (feasibility) into **Phase B** (preliminary definition). The System Requirements Review (SRR) was submitted on
 20 November 2026.
 
-The SRR's reference concept uses one spacecraft in two phases. For 2.5 years it surveys the dark portion of the entire lunar surface, including both poles, with IMX636 event cameras from a preliminary monitoring-altitude range of 3,000–7,000 km. A roughly six-month crater-imaging phase would follow at 160–350 km. The printed MR-009 scope covers 66° S to 66° N [TBR], with the pixel-scale wording tracked in the decision queue. MO-001 aims to fit the relation between emitted flash energy (600–900 nm) and fresh-crater diameter. MSC-001 sets minimum and full-success counts of 30 and 80 verified pairs alongside fit-precision targets.
+The SRR's reference concept uses one spacecraft in two phases. For 2.5 years it surveys the dark portion of the entire lunar surface, including both poles, with IMX636 event cameras from a preliminary monitoring-altitude range of 3,000–7,000 km. A roughly six-month crater-imaging phase would follow at 160–350 km. The submitted MR-009 covers 66° S to 66° N [TBR] and specifies “at least 1 m [TBR]” pixel scale. The Phase B mission-requirements workbook uses “at most 1 m [TBR]”. MO-001 aims to fit the relation between emitted flash energy (600–900 nm) and fresh-crater diameter. Submitted MSC-001 sets minimum and full-success counts of 30 and 80 verified pairs alongside fit-precision targets. The Phase B working success-criteria workbook carries 40 and 100 pairs with fit-precision targets.
 
 This is mostly a **document and analysis repository**: reports, budgets, trade studies, and the Python/GMAT
 simulations behind them. There is no single build or test command.
 
 > **Authoritative source:** the requirements live in
 > [`00_OrganizationalMatters/LETO_SystemRequirementsReport/LETO__SRR.pdf`](00_OrganizationalMatters/LETO_SystemRequirementsReport/LETO__SRR.pdf).
-> If another document disagrees with the SRR, the SRR wins until the team changes it.
+> Use it for the submitted wording and track later working values with their source revision and approval status.
 
-See [project guidance](AGENTS.md) for the current study handoff and the [decision queue](outputs/general/documentation_consistency_questions.md) for unresolved SRR wording and Phase B trades.
+See [project guidance](AGENTS.md) for the current study handoff and [ConOps](02_SubSystems/12_ConOps/README.md) for the Phase B operations and schedule comparisons.
 
 ---
 
@@ -32,7 +32,7 @@ LETO/
 │   └── AB_SupervisorSelectedResources/ Reference papers: LUMIO, NELIOTA, impact flux, event-based vision
 ├── 02_SubSystems/                 All engineering work, one folder per subsystem
 │   ├── 01_Payload/                    Event cameras, crater camera, sensor trade, event-stream simulator
-│   ├── 02_Thermal/
+│   ├── 02_Thermal/                    Thermal requirements, trade and Simscape evidence
 │   ├── 03_Power/
 │   ├── 04_Propulsion/
 │   ├── 05_Structure/                  Draft PBS and draft structure subsystem requirements (xlsx)
@@ -42,9 +42,8 @@ LETO/
 │   ├── 09_MissionAnalysis/            GMAT orbit setup, orbit trade, supporting environment studies
 │   ├── 10_LaunchAndDeployment/
 │   ├── 11_GroundSegmentAndOperations/
-│   ├── 12_ConOps/
+│   ├── 12_ConOps/                     Mission sequence, operating modes and availability
 │   └── 13_CostAndSchedule/
-├── LETO_Full_Course_Report_Template/ LaTeX source and report instructions
 ├── AGENTS.md                      Context and conventions for AI agents (and new team members)
 ├── LICENSE                        GPL-3.0
 └── README.md                      This file
@@ -75,11 +74,11 @@ Open the `.html` explorers in a browser to view recorded results. The simulation
 | **Flash-response pixel model** (`event_stream_simulator/analysis/flash_response/`) | The small 4 × 4 pixel model (study "S10") that the full simulator extends. | `event_response.py` |
 | **Sensor trade** (`sensor_trade/`) | IMX636 vs. IMX646, cooling need and number of camera heads. | [`sensor_trade.md`](02_SubSystems/01_Payload/sensor_trade/sensor_trade.md) / `.pdf` |
 | **Simulation explorer** (`simulation_explorer/`) | Report and interactive page covering the screening simulations behind the original mission proposal (revision 5): yields, detection, orbits. | `simulation_summary.md` (short), `simulation.md` (full), `simulation_explorer.html` |
-| **Orbit trade explorer** (`orbit_trade_explorer/`) | Interactive comparison of monitoring-orbit options. The same file is also in `09_MissionAnalysis/`. | `orbit_trade_explorer.html` |
+| **Orbit trade explorer** (`orbit_trade_explorer/`) | Standalone screening tool for the two-phase, single-spacecraft reference case. | [Explorer](02_SubSystems/01_Payload/orbit_trade_explorer/orbit_trade_explorer.html) · [Walkthrough](02_SubSystems/01_Payload/orbit_trade_explorer/LETO_Orbit_Trade_Explorer_Walkthrough.md) |
 
 ### Full course report (ShareLaTeX Git sync)
 
-The live LaTeX report is hosted on TUM ShareLaTeX (`sharelatex.tum.de`). The template places the Phase B mission trade between the mission and system requirements and records source discrepancies in its internal `README.md` for reconciliation before the next controlled issue.
+The live LaTeX report is hosted on TUM ShareLaTeX (`sharelatex.tum.de`). See the live report for the current chapter structure and working requirements.
 
 Because the report is synced directly with ShareLaTeX rather than tracked in this GitHub repository, clone it as an independent nested repository into `00_OrganizationalMatters/LETO_LaTeXReport/` (ignored by `.gitignore` in the outer `LETO` repo):
 
@@ -113,8 +112,8 @@ Because the report is synced directly with ShareLaTeX rather than tracked in thi
 
 ### Structure (`02_SubSystems/05_Structure/`)
 
-- `pbsStructuresDraft.xlsx`: draft product breakdown structure (PBS) for the structure subsystem.
-- `subSystemRequirementsStructures.xlsx`: draft structure subsystem requirements, mapped to the PBS.
+- [DRAFT_pbsStructures.xlsx](02_SubSystems/05_Structure/05B_StructuresAnalysis/DRAFT_pbsStructures.xlsx) contains the draft product breakdown structure (PBS).
+- [subSystemRequirementsStructures.xlsx](02_SubSystems/05_Structure/05B_StructuresAnalysis/subSystemRequirementsStructures.xlsx) contains draft structure requirements mapped to the PBS.
 
 ### Mission analysis (`02_SubSystems/09_MissionAnalysis/`)
 
@@ -122,7 +121,7 @@ Because the report is synced directly with ShareLaTeX rather than tracked in thi
 |------|--------------|------------|
 | **GMAT lunar setup** (`gmat_lunar_setup/`) | Python generator that writes GMAT R2026a scripts for the lunar mission (Option A: 3000 km monitoring / 300 km imaging), plus a validation suite and summary tools. Recorded scripts and run histories are in `outputs/`. Needs a local GMAT R2026a install for new runs. | [`README.md`](02_SubSystems/09_MissionAnalysis/gmat_lunar_setup/README.md), [`outputs/ASSUMPTIONS.md`](02_SubSystems/09_MissionAnalysis/gmat_lunar_setup/outputs/ASSUMPTIONS.md), editable `analysis/gmat_lunar_setup/config.json` |
 | **Supporting studies** (`supporting_studies/`) | Concept-level studies done before the SRR, each with its own `analysis/<study>/README.md` and dated `outputs/<study>_<date>/` folder. | [`README.md`](02_SubSystems/09_MissionAnalysis/supporting_studies/README.md) and `studies_explorer.html` |
-| **Orbit trade explorer** (`orbit_trade_explorer/`) | Same page as in Payload. | `orbit_trade_explorer.html` |
+| **Orbit trade explorer** (`orbit_trade_explorer/`) | Python-backed comparison of combined spacecraft, dedicated imager and external imaging architectures. | [Quickstart](02_SubSystems/09_MissionAnalysis/orbit_trade_explorer/QUICKSTART.md) · [Calculation reference](02_SubSystems/09_MissionAnalysis/orbit_trade_explorer/CALCULATIONS.md) |
 
 The supporting studies are:
 
