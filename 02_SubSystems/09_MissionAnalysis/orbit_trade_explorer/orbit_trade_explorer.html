@@ -165,7 +165,7 @@ function summarizeChanges(){
 // ---------------------------------------------------------------- architectures
 function renderArch(){
   const el = $('#p-arch'); const A = S.cfg.architectures;
-  el.innerHTML = '<p class="small">The optimizer finds one local optimum per ticked architecture and then compares them. C+I flies two spacecraft, each sized and costed on its own; its mass and cost are the sums. Options with several identical watchers come in a follow-up.</p>' +
+  el.innerHTML = '<p class="small">The optimizer finds one local optimum per ticked architecture and then compares them. C+I flies two spacecraft, each sized and costed on its own; its mass and cost are the sums. 2x and 3x fly that many identical watchers in one polar plane, equally phased.</p>' +
     Object.values(A).map(a => `<div style="margin:8px 0"><label><input type="checkbox" data-a="${esc(a.id)}" ${S.cur.architectures.includes(a.id) ? 'checked' : ''}> <b>${esc(a.label)}</b></label>
     <div class="small">${esc(a.description)}</div>
     <div class="small">Free variables: ${(a.variables || []).map(v => esc(varLabel(v))).join(', ')}</div>
@@ -358,6 +358,7 @@ function showResult(res){
   $('#progcard').style.display = ''; renderProgress(Object.fromEntries(ids.map(a => [a, {phase:'finished', evals:(A[a].history || []).length, best_cost:A[a].best && A[a].best.cost && A[a].best.cost.total, best_feasible:A[a].best && A[a].best.feasible}])));
   let h = '<div class="card"><h2>Comparison</h2>';
   h += `<p>${res.winner ? `Cheapest architecture that passes every active gate: <b>${esc(archLabel(res.winner))}</b>.` : '<b>No architecture passes every active gate</b>; each column shows the design that misses them by the least.'} <span class="small">Run ${esc(res.run_key || '')}, ${isNum(res.elapsed_s) ? fmt(res.elapsed_s, 1) + ' s' : ''}.</span></p>`;
+  for (const line of ((res.constellations || {}).lines || [])) h += `<p class="small">${esc(line)}</p>`;
   const cases = [...new Set(ids.flatMap(a => Object.keys(((A[a].best || {}).science) || {})))];
   const col = a => (A[a].best || {});
   h += '<table><tr><th></th>' + ids.map(a => `<th class="n">${esc(archLabel(a))}${a === res.winner ? ' <span class="badge ok">winner</span>' : ''}</th>`).join('') + '</tr>';

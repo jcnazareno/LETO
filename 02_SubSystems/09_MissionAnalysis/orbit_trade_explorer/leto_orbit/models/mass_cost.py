@@ -117,6 +117,16 @@ def spacecraft(kind, dz, a):
         used = f"workbook, {pm['model']} ratio {pm['ratio']:.2f}"
         mass_lines = {'Payload (margined)': pm['payload_margined_kg'], 'Bus (margined)': pm['bus_margined_kg'],
                       'ESA system margin': pm['system_margin_kg'], 'Propellant (with residuals)': pm['propellant_kg']}
+    # minimum spacecraft size (no lunar orbiter under ~25 kg wet has flown): the shortfall is unallocated bus mass,
+    # and the propellant grows with the dry mass at the same mass ratio
+    floor = a.get('min_dry_kg', 0.0)
+    if floor and dry < floor:
+        ratio = wet / dry
+        add = floor - dry
+        mass_lines['Minimum-size allowance'] = add
+        mass_lines[[k for k in mass_lines if k.startswith('Propellant')][0]] = floor * (ratio - 1)
+        bus, dry, wet = bus + add, floor, floor * ratio
+        used += f', dry mass raised to the {floor:g} kg minimum'
     return dict(kind=kind, head_kg=m_head, camera_kg=cam, payload_kg=pl,
                 event_payload_kg=(heads * m_head + a['proc_kg']) if kind != 'I' else 0.0, bus_kg=bus,
                 dry_kg=dry, wet_kg=wet, power_delta_w=d_power_w, power_delta_kg=d_power_kg, adcs_delta_kg=d_adcs_kg,
@@ -133,51 +143,72 @@ def cost(sc, dz, a):
 def cost_quickcost(scs, dz, a):
     """NASA QuickCost 5.0 (models/quickcost.py): satellite CER per distinct spacecraft (bus + instruments,
     DDT&E + one unit, incl. PM/SE/S&MA), ground systems 6 % and MO&DA 5 %/yr of that, launch floor as the
-    baseline. Escalated from 2004 $ to 2023 $."""
+    baseline. Escalated from 2004 $ to 2023 $. Identical spacecraft (constellations): the CER is paid once; each
+    further unit k = 2..n costs qc_unit_fraction x CER x k**p (learning curve, p = ln S / ln 2)."""
     k = a['qc_escalation']
     life = 12.0 * dz['mission_years']
     names = {'A': 'Spacecraft', 'C': 'Watcher', 'I': 'Imager'}
-    lines, inputs = {}, {}
+    p = math.log(a['learning_curve']) / math.log(2)
+    by_kind = {}
     for s in scs:
+        by_kind.setdefault(s['kind'], []).append(s)
+    lines, inputs = {}, {}
+    for kind, group in by_kind.items():
+        s, n = group[0], len(group)
         c04, inp = QC.satellite(s['dry_kg'], life, a)
-        who = names[s['kind']] if len(scs) > 1 else 'Spacecraft'
+        who = names[kind] if len(scs) > 1 else 'Spacecraft'
         lines[who + ' incl. instruments, PM/SE/S&MA (QuickCost CER)'] = k * c04
-        inputs[s['kind']] = inp
+        if n > 1:
+            lines[who + f' units 2-{n} ({a["qc_unit_fraction"]:.0%} of CER, learning curve)'] =                 k * c04 * a['qc_unit_fraction'] * sum(j ** p for j in range(2, n + 1))
+        inputs[kind] = inp
     sat = sum(lines.values())
     lines['Ground systems (6 %)'] = 0.06 * sat
-    for s in scs:
-        key = (names[s['kind']] + ' launch (rideshare floor)') if len(scs) > 1 else 'Launch (rideshare floor)'
-        lines[key] = launch(s['wet_kg'], a)
+    for kind, group in by_kind.items():
+        key = (names[kind] + ' launch (rideshare floor)') if len(scs) > 1 else 'Launch (rideshare floor)'
+        if len(group) > 1:
+            key += f' (x{len(group)})'
+        lines[key] = sum(launch(s['wet_kg'], a) for s in group)
     lines['MO&DA (5 % per year)'] = 0.05 * sat * dz['mission_years']
     return dict(total=sum(lines.values()), lines=lines, model='NASA QuickCost 5.0 (2004 $ x %.3f)' % k, inputs=inputs)
 
 
 def cost_arney(sc, dz, a):
-    """$M (2023). One spacecraft, or a list of distinct spacecraft (one unit each; each design pays its own
-    bus development, as duration_cost.cost() does per spacecraft kind; multi-unit learning returns with the
-    constellation follow-up). Operations: share of all development + production cost per mission year."""
+    """$M (2023). One spacecraft, or a list of spacecraft. Each design (spacecraft kind, event-camera payload,
+    crater camera) pays its development once; its n identical flight units cost T1 * sum k**p (learning curve),
+    as duration_cost.cost() of the architecture trade does. Every spacecraft has its own launch. Operations: share
+    of all development + production cost per mission year."""
     scs = sc if isinstance(sc, list) else [sc]
     names = {'A': '', 'C': '', 'I': ''} if len(scs) == 1 else {'A': 'Combined spacecraft ', 'C': 'Watcher ',
                                                                'I': 'Imager '}
+    S = a['learning_curve']
+    unit_label = lambda n: 'flight unit' if n == 1 else f'flight units (x{n})'
+    by_kind = {}
+    for s in scs:
+        by_kind.setdefault(s['kind'], []).append(s)
     lines = {}
     mp = 1 + a['margin_payload']
-    for s in scs:
-        pre = names[s['kind']]
+    n_event = sum(1 for s in scs if s['kind'] != 'I')
+    n_cam = sum(1 for s in scs if s['kind'] in ('A', 'I'))
+    for kind, group in by_kind.items():
+        s, n = group[0], len(group)
+        pre = names[kind]
         bus_m = s['dry_kg'] - mp * s['payload_kg']
         nr, t1 = cer(a, 'bus', bus_m)
         lines[pre + 'bus development (NR)'] = nr
-        lines[pre + 'bus flight unit'] = units(t1, 1, a['learning_curve'])
-        if s['kind'] != 'I':
+        lines[pre + 'bus ' + unit_label(n)] = units(t1, n, S)
+        if kind != 'I':
             nr, t1 = cer(a, 'ins', mp * s['event_payload_kg'])
             lines['Event-camera payload development (NR)'] = nr
-            lines['Event-camera payload flight unit'] = units(t1, 1, a['learning_curve'])
-        if s['kind'] in ('A', 'I'):
+            lines['Event-camera payload ' + unit_label(n_event)] = units(t1, n_event, S)
+        if kind in ('A', 'I'):
             nr, t1 = cer(a, 'ins', mp * s['camera_kg'])
             lines['Crater camera development (NR)'] = nr
-            lines['Crater camera flight unit'] = units(t1, 1, a['learning_curve'])
-    for s in scs:
-        lines[names[s['kind']] + 'launch (rideshare floor)' if len(scs) > 1 else 'Launch (rideshare floor)'] = \
-            launch(s['wet_kg'], a)
+            lines['Crater camera ' + unit_label(n_cam)] = units(t1, n_cam, S)
+    for kind, group in by_kind.items():
+        key = names[kind] + 'launch (rideshare floor)' if len(scs) > 1 else 'Launch (rideshare floor)'
+        if len(group) > 1:
+            key += f' (x{len(group)})'
+        lines[key] = sum(launch(s['wet_kg'], a) for s in group)
     lines = {k[0].upper() + k[1:]: v for k, v in lines.items()}
     hw = sum(v for k, v in lines.items() if 'aunch' not in k)
     lines['Operations'] = a['ops_fraction_per_year'] * hw * dz['mission_years']

@@ -31,6 +31,9 @@ def main():
             print(f"\n== {k}")
             for line in v['explanation']:
                 print('  ' + line)
+        print()
+        for line in (r.get('constellations') or {}).get('lines', []):
+            print(line)
         print('\nwinner:', r['winner'], ' run key:', r['run_key'])
     else:
         from .evaluate import evaluate

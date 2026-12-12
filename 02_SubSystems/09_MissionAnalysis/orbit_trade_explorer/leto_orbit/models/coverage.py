@@ -1,4 +1,4 @@
-"""Watched share, exposure map and range distribution for one watcher.
+"""Watched share, exposure map and range distribution for one watcher, or several phased in one plane.
 
 The geometry is the S1 re-implementation of the architecture trade (architecture_trade/coverage_n.py): same
 orbit, Sun, mosaic, emission-angle limit, night condition and Sun exclusion; its helper functions and constants
@@ -26,7 +26,10 @@ BASE = dict(h1=3000.0, focal=16.0, cols=2, rows=3, orient='along-track')
 RBINS = 48
 
 
-def run_coverage(alt_km, focal_mm, cols, rows, rot90=False, dt=None, days=365.25, chunk=400):
+def run_coverage(alt_km, focal_mm, cols, rows, rot90=False, dt=None, days=365.25, chunk=400, n_watch=1):
+    """n_watch identical watchers in one polar orbit, equally phased (360/n_watch deg apart), as in the
+    architecture trade (section 5.1). A point counts as watched when any watcher sees it, so overlapping
+    footprints count once; its range is that of the nearest watcher that sees it."""
     a = C.R + alt_km
     n = math.sqrt(C.MU / a**3)
     period = 2 * math.pi / n
@@ -60,49 +63,56 @@ def run_coverage(alt_km, focal_mm, cols, rows, rot90=False, dt=None, days=365.25
         dec = C.SUN_LAT * np.sin(lam)
         sun = np.stack([np.cos(dec) * np.cos(lam), np.cos(dec) * np.sin(lam), np.sin(dec)], -1)
         night = (rhat * sun[:, None, :]).sum(-1) < 0
-        u = n * t[:, 0]
-        r_hat = np.cos(u)[:, None] * Nv + np.sin(u)[:, None] * Zv
-        v_hat = -np.sin(u)[:, None] * Nv + np.cos(u)[:, None] * Zv
-        S = a * r_hat
-        zb, xb = -r_hat, v_hat
-        yb = np.cross(zb, xb)
-        V = P - S[:, None, :]
-        dist = np.linalg.norm(V, axis=-1)
-        d = V / dist[..., None]
-        cos_e = -(rhat * d).sum(-1)
-        ok = night & (cos_e >= math.cos(C.EMIS_MAX))
-        ss = (S * sun).sum(-1)
-        perp = np.linalg.norm(S - ss[:, None] * sun, axis=-1)
-        hidden = (ss < 0) & (perp < C.R)
-        ti, pi = np.nonzero(ok)                    # only night points inside the emission limit can be watched
-        if len(ti) == 0:
-            continue
-        dd = d[ti, pi]
-        dx = (dd * xb[ti]).sum(-1); dy = (dd * yb[ti]).sum(-1); dz = (dd * zb[ti]).sum(-1)
-        sx, sy, sz = (sun * xb).sum(-1), (sun * yb).sum(-1), (sun * zb).sum(-1)
-        inf = np.zeros(len(ti), bool)
-        for ax, ay in heads:
-            ca, sa, cb, sb = math.cos(ax), math.sin(ax), math.cos(ay), math.sin(ay)
-            bx = np.array([sa * cb, sb, ca * cb])
-            hx = np.array([ca, 0.0, -sa])
-            hy = np.cross(bx, hx)
-            db = dx * bx[0] + dy * bx[1] + dz * bx[2]
-            dhx = dx * hx[0] + dy * hx[1] + dz * hx[2]
-            dhy = dx * hy[0] + dy * hy[1] + dz * hy[2]
-            fov = (db > 0) & (np.abs(dhx) <= tx * db) & (np.abs(dhy) <= ty * db)
-            cs = sx * bx[0] + sy * bx[1] + sz * bx[2]
-            sun_ok = (cs < math.cos(C.SUN_EXCL)) | hidden
-            inf |= fov & sun_ok[ti]
-        tw, pw = ti[inf], pi[inf]
+        dmin = np.full(night.shape, np.inf)          # range to the nearest watcher that sees the point
+        tn, pn = np.nonzero(night)                    # only night points can be watched: compute nothing else
+        Pn, rn = P[tn, pn], rhat[tn, pn]
+        for w in range(n_watch):
+            u = n * t[:, 0] + 2 * np.pi * w / n_watch
+            r_hat = np.cos(u)[:, None] * Nv + np.sin(u)[:, None] * Zv
+            v_hat = -np.sin(u)[:, None] * Nv + np.cos(u)[:, None] * Zv
+            S = a * r_hat
+            zb, xb = -r_hat, v_hat
+            yb = np.cross(zb, xb)
+            V = Pn - S[tn]
+            dist = np.linalg.norm(V, axis=-1)
+            d = V / dist[:, None]
+            cos_e = -(rn * d).sum(-1)
+            ok = cos_e >= math.cos(C.EMIS_MAX)
+            ss = (S * sun).sum(-1)
+            perp = np.linalg.norm(S - ss[:, None] * sun, axis=-1)
+            hidden = (ss < 0) & (perp < C.R)
+            k = np.nonzero(ok)[0]                      # night points inside the emission limit
+            if len(k) == 0:
+                continue
+            ti, pi = tn[k], pn[k]
+            dd = d[k]
+            dx = (dd * xb[ti]).sum(-1); dy = (dd * yb[ti]).sum(-1); dz = (dd * zb[ti]).sum(-1)
+            sx, sy, sz = (sun * xb).sum(-1), (sun * yb).sum(-1), (sun * zb).sum(-1)
+            inf = np.zeros(len(ti), bool)
+            for ax, ay in heads:
+                ca, sa, cb, sb = math.cos(ax), math.sin(ax), math.cos(ay), math.sin(ay)
+                bx = np.array([sa * cb, sb, ca * cb])
+                hx = np.array([ca, 0.0, -sa])
+                hy = np.cross(bx, hx)
+                db = dx * bx[0] + dy * bx[1] + dz * bx[2]
+                dhx = dx * hx[0] + dy * hx[1] + dz * hx[2]
+                dhy = dx * hy[0] + dy * hy[1] + dz * hy[2]
+                fov = (db > 0) & (np.abs(dhx) <= tx * db) & (np.abs(dhy) <= ty * db)
+                cs = sx * bx[0] + sy * bx[1] + sz * bx[2]
+                sun_ok = (cs < math.cos(C.SUN_EXCL)) | hidden
+                inf |= fov & sun_ok[ti]
+            tw, pw = ti[inf], pi[inf]
+            dmin[tw, pw] = np.minimum(dmin[tw, pw], dist[k[inf]])
+        tw, pw = np.nonzero(np.isfinite(dmin))
         np.add.at(hours, pw, dt / 3600.0)
-        rhist += np.histogram(dist[tw, pw], bins=redges, weights=area[pw])[0]
+        rhist += np.histogram(dmin[tw, pw], bins=redges, weights=area[pw])[0]
     hours *= 365.25 / days
     return pts, area, hours, redges, rhist, dt
 
 
 def _run(inp):
     pts, area, hours, redges, rhist, dt = run_coverage(inp['h1'], inp['focal'], inp['cols'], inp['rows'], inp['rot90'],
-                                                       DT[inp['fidelity']])
+                                                       DT[inp['fidelity']], n_watch=inp.get('n_watch', 1))
     lat = pts[:, 0]
     phi = float((hours * area).sum() / C.YEAR_H)
     s = hours * area
@@ -125,18 +135,30 @@ def _run(inp):
                 dt_s=float(dt))
 
 
-def inputs_of(h1, focal, cols, rows, orient, fidelity):
-    return dict(h1=round(float(h1), 1), focal=round(float(focal), 2), cols=int(cols), rows=int(rows),
-                rot90=(orient == 'cross-track'), fidelity=fidelity)
+def inputs_of(h1, focal, cols, rows, orient, fidelity, n_watch=1):
+    inp = dict(h1=round(float(h1), 1), focal=round(float(focal), 2), cols=int(cols), rows=int(rows),
+               rot90=(orient == 'cross-track'), fidelity=fidelity)
+    if n_watch > 1:                       # one watcher keeps the cache keys of earlier runs
+        inp['n_watch'] = int(n_watch)
+    return inp
 
 
-def raw(h1, focal, cols, rows, orient='along-track', fidelity='screen'):
-    inp = inputs_of(h1, focal, cols, rows, orient, fidelity)
+def raw(h1, focal, cols, rows, orient='along-track', fidelity='screen', n_watch=1):
+    inp = inputs_of(h1, focal, cols, rows, orient, fidelity, n_watch)
     return cache.cached('coverage', VERSION, inp, lambda: _run(inp))
 
 
-def watched_share(h1, focal, cols, rows, orient='along-track', fidelity='screen'):
+def watched_share(h1, focal, cols, rows, orient='along-track', fidelity='screen', n_watch=1):
+    """The S1 scale factors come from the one-watcher baseline. n watchers phased in one plane: the one-watcher
+    result times n (architecture trade, section 2.2 and 5.1: their footprints barely overlap, so the exposure map,
+    watched share and band hours multiply by n; the range distribution and the per-flash MO-002 precision are
+    unchanged). Team decision, 8 Dec 2026; the union over all watchers (raw(..., n_watch)) checks it in the tests.
+    This reuses the one-watcher coverage and yield caches."""
     out, hit = raw(h1, focal, cols, rows, orient, fidelity)
+    if n_watch > 1:
+        out = dict(out, phi_geometric=out['phi_geometric'] * n_watch,
+                   band10_min_h_per_yr={b: h * n_watch for b, h in out['band10_min_h_per_yr'].items()},
+                   worst_band_h_per_yr=out['worst_band_h_per_yr'] * n_watch, n_watch=n_watch)
     base, _ = raw(BASE['h1'], BASE['focal'], BASE['cols'], BASE['rows'], BASE['orient'], fidelity)
     k = PHI_S1 / base['phi_geometric']
     hk = 306.1 / base['worst_band_h_per_yr'] if base['worst_band_h_per_yr'] > 0 else 1.0

@@ -47,6 +47,12 @@ SOURCES = {
     'MASS1': 'Team workbook initialMassBudgetEstimation.xlsx (3 Dec 2026): sheet 02 source numbers (Ekpo 2019 '
              'Table VII bus split; Lunar Trailblazer, Ehlmann et al. 2022; LADEE, Elphic et al. 2014; ESA margin rules '
              'ESA-SREPA2011097) and sheet 03 five-step mass calculator. Implemented in leto_orbit/models/parametric_mass.py.',
+    'MIN1': 'Smallest lunar-orbit spacecraft flown: CAPSTONE, 25 kg, 12U, NRHO (NASA/Advanced Space, 2022); '
+            'Longjiang-2, about 47 kg, 357 x 13,704 km lunar orbit (2018). The 14 kg 6U attempts LunaH-Map, Lunar '
+            'IceCube (Artemis I, 2022) and Lunar Flashlight (2022-23) did not reach lunar orbit (propulsion and power '
+            'failures). Design reference: 12U, 25 kg lunar small satellite with 1,200 m/s chemical delta-v, J. Rovey, '
+            'NASA STP Tech Expo 2022, https://ntrs.nasa.gov/citations/20220006559; B. Cline et al., J. Spacecraft '
+            'and Rockets, doi:10.2514/1.A35820.',
     'Arney & Wilhite': 'D. Arney and A. Wilhite, cost estimating relationships for spacecraft bus and scientific '
                        'instruments, as used in the architecture trade [C1].',
 }

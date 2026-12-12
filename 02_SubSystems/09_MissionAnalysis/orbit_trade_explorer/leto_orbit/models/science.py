@@ -187,24 +187,28 @@ def rate_draws(r, route, a):
     return n10 * g['avail'] * a['availability_scale'] * g['p_loc'] * acc * g['f_before'] * g['cmax'] * y1
 
 
-def failure_mc(Y1, phi, W, Ti, hazard, cap, route, seed=20261206):
+def failure_mc(Y1, phi, W, Ti, hazard, cap, route, seed=20261206, n_watch=1):
     """Pairs per draw; each spacecraft fails at an exponential random time (constant hazard per year).
-    own: one spacecraft watches W yr, then images the shared target list for Ti yr; failing during imaging loses
-    the unimaged share. ext: watches W yr; an external orbiter images the sites. dedicated (trade.py timeline):
-    a watcher watches for the whole mission W, a second spacecraft images each site Ti yr (the lag) after its flash,
-    so a flash at t counts if t < watcher failure and t + Ti < min(imager failure, W)."""
+    own: the spacecraft watch W yr, then image the shared target list for Ti yr; the list is imaged while any of
+    them works, and failing during imaging loses the unimaged share. ext: watches W yr; an external orbiter images
+    the sites. dedicated (trade.py timeline): the watchers watch for the whole mission W, a separate spacecraft
+    images each site Ti yr (the lag) after its flash, so a flash at t counts if t < watcher failure and
+    t + Ti < min(imager failure, W). With n_watch watchers each contributes phi / n_watch while it works
+    (trade.py sim(); the phased footprints barely overlap)."""
     rng = np.random.default_rng(seed)
-    T = rng.exponential(1 / hazard, NDRAW) if hazard > 0 else np.full(NDRAW, np.inf)
+    draw = lambda: rng.exponential(1 / hazard, NDRAW) if hazard > 0 else np.full(NDRAW, np.inf)
+    T = np.stack([draw() for _ in range(n_watch)])           # same draws as before for one watcher
     tw = np.minimum(T, W)
+    phi1 = phi / n_watch
     if route == 'own':
-        img = np.clip((np.minimum(T, W + Ti) - W) / Ti, 0, 1)
-        expo = phi * tw * img
+        img = np.clip((np.minimum(T.max(0), W + Ti) - W) / Ti, 0, 1)
+        expo = phi1 * tw.sum(0) * img
     elif route == 'dedicated':
-        T2 = rng.exponential(1 / hazard, NDRAW) if hazard > 0 else np.full(NDRAW, np.inf)
+        T2 = draw()
         cut = np.clip(np.minimum(T2, W) - Ti, 0, None)
-        expo = phi * np.minimum(tw, cut)
+        expo = phi1 * np.minimum(tw, cut[None, :]).sum(0)
     else:
-        expo = phi * tw
+        expo = phi1 * tw.sum(0)
     return rng.poisson(Y1 * expo * cap)
 
 
