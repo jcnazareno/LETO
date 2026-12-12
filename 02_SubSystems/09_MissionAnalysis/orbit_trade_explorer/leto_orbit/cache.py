@@ -38,18 +38,20 @@ def _load(stage, refresh=False):
     if p.exists():
         pos = _POS.get(stage, 0)
         if p.stat().st_size > pos:
-            with open(p) as f:
+            # binary, so the byte positions are exact with Windows line ends; a blank or damaged line (two
+            # processes appending at once) is skipped, and only an unfinished last line stops the read
+            with open(p, 'rb') as f:
                 f.seek(pos)
                 for line in f:
-                    if line.endswith('\n') and line.strip():
+                    if not line.endswith(b'\n'):
+                        break
+                    pos += len(line)
+                    if line.strip():
                         try:
                             r = json.loads(line)
                             d[r['key']] = r
                         except (ValueError, KeyError):
                             pass
-                        pos += len(line.encode())
-                    else:
-                        break
             _POS[stage] = pos
     return d
 

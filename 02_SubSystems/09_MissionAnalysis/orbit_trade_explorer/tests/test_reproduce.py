@@ -190,3 +190,93 @@ def test_split_follows_review_rules():
     r = evaluate(dict(REF, watch_years=3.0, imager_aperture_mm=400.0, imager_focal_mm=300.0), 'C+I', pinned,
                  early_exit=True)
     assert r['design']['imager_aperture_mm'] == 400.0 and 'FNUM' in r['failed']
+
+
+def test_constellation_learning_curve_and_one_development():
+    """nxA: one development per design, n flight units on the learning curve, one launch per spacecraft."""
+    from leto_orbit.evaluate import evaluate
+    cfg = AS.merged({})
+    one = evaluate(REF, 'A', cfg, early_exit=True)['cost']['lines']
+    two = evaluate(REF, '2xA', cfg, early_exit=True)['cost']['lines']
+    S = cfg['assumptions']['learning_curve']
+    assert math.isclose(two['Combined spacecraft bus development (NR)'], one['Bus development (NR)'])
+    assert math.isclose(two['Combined spacecraft bus flight units (x2)'],
+                        one['Bus flight unit'] * (1 + 2 ** (math.log(S) / math.log(2))))
+    assert math.isclose(two['Combined spacecraft launch (rideshare floor) (x2)'], 2 * one['Launch (rideshare floor)'])
+
+
+def test_constellation_failure_mc_reduces_to_one_watcher():
+    """n_watch = 1 gives the earlier draws exactly; without failures n watchers give the same total exposure."""
+    import numpy as np
+    from leto_orbit.models import science as SCI
+    Y1 = np.full(SCI.NDRAW, 100.0)
+    for route in ('own', 'dedicated', 'ext'):
+        a = SCI.failure_mc(Y1, 0.1, 2.5, 0.5, 0.03, 1.0, route)
+        b = SCI.failure_mc(Y1, 0.1, 2.5, 0.5, 0.03, 1.0, route, n_watch=1)
+        assert (a == b).all()
+        c = SCI.failure_mc(Y1, 0.2, 2.5, 0.5, 0.0, 1.0, route, n_watch=2)
+        d = SCI.failure_mc(Y1, 0.2, 2.5, 0.5, 0.0, 1.0, route, n_watch=1)
+        assert (c == d).all()
+
+
+def test_phased_watchers_add_coverage():
+    """Trade section 5.1 (W2x6s, W3x6s): watchers phased in one plane multiply the watched share by 2.00 and 3.00
+    and leave the per-flash MO-002 precision unchanged."""
+    one, _ = COV.raw(3000, 16, 2, 3, 'along-track', 'screen')
+    for n in (2, 3):
+        out, _ = COV.raw(3000, 16, 2, 3, 'along-track', 'screen', n_watch=n)
+        assert abs(out['phi_geometric'] / one['phi_geometric'] - n) < 0.01 * n
+        assert abs(out['sigma_apex_antapex'] - one['sigma_apex_antapex']) < 0.01
+
+
+def test_constellation_redundancy_and_quickcost_units():
+    """Watchers are 1-out-of-n redundant in REL; QuickCost prices units 2..n at qc_unit_fraction of the CER."""
+    cfg = AS.merged({})
+    p = evaluate(REF, 'A', cfg)['p_survive_each']
+    r2 = evaluate(REF, '2xA', cfg)
+    assert math.isclose(r2['p_survive'], 1 - (1 - p) ** 2)
+    ci = evaluate(REF, '2xC+I', cfg)
+    assert math.isclose(ci['p_survive'], ci['p_survive_each'])        # the single imager limits 'each spacecraft'
+    cfg['assumptions']['cost_model'] = 'NASA QuickCost 5.0'
+    one = evaluate(REF, 'A', cfg, early_exit=True)['cost']['lines']
+    three = evaluate(REF, '3xA', cfg, early_exit=True)['cost']['lines']
+    cer = one['Spacecraft incl. instruments, PM/SE/S&MA (QuickCost CER)']
+    q = math.log(cfg['assumptions']['learning_curve']) / math.log(2)
+    extra = next(v for k, v in three.items() if k.startswith('Spacecraft units 2-3'))
+    assert math.isclose(extra, 0.40 * cer * (2 ** q + 3 ** q))
+
+
+def test_constellation_coverage_is_one_watcher_times_n():
+    one, _ = COV.watched_share(3000, 16, 2, 3, 'along-track', 'screen')
+    three, _ = COV.watched_share(3000, 16, 2, 3, 'along-track', 'screen', n_watch=3)
+    assert math.isclose(three['phi'], 3 * one['phi']) and three['range_weights'] == one['range_weights']
+    assert three['sigma_apex_antapex'] == one['sigma_apex_antapex']
+
+
+def test_cache_reads_past_blank_and_damaged_lines(tmp_path, monkeypatch):
+    """A blank or damaged line (two processes appending at once) must not hide the records after it."""
+    from leto_orbit import cache
+    monkeypatch.setattr(cache, 'CACHE', tmp_path)
+    monkeypatch.setattr(cache, '_MEM', {})
+    monkeypatch.setattr(cache, '_POS', {})
+    cache.put('t', 'v', {'x': 1}, 1)
+    with open(tmp_path / 't.jsonl', 'a') as f:
+        f.write('\n{"key": broken\n')
+    cache.put('t', 'v', {'x': 2}, 2)
+    monkeypatch.setattr(cache, '_MEM', {})
+    monkeypatch.setattr(cache, '_POS', {})
+    assert cache.get('t', 'v', {'x': 1}) == 1 and cache.get('t', 'v', {'x': 2}) == 2
+
+
+def test_minimum_dry_mass_floor():
+    """A small dedicated imager is raised to the 16 kg dry minimum at the same mass ratio; 0 turns the floor off;
+    spacecraft above the floor are unchanged."""
+    d = dict(REF, watch_years=3.0, imager_aperture_mm=50.0)
+    off = evaluate(d, 'C+I', AS.merged({'assumptions': {'min_dry_kg': 0.0}}))
+    on = evaluate(d, 'C+I', AS.merged({}))
+    (w0, i0), (w1, i1) = off['spacecraft_list'], on['spacecraft_list']
+    assert i0['dry_kg'] < 16.0 and i1['dry_kg'] == 16.0
+    assert math.isclose(i1['wet_kg'] / i1['dry_kg'], i0['wet_kg'] / i0['dry_kg'])
+    assert math.isclose(i1['propellant_kg'], i1['wet_kg'] - i1['dry_kg'])
+    assert w1['wet_kg'] == w0['wet_kg']
+    assert on['cost']['total'] > off['cost']['total']
