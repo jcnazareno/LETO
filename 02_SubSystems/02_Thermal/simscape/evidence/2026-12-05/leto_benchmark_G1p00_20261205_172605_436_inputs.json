@@ -1,0 +1,37 @@
+{
+  "name": "benchmark_G1p00",
+  "description": "Two-node solver benchmark, conductance check. thermalModelDefinition.md, Two-node solver benchmark. Prescribed test inputs: lunar IR on the front face only, back face adiabatic, no albedo, no direct sunlight, no other heat paths.",
+  "tolerance_K": 0.01,
+  "nodes": [
+    {
+      "id": "plate",
+      "Q_W": 0.0,
+      "surfaces": [
+        {
+          "name": "front face, Moon-facing",
+          "area_m2": 0.1,
+          "eps_IR": 0.9,
+          "alpha_IR": 0.9,
+          "q_inc_IR_W_per_m2": 992.521,
+          "T_sink_K": 0.0
+        }
+      ]
+    },
+    {
+      "id": "camera",
+      "Q_W": 1.0,
+      "surfaces": []
+    }
+  ],
+  "conductive_links": [
+    {
+      "a": "camera",
+      "b": "plate",
+      "G_W_per_K": 1.0
+    }
+  ],
+  "expected": {
+    "plate": 364.746,
+    "camera": 365.746
+  }
+}

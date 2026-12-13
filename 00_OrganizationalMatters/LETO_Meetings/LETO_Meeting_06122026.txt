@@ -1,0 +1,1559 @@
+Meeting in General-20261206_163818-Meeting Transcript
+December 6, 2026, 3:38PM
+1h 3m 18s
+
+Jesse Christian Nazareno started transcription
+
+Gordon Hahmeyer   0:03
+So I am looking at other missions, how they done it. That gave some good data for the mass estimate.
+
+Niklas Schöttmer   0:05
+Oh, yeah.
+Okay, I kind of have to go catch a train, but yeah.
+
+Gordon Hahmeyer   0:18
+Yeah.
+Yeah, thanks for taking the time, and if you have any questions, just ask in the group.
+
+Niklas Schöttmer   0:26
+Yeah, yeah, I will. Perfect.
+Let's see you guys on Wednesday.
+
+Gordon Hahmeyer   0:33
+See you.
+
+Marina Braun   0:39
+We already had some notes for the presentation. Do we have a presentation deck yet before everyone can copy their stuff? I didn't see that yet on the good.
+
+Gordon Hahmeyer   0:54
+Honestly, I thought we did, but I haven't seen it.
+
+Marina Braun   0:54
+So, the other, yeah, I thought we did too, but I didn't find it, so maybe we can, if there is.
+And if anyone knows, we can also put it into WhatsApp, maybe, so everyone sees and can do their work, I guess.
+
+Gordon Hahmeyer   1:44
+Um, Marina.
+Do you, did you have a look at the?
+The stuff.
+
+Marina Braun   1:52
+Yeah, I did already install everything so I can open your tool. I did not do a run yet, but generally it seems to be working.
+
+Gordon Hahmeyer   2:04
+Okay, yeah.
+I have a full full run running right now.
+It's been running for a while.
+And for now, nothing.
+Nothing really has changed compared to the short run.
+Yeah, but it's also the same assumptions as before.
+I did a completely new write-up of every single equation.
+Um...
+
+Marina Braun   2:43
+Okay.
+
+Gordon Hahmeyer   2:44
+So.
+Might be interesting to look at that.
+I'm gonna commit it once, once the big one is finished, and then...
+With with those as well, I wasn't able yet to do the multiple cell-like case.
+I would like to do that, but I think I'll be able to do that earliest on Tuesday.
+
+Marina Braun   3:15
+Yes, although maybe for the presentation, can we for that use what Luis has been doing, because he did simulate some software, but I'm not sure what exactly he had to.
+
+Gordon Hahmeyer   3:24
+Yeah, I don't know what Lewis has to be, to be exact.
+I mean, he posted some of the GMAT results, but...
+
+Marina Braun   3:32
+Yes, yes, we are, and I saw the list and I said it was not, yeah.
+
+Gordon Hahmeyer   3:34
+They honestly didn't tell me anything I didn't know.
+
+Marina Braun   3:39
+Yeah, I was also planning until like tomorrow evening to come up with some power subsystem requirements, just so we also have some of those in the presentation. And I guess I'll spend like also at least a minute on those, maybe. I think maybe a minute is enough on those. Don't know the supporting one point.
+
+Gordon Hahmeyer   3:52
+Yeah.
+Yeah, I mean it is definitely enough. You could, can you do the...
+
+Marina Braun   4:00
+Yeah.
+
+Gordon Hahmeyer   4:04
+Do we have a good power budget estimate? I think it would be around the time we have that.
+
+Marina Braun   4:14
+We don't have anything on that yet, right? I did the tools.
+
+Gordon Hahmeyer   4:17
+I mean, I did publish the.
+the preliminary estimate, but that's really just rule of thumb.
+It might be good to also come up with a little bit better power estimate, because then we can size our solar panels already.
+
+Marina Braun   4:32
+Yeah.
+Where did you have one? Because it's not in the section for the power subsystem. Yeah, it's just one. It was just an SR1 number or something.
+
+Gordon Hahmeyer   4:39
+I don't have a good, I don't have a good one, no.
+In the SRR, there's just best guess numbers.
+
+Marina Braun   4:47
+Yeah.
+Yeah, OK.
+
+Gordon Hahmeyer   4:50
+So, you might need to refine those before presenting them.
+
+Marina Braun   4:52
+Yes, yeah.
+
+Gordon Hahmeyer   4:54
+You can generally assume about one watt.
+peak power event camera head.
+
+Marina Braun   5:03
+Yeah.
+
+Gordon Hahmeyer   5:04
+Um...
+Other than that...
+The SRR already tells you like, I guess, 12 watts peak power for the imaging camera.
+The big uncertainty is how much power we will need for the power system.
+and for the telecom transmit.
+
+Marina Braun   5:20
+Mhm.
+
+Gordon Hahmeyer   5:23
+That's honestly the big things. I wouldn't worry about other terms as much. Maybe the heater, maybe the heater is going to be a problem. I have no idea to be honest. Thumb is kind of a blind spot store.
+
+Marina Braun   5:35
+Nope.
+
+Gordon Hahmeyer   5:40
+But yeah, if you have power requirements, you can just ping me and I'll have a look.
+
+Marina Braun   5:46
+Yeah.
+
+Gordon Hahmeyer   5:48
+And then I can add comments if I find that something is missing.
+
+Marina Braun   5:52
+Mhm.
+
+Gordon Hahmeyer   5:54
+Because power requirements are also always basically the same, and I have a decent idea of...
+
+Marina Braun   6:00
+Yes.
+
+Gordon Hahmeyer   6:01
+What they should look like, so...
+I can tell you if I think anything's missing.
+You might, it might be interesting to do the trade-off of what power generation and power storage system to use.
+But I think it's pretty obvious that we need solar panels exclusively with a battery that's probably a few 100 watt hours.
+
+Marina Braun   6:29
+Yes.
+Yeah.
+
+Gordon Hahmeyer   6:37
+I don't think anything interesting is going to happen there.
+
+Marina Braun   6:37
+Hmm, as is probably the standard.
+Yeah.
+
+Gordon Hahmeyer   6:50
+You can say that radio.
+Radio generators are going to be too heavy for our spacecraft.
+And.
+Yeah, I think that's about it.
+
+Marina Braun   7:06
+Yeah.
+
+Gordon Hahmeyer   7:08
+Battery technology might be interesting.
+
+Marina Braun   7:12
+Ohh.
+Just you also there, right?
+Did you put the slides somewhere that you had notes on parallel in on last this week or?
+
+Gordon Hahmeyer   8:00
+Yeah, muted, by the way.
+
+Marina Braun   8:01
+I'm not sure if he could hear.
+I know.
+Maybe you didn't hear.
+
+Gordon Hahmeyer   8:17
+I am, I think you might hear.
+Might be a problem that is muted. Let me check.
+
+Jesse Christian Nazareno   8:45
+Yeah, sorry. Are you able to hear me now or?
+
+Gordon Hahmeyer   8:48
+Yeah, I can hear Marina. I'm sorry. I think I muted you on accident. I think you have to unmute yourself. Okay. I was just testing around. Okay.
+
+Marina Braun   8:52
+Yeah, you did, but I'm unmuted again.
+
+Gordon Hahmeyer   8:57
+I can mute people, but I can't unmute people.
+
+Jesse Christian Nazareno   8:58
+Okay.
+
+Gordon Hahmeyer   9:02
+I think I might have muted you on accident again.
+
+Jesse Christian Nazareno   9:03
+No, I think this was on my side. I have put, unless you guys have created another PowerPoint slide, I'm not sure about that, but for the one that has been posted in our Teams channel, I've
+
+Marina Braun   9:05
+Yeah.
+
+Gordon Hahmeyer   9:07
+Sorry.
+
+Jesse Christian Nazareno   9:20
+Already sort of put up the stakeholder slide. Not sure if you guys are on there. I can't really see people.
+
+Marina Braun   9:28
+Yeah, where exactly was that posted? Because I went through Teams and Git and I didn't find any slides, so I don't know. Maybe you can link them in the WhatsApp group as well, so people find them or something.
+
+Jesse Christian Nazareno   9:38
+Um...
+Give me a moment.
+
+Gordon Hahmeyer   9:44
+You can also, you can add files that are on team in this meeting chat.
+
+Marina Braun   9:49
+Or that, yes.
+
+Gordon Hahmeyer   9:52
+At least, and then everybody here in Northwest, sir.
+
+Jesse Christian Nazareno   9:59
+I think, I think I put it in one of the folders.
+How do I access the general folders here under documents, reports, and presentations? So I'll just share the link.
+
+Gordon Hahmeyer   10:18
+Ah, I see it.
+It's on the subsystem level. You can't really get to it on a nice way.
+
+Marina Braun   10:24
+Oh, okay.
+
+Jesse Christian Nazareno   10:27
+Yeah, it's kind of dumb. Maybe one of you guys could move it to the...
+
+Marina Braun   10:28
+It is very wired and fun.
+
+Gordon Hahmeyer   10:31
+Yeah, I'm gonna move it now.
+
+Marina Braun   10:32
+Yeah.
+
+Jesse Christian Nazareno   10:33
+Thank you.
+Could you guys also explain, because I saw, I pulled the new updates for the mission analysis subsystem, and it seems like that you guys have chosen or gone for a...
+Two satellite architecture now, is this correct?
+
+Gordon Hahmeyer   11:06
+No, not really. What doc made you think that?
+
+Jesse Christian Nazareno   11:14
+The.
+There's this diagram that you guys have of the trade-off analysis, and one of them was...
+
+Gordon Hahmeyer   11:17
+Um...
+
+Jesse Christian Nazareno   11:26
+just by looking at the legend and also the...
+The MD file.
+Give me a second to pull it up.
+In the Pareto PNG, at least first of all, I'm not sure if I'm understanding this legend correctly.
+Or maybe this one is better, this architecture trade.md. I mean, in the very first thing here it says, recommendation to identical combined spacecraft, each with blah, blah, blah, blah, blah.
+This.
+Is this the final, is this what the trade-off comes to in conclusion that we have a two satellite system architecture?
+
+Gordon Hahmeyer   12:36
+Give me a second. I have to find what file you're referring to.
+
+Jesse Christian Nazareno   12:44
+I'm looking at right now at 09 mission analysis, architecture trade, architecture trade on MD.
+At least this was the update that I pulled.
+
+Gordon Hahmeyer   12:56
+Oh.
+I see. Yeah, sorry on me. That was a previous folder that was committed.
+The actual, the Arbitrate Explorer is the updated version.
+
+Jesse Christian Nazareno   13:15
+The what?
+
+Gordon Hahmeyer   13:16
+I was the Orbitrate Explorer, the folder right below it, that is actually the updated version. The architecture trade file, I thought I excluded that.
+
+Jesse Christian Nazareno   13:19
+Okay.
+
+Gordon Hahmeyer   13:30
+Passive.
+
+Jesse Christian Nazareno   13:30
+Okay.
+
+Gordon Hahmeyer   13:34
+Yeah, that's the second of December, and that was just a first test, and...
+I'm just gonna delete that from Ricket because I don't think it has anything useful on it.
+
+Jesse Christian Nazareno   13:53
+Yeah, because I was kind of confused. I thought this was the final conclusion, so...
+
+Gordon Hahmeyer   13:56
+Yeah.
+No, in the Arbitrate Explorer that has all of the updated stuff. And there's no final conclusion written in there. But if you run this new version...
+That I can, to catch you up to speed, the new version of the architecture trait only compares one combined spacecraft with a combined imager and watcher architecture. And also you can do an external watcher.
+but it's kind of excluded right away because external images are not reliably obtainable, at least to our pre-analysis. And this one basically goes, it varies all of the design variables with a pretty wide range.
+
+Jesse Christian Nazareno   14:42
+Yep.
+
+Gordon Hahmeyer   14:51
+And then goes through a step of deterministic calculations.
+Which we checked, and...
+Yeah, then it basically it uses your mass estimate as well.
+So the one from the workbook, and then applies a common cost model to then tell you which kind of architectures are beating other ones in terms of cost.
+
+Jesse Christian Nazareno   15:19
+Okay, sounds good.
+
+Gordon Hahmeyer   15:22
+I can tell you from the results we founded a few times, and...
+Basically, the combined spacecraft still wins.
+but with a pretty small margin.
+
+Jesse Christian Nazareno   15:35
+OK.
+
+Gordon Hahmeyer   15:37
+So we're talking about a margin of about 7 million cheaper.
+
+Jesse Christian Nazareno   15:43
+Seven 7 million cheaper.
+Did I understand that? Seven million?
+
+Gordon Hahmeyer   15:51
+Yeah.
+
+Jesse Christian Nazareno   15:53
+Okay.
+
+Gordon Hahmeyer   15:54
+So, the current results are kind of eighty-four million for one spacecraft, and two spacecraft come out at about ninety-two million.
+
+Jesse Christian Nazareno   16:06
+All right, and are we still sticking with the 15 heads or?
+
+Gordon Hahmeyer   16:13
+So we were able to optimize the first baseline a bit.
+The new optimum is a bit lighter.
+So it is only 120 kilograms overall compared to, but that also comes a bit down to updating the mask model.
+
+Jesse Christian Nazareno   16:26
+Mhm.
+Is that is that dry mass or?
+
+Gordon Hahmeyer   16:32
+Um...
+That's wet mass.
+
+Jesse Christian Nazareno   16:35
+Okay.
+
+Gordon Hahmeyer   16:37
+So that's about 20 kilograms lighter than the first estimate. And it's only, it varies a bit between 6:00 and 8:00 has.
+
+Jesse Christian Nazareno   16:42
+Right.
+First estimate based on based on what estimates the one that I've given or the one that you've calculated previously.
+
+Gordon Hahmeyer   16:58
+So.
+This one is based on, like, a completely independent calculation, which just...
+depends on itself, it kind of calculates.
+goes through a set of calculations step by step. But the mass model is, it's using what you have in the workbook.
+
+Jesse Christian Nazareno   17:20
+Okay.
+
+Gordon Hahmeyer   17:20
+With the with the switch between the three different the conservative the.
+The optimistic and the neutral case, depending on payload mass.
+
+Jesse Christian Nazareno   17:33
+Okay, good. Because there were three different, they were pretty different from each other, the ones, the other missions that I've analyzed. And yeah.
+
+Gordon Hahmeyer   17:37
+Yeah.
+It used to be a it used to be a hard cut off between the three cases depending on payload mass, but that produced some kind of problematic results because because you were able to get a lighter spacecraft by making a heavier payload.
+
+Jesse Christian Nazareno   17:50
+Mhm.
+Okay.
+
+Gordon Hahmeyer   18:01
+So, right now, it's just an interpolation between all three cases, depending on...
+depending on the payload. So a light payload is going to favor the conservative case, but it's also going to...
+depend a bit on the nominal and optimistic case, just so there's a smooth transition between the cases.
+
+Jesse Christian Nazareno   18:25
+Alright.
+Also, I'm not sure if...
+Has Niklas already discussed with you guys regarding the launcher selection?
+
+Gordon Hahmeyer   18:41
+Yes, somewhere he was around for the first half an hour and we discussed the payload and launcher side. So for the launcher side, he had the least input because it's still not very clear. What we will end up needing, it very much depends on kind of the...
+Incoming trajectory to the moon.
+But yeah, there are only a few launchers which can get you that far anyways, so...
+
+Jesse Christian Nazareno   19:11
+And what are those? Because last week you speculated on the SpaceX Falcon 9, I think. All right. Okay.
+
+Gordon Hahmeyer   19:19
+Yeah.
+If I can do that, Ariana can do that. I'm not sure if the Russian version can do it.
+But yeah, it's a little bit too early yet to say really which launcher we'll end up choosing.
+
+Jesse Christian Nazareno   19:37
+Alright.
+
+Gordon Hahmeyer   19:38
+So, there wasn't much update on on that.
+But it is not a super crucial choice, it's definitely something that can be made later.
+
+Jesse Christian Nazareno   19:52
+Okay.
+Um...
+Regarding the presentation, not sure if you guys are, Gordon is on it, I can see. Have you guys discussed anything so far about it or Gordon actually, you said you had like a template, right?
+
+Gordon Hahmeyer   20:15
+Yeah, but I wouldn't bother just like it is right now.
+Doesn't have to be much nicer, to be honest.
+
+Marina Braun   20:23
+Would just be the usual someone, right?
+
+Jesse Christian Nazareno   20:23
+Okay.
+
+Marina Braun   20:27
+Yeah, I guess it was more.
+
+Gordon Hahmeyer   20:27
+There's one from the spacecraft Jr. system, but it does no benefit to using that. I can tell you with the stakeholder slide right away that's a problem because the left part is too small.
+
+Marina Braun   20:34
+Okay.
+
+Gordon Hahmeyer   20:41
+Gorka is very adamant about you shouldn't put anything on slides that's just too small to read.
+
+Jesse Christian Nazareno   20:50
+Yeah, okay.
+I'm not trying to introduce everything though because we have one minute and I kind of thought this zoom in level would be...
+
+Gordon Hahmeyer   21:02
+I mean, it's nice to show that we have a table, but it's not useful in terms of conveying information.
+
+Jesse Christian Nazareno   21:02
+Mm.
+So, how should we formulate this then?
+
+Gordon Hahmeyer   21:13
+I think it makes more sense in terms of conveying information that you list what kind of stakeholder categories we have and how they impact our mission.
+
+Jesse Christian Nazareno   21:25
+Alright.
+
+Gordon Hahmeyer   21:27
+So we have these four categories, the scientific community, the space agencies, commercial space industry, and the regulatory governance. The scientific community impacts us in that in that way. Space agencies like impact us on that in that way.
+
+Jesse Christian Nazareno   21:27
+But.
+
+Gordon Hahmeyer   21:49
+Yeah, I think it's not important to show that we have a table and what this table does because Golga's never going to read the table.
+It makes more sense and also the Laura and Francesca have read the table already. So I think it makes more sense to be like, hey, these are our stakeholders.
+
+Jesse Christian Nazareno   22:11
+Okay.
+
+Gordon Hahmeyer   22:11
+And this is why they're important.
+
+Marina Braun   22:13
+Yep.
+Yeah, I guess with the maybe even with the part about the benefits for them, maybe don't take the whole sentence from the table, but either just a few notes or just present that. Like talk about it and just write the stakeholder names or something.
+
+Gordon Hahmeyer   22:35
+Yeah.
+
+Jesse Christian Nazareno   22:35
+Alright.
+
+Marina Braun   22:36
+Yeah.
+
+Gordon Hahmeyer   22:36
+That sounds reasonable.
+
+Jesse Christian Nazareno   22:39
+Then, um, let's let's talk about the contents as well, currently.
+Um, 'cause right now I'm here at the dot, dot, dot, and uh...
+Okay, you're adding something, okay, nice.
+Subsystems or...
+
+Gordon Hahmeyer   23:11
+Yeah, and...
+
+Jesse Christian Nazareno   23:11
+Do you think we should mention already the top level?
+System requirements that we've.
+Derived.
+
+Gordon Hahmeyer   23:23
+I think it makes sense, but I don't know in what capacity yet.
+
+Marina Braun   23:27
+I mean, they said everything we want feedback on, so I would say absolutely, but yeah. Is a minute each already too much, or are we, I mean, or do we not have any requirements on some systems anyway?
+
+Gordon Hahmeyer   23:42
+Yeah, I'm just putting the list down now, so we can, so we can see.
+
+Marina Braun   23:43
+So it's like just a few.
+
+Jesse Christian Nazareno   23:54
+I think.
+I'll put this first in a backup slide.
+
+Gordon Hahmeyer   24:16
+Who is responsible for data handling?
+
+Marina Braun   24:21
+Was it Alex or is it someone else I forgot?
+
+Jesse Christian Nazareno   24:21
+Um...
+Let me check, should be in the general.
+
+Marina Braun   24:29
+I think Alex was data handling and telecom, right?
+She also ground station with those three, I forgot.
+
+Gordon Hahmeyer   24:36
+Yeah, I think so.
+
+Jesse Christian Nazareno   24:36
+A data handling is actually you and Alex, but I think yeah, Alex is the responsible one for this.
+
+Marina Braun   24:44
+Oh yeah, I was only put down there to cross-check.
+Not really to to write at the moment, yeah.
+
+Jesse Christian Nazareno   24:50
+Cross-check, okay.
+
+Gordon Hahmeyer   24:51
+Yeah, the first name is the main responsible person. That's what I mainly care about.
+
+Marina Braun   24:53
+Yeah.
+
+Jesse Christian Nazareno   24:59
+By the way, in the...
+I've done two things regarding the Latex reports. First of all, I've updated the readme file for our repository. It should contain an instruction there, basically. I'm not sure if, or wait, I won't explain that first.
+Um, I'm not sure if it makes sense and if you guys would agree with me, but I've added the Latex report file project file.
+in our GitHub repository, which means it has to be pulled separately as well, because it's just a copy. I'm not sure if that makes sense.
+
+Gordon Hahmeyer   25:45
+I don't think it makes sense. I also add the template on Git.
+
+Jesse Christian Nazareno   25:47
+Yes.
+
+Gordon Hahmeyer   25:51
+on my personal folder, but when do you really need this? It's on the shell art text, it's a single source of truth.
+
+Jesse Christian Nazareno   25:58
+Okay.
+
+Gordon Hahmeyer   26:02
+I, I haven't thought of a case yet where you would need that. You can also download the full version from Shell I text at any time.
+And then you don't have an outdated one on the git all the time.
+
+Jesse Christian Nazareno   26:19
+For me, it was mostly a matter of...
+Ohh.
+How do I say?
+Um...
+bookkeeping because the the update that I kind of pushed and merged into GitHub right now is
+These new folders under Organization.
+Which contain tables on the...
+Um, stakeholders, mission objectives, and criteria, mission requirements, and system requirements, because, um...
+I mean, on the report, you kind of also see that a lot of things are still to be done, right? And it's nice to kind of keep those tracked in some sort of database so that when we do update that database, it also automatically updates it in the LaTeX reports simply via the help of.
+An agent or so.
+
+Gordon Hahmeyer   27:44
+Well.
+
+Jesse Christian Nazareno   27:44
+Um, but so it was it was mainly for like simplification of processes, but yeah, having it in the repository is for everyone is not really.
+Nice to have.
+
+Gordon Hahmeyer   27:58
+My...
+
+Jesse Christian Nazareno   27:58
+But I think I'll keep it on my my end.
+
+Gordon Hahmeyer   28:01
+Yeah, that's totally fine.
+My view on this is that we can establish the repo tables as the single source of truth, and justice.
+are fine with having outdated values on the report.
+
+Jesse Christian Nazareno   28:19
+Okay.
+
+Gordon Hahmeyer   28:19
+And at the very end we do one pass where we update what is in the report based on these tables.
+
+Jesse Christian Nazareno   28:27
+Yeah, I kind of...
+Going through towards the same idea, too.
+Speaking of which, the to be done, what are there to be done to still be revised? Because...
+
+Gordon Hahmeyer   28:46
+Yeah, I did decide between to be done and to be reviewed. To be reviewed is stuff that I'm happy with that just needs to track.
+
+Jesse Christian Nazareno   28:47
+in terms of values.
+
+Gordon Hahmeyer   28:58
+Um...
+To be.
+Done is more like, we really don't know at this point.
+I went ahead and changed a few things.
+In the...
+In the to be done, and these are stuff that kind of depends on the results of the mission analysis.
+
+Jesse Christian Nazareno   29:22
+Okay.
+
+Gordon Hahmeyer   29:23
+So all of the, I know pretty much of all of the to be done from the system requirements and mission success criteria and mission requirements. And I will just fill them in once we have agreed upon the mission analysis result.
+
+Jesse Christian Nazareno   29:39
+Okay.
+
+Gordon Hahmeyer   29:41
+Yeah.
+So, that's what I can say about this. It would make sense to agree about the mission analysis result today, but we can also just...
+Still assume that.
+That one architecture wins.
+
+Jesse Christian Nazareno   30:02
+OK.
+
+Gordon Hahmeyer   30:05
+if we don't want to call it fixed yet. Because from my point of view, I think we are in a position where we can call the mission analysis fixed, but also not enough people have really taken a deep dive into it, in my opinion. I think we kind of did this wrong where we should have spent at least one week.
+Where everybody contributes to this.
+
+Jesse Christian Nazareno   30:26
+Mhm.
+
+Gordon Hahmeyer   30:30
+But seeing that we're kind of late now.
+We might as well just accept what we have.
+
+Jesse Christian Nazareno   30:43
+Yeah, I agree with you there.
+
+Gordon Hahmeyer   30:47
+Oh, I just finished rerunning everything again, and...
+
+Jesse Christian Nazareno   30:54
+Yeah, don't bother. I'm wasting more time on it.
+
+Gordon Hahmeyer   30:57
+Yeah, I think the difference is actually quite small. It's 7 million.
+But I mean, it is a quantitative difference.
+
+Jesse Christian Nazareno   31:10
+Nevertheless, yeah.
+
+Gordon Hahmeyer   31:13
+And I mean, this is the result that we wanted, and...
+I think it's decently well justified.
+
+Jesse Christian Nazareno   31:23
+Okay.
+
+Gordon Hahmeyer   31:23
+So I don't think we will improve on it much, although it would be good if...
+If some more people have a look at it, because, for example, we were able to improve it by using your mass estimate.
+
+Jesse Christian Nazareno   31:34
+Yeah.
+I think the main point is that they see that we have looked into other areas.
+
+Gordon Hahmeyer   31:39
+And if...
+Oh yeah, and the one big thing that I haven't run yet is multiple satellites.
+
+Jesse Christian Nazareno   31:46
+Doesn't matter, probably come to the conclusion.
+Oh, okay.
+
+Gordon Hahmeyer   31:54
+Um...
+Like, like not two split ones, but like having a constellation.
+
+Jesse Christian Nazareno   32:01
+Is it?
+
+Gordon Hahmeyer   32:02
+I am very confident that having a constellation will always lose against the combined spacecraft, because the combined spacecraft is able to do it at a pretty low cost.
+
+Jesse Christian Nazareno   32:14
+Kill it in.
+Yeah, it's just a matter of showing this.
+
+Gordon Hahmeyer   32:17
+I haven't done the math yet. So I will do the math still, but I am kind of, it's going to be a little bit of.
+Yeah, deep cloud-assisted coding, and I don't have time to do this.
+
+Jesse Christian Nazareno   32:34
+No, I don't.
+I suppose, for the presentation, it doesn't.
+
+Gordon Hahmeyer   32:41
+We can include it in the presentation and then we can just update the final values last minute.
+
+Jesse Christian Nazareno   32:42
+Do you think?
+Yeah, so...
+Because it doesn't really matter to me. The only thing that I'm thinking of is that we have to pass up the presentation, and if we put something fixed in the presentation, then, and then we say something contradictory during the presentation, then it's kind of dumb. Yeah, so I think we would have to generalize it in a specific way.
+
+Gordon Hahmeyer   33:11
+That's kind of awkward, yeah.
+
+Jesse Christian Nazareno   33:17
+way that it's still kind of broad and not like fixed.
+By the way, I've also...
+updated the regulation. I did a little bit more search of a search. I didn't want to go too deep into regulations, but I did find two more. Or well, one was already previously talked about.
+But instead of having two subcategories in the regulatory governance and compliance category, there are like 3 now, one of which is this space object registration via specific licensing authorities or bodies.
+And the other one still refers to debris mitigation and end-of-life planning. And then the other one remains to be the...
+frequency and spectrum management and so on.
+I've kind of also...
+shorten down system requirements 009 to combine all of those subcategories.
+Just 'cause um...
+I don't know, it's...
+To me.
+I don't think putting them in two different set of, two different system requirements makes any more sense just because it's mainly a matter of satisfying rules and regulations. So I just put them together as one system requirement.
+
+Gordon Hahmeyer   35:03
+Are they on the system requirements already? Oh yeah, I can see it. Yeah, I agree.
+
+Jesse Christian Nazareno   35:03
+Which?
+Mhm.
+Yep, there's still, there's still, um, I think you would also agree it's still poorly formulated.
+
+Gordon Hahmeyer   35:15
+It looks like way too much text, but the idea is good.
+
+Jesse Christian Nazareno   35:16
+I miss.
+Yeah, way too much.
+It could also be shortened.
+But that was it.
+And what else did I want to say?
+
+Gordon Hahmeyer   35:36
+I would also...
+
+Jesse Christian Nazareno   35:37
+Oh right, the mission objectives, is it really 3 minutes? I think I put that right. But I don't think it would take 3 minutes, do you think?
+
+Gordon Hahmeyer   35:39
+Yep.
+Let me.
+Check, I think I closed the tap on accident.
+
+Marina Braun   35:54
+We can do less, I think. Otherwise, we're probably not going to get through the subsystems, right?
+
+Gordon Hahmeyer   35:56
+Yeah, we can, we can, there it is.
+
+Jesse Christian Nazareno   35:56
+Yeah.
+Yeah.
+
+Gordon Hahmeyer   36:01
+Yeah, so subsystems are 8 minutes right now, which is too long. I would propose cutting data handling.
+
+Marina Braun   36:10
+Yeah, probably.
+
+Jesse Christian Nazareno   36:11
+I agree, yeah.
+
+Gordon Hahmeyer   36:11
+Um...
+Because I don't think anybody has done it yet.
+
+Marina Braun   36:17
+No, probably also not gonna get to it. I'm gonna...
+
+Gordon Hahmeyer   36:18
+Off.
+
+Jesse Christian Nazareno   36:18
+Can I call him? There's nothing that has been done.
+
+Marina Braun   36:20
+Try to do power, so that's in there, but then I'm not gonna make it to data ending, and I don't know how much time Alex has.
+Ohh, when she's so, yeah.
+
+Gordon Hahmeyer   36:28
+Yeah.
+Alex, Alex can have the one minute for telecom.
+
+Jesse Christian Nazareno   36:31
+I mean.
+
+Marina Braun   36:34
+Yes.
+
+Jesse Christian Nazareno   36:35
+Things that cannot be stated yet could pretty much be put under future work, just so they know. We didn't present it only because it's still in progress. I mean, everything is still in progress, but like. Yeah.
+
+Gordon Hahmeyer   36:35
+Ohh.
+
+Marina Braun   36:42
+Yeah.
+
+Jesse Christian Nazareno   36:52
+So, I think...
+
+Gordon Hahmeyer   36:52
+Um, what else should go to future work? Therma maybe?
+
+Marina Braun   36:58
+I don't know, hasn't Tariq done a lot on film already or...
+
+Jesse Christian Nazareno   36:58
+What?
+
+Gordon Hahmeyer   37:02
+That's true, yeah, let's give him this one minute.
+Also, I think I would like to cut down on the introduction section. I would still keep it at 2 minutes, but I would remove kind of the...
+
+Jesse Christian Nazareno   37:08
+Ohh.
+
+Gordon Hahmeyer   37:18
+I don't know.
+Okay, I think it's fine that way. We still have to, JC, you're going to do the stakeholders.
+Then, we're going to have the...
+
+Jesse Christian Nazareno   37:29
+This is pretty.
+
+Gordon Hahmeyer   37:33
+The propulsion section.
+That is going to be done by Niklas, and you can also talk about launchers in this section.
+
+Jesse Christian Nazareno   37:42
+Ohh, okay, that's good then.
+
+Gordon Hahmeyer   37:46
+I think I would like to do the introduction section.
+Although that would kind of mean that, Marina, you have to do the mission analysis section if you're fine with that.
+
+Jesse Christian Nazareno   37:52
+Okay.
+
+Marina Braun   37:56
+Yeah.
+I think I am.
+
+Jesse Christian Nazareno   38:09
+So that would be 248816.
+
+Marina Braun   38:13
+Um...
+
+Jesse Christian Nazareno   38:14
+16 minutes. Wait, no, one, two, three, 4, 5, 6. Oh, this is actually 7 minutes, yeah.
+
+Marina Braun   38:19
+I do mission analysis and power with you, Gordon, maybe also do the payload then.
+
+Gordon Hahmeyer   38:25
+Yeah, but I would also have to do ADCS.
+
+Marina Braun   38:27
+Yeah.
+Oh, that's true.
+
+Gordon Hahmeyer   38:31
+Um, we could cut the ADCS section.
+
+Marina Braun   38:35
+Oh, we can do half of the mission with me and Lewis, maybe. I don't know what else is there, and yeah.
+
+Gordon Hahmeyer   38:41
+That sounds reasonable.
+
+Jesse Christian Nazareno   38:49
+Does mission objectives?
+Come with the explanation of the mission success criteria.
+I'm looking at the time frame we have for mission objectives.
+
+Gordon Hahmeyer   39:06
+I think we can keep it as one mission objectives and success criteria because they're so closely linked.
+
+Jesse Christian Nazareno   39:14
+Perfect. OK.
+
+Gordon Hahmeyer   39:17
+One minute kind of, let's check how much we have 3 minutes. We need at least one minute for future work.
+
+Jesse Christian Nazareno   39:18
+When is really?
+Since it's for me.
+Or does anyone else want to handle mission objectives? I can also opt out.
+
+Gordon Hahmeyer   39:33
+Um, no, I think I think we have enough people who don't.
+You don't have anything yet, so we can give it to one of them.
+
+Marina Braun   39:41
+Yeah, I guess so.
+
+Gordon Hahmeyer   39:44
+I'm fine with presenting more, but everybody has to present at least something that would be nice.
+
+Jesse Christian Nazareno   39:55
+Who's doing attitude?
+Wait, is there a subsystem for attitude?
+
+Gordon Hahmeyer   39:58
+I'm doing attitude. I'm doing attitude.
+
+Jesse Christian Nazareno   40:02
+Are you doing an attitude in there?
+
+Gordon Hahmeyer   40:03
+Yep, I could talk.
+
+Jesse Christian Nazareno   40:04
+Oh, this is ADCS. Okay, sir.
+
+Gordon Hahmeyer   40:07
+Yeah, sorry.
+I could talk for one minute about ADCS, but I could also just leave it out.
+
+Jesse Christian Nazareno   40:15
+I mean, you've already done work so far there, so...
+
+Gordon Hahmeyer   40:18
+I mean, I do have requirements and I know how the ADCS is going to look like.
+
+Jesse Christian Nazareno   40:18
+Who I know?
+
+Gordon Hahmeyer   40:26
+Yeah.
+How are we looking? Three minutes, 4 minutes, 8 minutes? We're already at 16 minutes like this.
+
+Jesse Christian Nazareno   40:35
+Only because of the future work, so...
+
+Gordon Hahmeyer   40:39
+Yeah, but it needs to be one minute, right?
+
+Marina Braun   40:42
+Yeah, we can't leave out the future.
+
+Gordon Hahmeyer   40:45
+12, 13, 14.
+
+Jesse Christian Nazareno   40:45
+I think telecom, I don't know if telecom is just from a pitch point of view, really important.
+
+Marina Braun   40:51
+Can we do half a minute on any of those subsets?
+
+Gordon Hahmeyer   40:55
+Or half a minute. One minute is already kind of tough.
+
+Marina Braun   40:56
+What is it?
+I know, I know. Especially if you change between people. That's, yeah.
+
+Gordon Hahmeyer   41:03
+Yeah, yeah, that's also something you have to account for. Every change is going to take like 20 seconds anyways.
+Can we cut down on the mission analysis?
+
+Marina Braun   41:12
+I mean, we can switch, though.
+Good question.
+
+Gordon Hahmeyer   41:18
+Can we make it 3 minutes instead?
+
+Marina Braun   41:19
+Maybe.
+
+Gordon Hahmeyer   41:22
+And I, honestly, maybe if I'm talking really fast.
+
+Marina Braun   41:23
+Yeah, I mean, I have the tendency when I'm presenting that I always go shorter, so I tend to add more slides just in case. So maybe, maybe probius.
+
+Gordon Hahmeyer   41:29
+Okay, that sounds good.
+I have a tendency to always go longer.
+I think telecom is good to have in there because that way Alex has something to talk about. Otherwise she doesn't have her own section.
+
+Marina Braun   42:04
+Unless we put her on mission objectives.
+
+Gordon Hahmeyer   42:08
+Yeah, we could do that.
+And Tarek is then going to do thermal and future work in one.
+Does that sound good?
+
+Marina Braun   42:17
+I think so.
+
+Gordon Hahmeyer   42:28
+The way he can, he can close with whatever time he has left.
+Also just, I think it would be fine to have Niklas do ADCS as well. I would still have to ask him, but I can tell him what I would say and that way we save the transition back and forth.
+
+Marina Braun   42:48
+Yeah.
+Mm.
+I was thinking it's not smart to move it behind payload.
+Even though then, if you did it, it would not do a switch.
+
+Gordon Hahmeyer   43:06
+That's kind of true.
+
+Marina Braun   43:10
+Oh wait, you switch it now like that. Doesn't make sense. Yeah, maybe it doesn't.
+
+Gordon Hahmeyer   43:15
+It's a bit arbitrary anyways, right?
+
+Marina Braun   43:16
+Yeah, yeah.
+
+Gordon Hahmeyer   43:24
+Telecom. Have we done work on telecom? I have no idea.
+
+Marina Braun   43:30
+Um, I also have no idea.
+
+Gordon Hahmeyer   43:30
+I mean, we can say it's probably going to be an S-band antenna. We have this communication window for immune missions. This is important. But I don't know if anybody has done this work.
+
+Marina Braun   43:40
+I guess it depends on if Alex has time to work on it until Tuesday or not, and if she doesn't, she's just doing the mission objectives and presentation.
+and then everyone.
+Is doing a talk, so...
+Who just wrote your name? It's with an X in the end.
+
+Jesse Christian Nazareno   43:58
+But in that case...
+In that case, if telecom cannot be presented, it doesn't really matter because then it just shortens down by one minute and 15 minutes is just the maximum rate.
+
+Gordon Hahmeyer   44:03
+Perfects.
+Yeah, 15 is the maximum.
+
+Jesse Christian Nazareno   44:16
+Or must be OK.
+
+Marina Braun   44:18
+Yeah.
+
+Gordon Hahmeyer   44:20
+And we always have more stuff to add.
+I don't think we're gonna go shorter than 15.
+
+Marina Braun   44:25
+Should we have extra slides in the end if we had more stuff in case questions come up? Sometimes I do that and then they're not in the presentation technically and also not in the submission of the presentation, but like, yeah.
+
+Gordon Hahmeyer   44:39
+Yeah, backup slides.
+Backup slides are a good idea.
+But...
+Might very hard to predict what kind of questions Gorka is going to ask, very hard.
+
+Marina Braun   44:50
+But we can also discuss backup slides after Tuesday, because we're not going to handle those in, so...
+
+Gordon Hahmeyer   44:55
+No.
+No, we have to end us in.
+
+Marina Braun   45:00
+The backup slides too.
+
+Gordon Hahmeyer   45:01
+Yeah, yeah, they're going to put on the PowerPoint that we submit.
+
+Marina Braun   45:02
+Why?
+Okay.
+
+Gordon Hahmeyer   45:09
+Yeah.
+
+Marina Braun   45:10
+Ohh.
+
+Jesse Christian Nazareno   45:12
+That's crazy.
+
+Gordon Hahmeyer   45:13
+It's stupid. I don't get that point, but I'm not down to argue about this, so...
+
+Marina Braun   45:18
+Yeah.
+
+Gordon Hahmeyer   45:21
+This is common practice for like...
+Graded presentations.
+
+Marina Braun   45:28
+Yeah, I guess so.
+
+Gordon Hahmeyer   45:28
+I think they're being overly...
+Overly restrictive in this regard, but...
+
+Marina Braun   45:35
+Yeah, that one was not graded, so, but yeah.
+
+Gordon Hahmeyer   45:37
+Yeah.
+Maybe, maybe it's not graded, but Burka's impression will still, in fact, will still affect the outcome, so...
+We do have the, we should keep the slides not too specific because then we always have the.
+
+Marina Braun   46:04
+Yes.
+
+Gordon Hahmeyer   46:04
+Out of saying something different.
+So maybe keep the slides more, more...
+overview type of stuff. Yeah, more general, more overview and nice looking instead of showing specific data points.
+
+Marina Braun   46:15
+More generally, yes.
+Definitely.
+
+Gordon Hahmeyer   46:24
+But I think for the mission mission analysis section, it would be good to show some data points.
+All of the runs are cached whenever you do a run, and I just did a really big one.
+So once I commit this to Git, it will also be, there will be the cache run on Git.
+
+Marina Braun   46:39
+Mhm.
+Oh yeah.
+Yeah, I just now did another poll and it's the last thing it's showing it's still from the third.
+That's kind of weird. I thought there was some, or it was the last one for that, probably.
+
+Gordon Hahmeyer   46:53
+Yeah.
+Actually, I can...
+I will save the results and then push right now.
+
+Marina Braun   46:59
+Just so I know.
+
+Gordon Hahmeyer   47:16
+And also, yeah, as I said, I have the calculations dot markdown, which was basically the same as before, just updated.
+
+Jesse Christian Nazareno   47:17
+Um...
+
+Gordon Hahmeyer   47:26
+So that's probably what you want to look in for verifying.
+If you, if you still want to do any...
+
+Jesse Christian Nazareno   47:38
+Gordon.
+If you haven't done it yet, can I delete the architecture trade folder?
+
+Gordon Hahmeyer   47:46
+I did it on my, on my, I'm gonna push now with the deleted one.
+
+Jesse Christian Nazareno   47:50
+Oh, perfect. Okay.
+Um, because then I'll be pulling as soon as possible.
+
+Gordon Hahmeyer   48:01
+Um, I'm gonna push to main, I guess.
+
+Jesse Christian Nazareno   48:13
+Okay, while you're pulling.
+Now that we have pretty much discussed the content and time distribution.
+We didn't really go much into it, but how are we going to tell?
+A nice story to call a car.
+I mean, we've already stated one thing, we have to keep it as generalized as possible.
+Or the other way around, not too detailed.
+Honey.
+
+Gordon Hahmeyer   48:55
+Nice story, so I'm going to start by saying lunar impact flashes when an asteroid, meteoroid, I don't know the correct term right now, it's the moon, there's an impact flash and it leaves a crater and we want to see the crater and for that we need
+
+Jesse Christian Nazareno   49:00
+See.
+
+Gordon Hahmeyer   49:14
+The two minus efficiency, and we can do that via matched creator pass.
+This is the existing work that exists. We want to do this. This is our mission statement.
+This adds, or we add value by doing this. This is our mission statement.
+
+Jesse Christian Nazareno   49:32
+Mhm.
+
+Gordon Hahmeyer   49:34
+And then, yeah, we we add value by providing these matched creator paths, which improves this term, and then I'm going to have some visuals up there which shows how a...
+how an asteroid converts into a crater and what kind of quantity is responsible for that and how we improve that.
+And.
+
+Jesse Christian Nazareno   49:58
+How heavy is regarding on visualization, actually?
+
+Marina Braun   49:59
+Mm.
+
+Jesse Christian Nazareno   50:05
+Visuals and text ratio, or so.
+
+Gordon Hahmeyer   50:08
+You definitely should not put stuff on there that is unreadable.
+
+Jesse Christian Nazareno   50:13
+Mhm.
+
+Gordon Hahmeyer   50:15
+from like back of the lecture room, I think that's a good rule to follow.
+Other than that, I think putting more content than can be presented is not bad per se. Because if he has questions later, he can be like, go back to slide 5. And then he can read like a requirement. But it like only show what you really want feedback on and.
+what you can fit on a slide so it's still readable.
+
+Jesse Christian Nazareno   50:44
+Correct.
+
+Gordon Hahmeyer   50:45
+And I wouldn't spend too much time on making it look super perfect, because it's going to be up for like a minute anyways.
+
+Marina Braun   50:45
+But for the mission and the...
+
+Jesse Christian Nazareno   50:53
+Okay.
+
+Gordon Hahmeyer   50:54
+I wouldn't put a fancy graphic that explains it. I would rather just...
+Yeah, use the space to show more stuff.
+
+Marina Braun   51:03
+Yeah.
+I guess I'll probably go for a table for the mission analysis and then put our three cases in that we had. And then just, is it enough to just put the cost like at the bottom line of it? And then I guess, I mean, because how many impactors we would detect?
+
+Gordon Hahmeyer   51:13
+Yeah, architecture ABC.
+
+Marina Braun   51:26
+Architecture, it was like, it was just the minimum amount that we had, and if it's above, it's like the threshold.
+like a side note outside of the table or just mentioned that that was like what we factored after. And I guess it's already taking up like at least two minutes.
+
+Gordon Hahmeyer   51:44
+Like.
+How I would do it is I would focus on top row, three different architectures, combined spacecraft, watcher plus dedicated imager.
+
+Marina Braun   51:55
+Yes.
+
+Gordon Hahmeyer   51:59
+maybe even external or like 2 watcher, 2 combined or two.
+
+Marina Braun   51:59
+Yeah.
+Yes, that's the third one we had, right?
+
+Gordon Hahmeyer   52:05
+Yeah, if I get you the data in time, it would be nice to have like 2A or 2C plus 1, then put down as like inputs.
+
+Marina Braun   52:06
+I did me out.
+Yeah, that's okay.
+Yes.
+
+Gordon Hahmeyer   52:15
+The...
+Orbit height.
+For both orbits.
+And it's kind of like...
+
+Marina Braun   52:22
+Yeah.
+
+Gordon Hahmeyer   52:25
+The.
+Like I would put it like 8XF25F1, for example, as like watch a camera. So you would have kind of three going from the rows from the top.
+Architecture A.
+Five event cameras, 25 millimeters, F1.
+Then...
+Altitude as the next row, and then as the next row, the crater camera F1000, no 1000 millimeters F1.0.
+
+Marina Braun   53:04
+Yeah.
+
+Gordon Hahmeyer   53:15
+5000 times 1000 pixel resolution and then altitude.
+And then you can say, we derived these values by doing a preliminary optimization, where we found that these values are the lowest cost for each architecture, and then we compared these architectures.
+
+Marina Braun   53:32
+I mean, those are like the end results for just the one architecture, right? Because we chose that one.
+
+Gordon Hahmeyer   53:37
+Yeah, but I, yeah, I would, no, I would, I would put this for all three, so...
+
+Marina Braun   53:43
+Yeah.
+
+Gordon Hahmeyer   53:44
+Yeah, for all three, and these are like the inputs, and then you do like a sum cut, and then two rows below that that show the launch mass and the cost.
+
+Marina Braun   53:46
+Okay.
+
+Gordon Hahmeyer   53:59
+So then you have 3 rows or maybe 4 rows if you have the combined case. Each row shows the name of the architecture, the two payloads of the architecture, what are the payloads, and then the results below.
+
+Marina Braun   54:00
+Yeah.
+Yeah.
+
+Gordon Hahmeyer   54:16
+And then you can add a note somewhere that says, um...
+minimum and these are the architectures that give us full mission success. That's how we selected these. And then the trade-off is this one is more expensive than this one.
+And you can also add a note which for the cost model just say it's NASA's Quick Cost 50.
+But that's all of the extra information, like what is the cost model? What are the inputs? What is the output? And then also additional information, what is the cost model?
+
+Marina Braun   54:43
+Yeah.
+Ohh.
+
+Gordon Hahmeyer   54:56
+and what is the gate that we used? In this case, 100 pairs. I would then maybe put all of the calculation stuff on a backup slide.
+
+Marina Braun   54:59
+Yes.
+Yeah.
+
+Gordon Hahmeyer   55:07
+And you can compress that into the general things like...
+Yeah, this calculation factored in this, this, this.
+
+Marina Braun   55:18
+Mm.
+Yeah.
+And I guess like from slides, even if you manage to do the other two cases with multiple satellites, that's probably going to be a separate slide anyway. So
+I don't know, maybe if you, if you catch Luis at some point, maybe you can ask, like, I don't know, give him a bit more detail about it, and either he does his...
+
+Gordon Hahmeyer   55:38
+Yeah, it might be.
+
+Marina Braun   55:50
+I guess he did Matlab analysis right, either he puts that on his slides or is it from your tool?
+But in a similar style of like maybe the same table just continued or something.
+
+Gordon Hahmeyer   56:02
+Yeah.
+
+Marina Braun   56:03
+But we can see how exactly we do that. Yeah, I'm probably going to do the most on this still like this evening, then also tomorrow for quite some time. Tuesday I'm kind of booked with classes, so I'll have to see. I can check in again like the last three hours before submission, I guess, but
+
+Gordon Hahmeyer   56:18
+And I know to reach out to Lewis.
+
+Marina Braun   56:23
+Before that, it's kind of...
+Like the whole Tuesday, busy.
+
+Gordon Hahmeyer   56:25
+I'm gonna do Tuesday and Tuesday morning.
+
+Marina Braun   56:28
+Yeah.
+
+Gordon Hahmeyer   56:31
+I just put a push out to main.
+I'll quickly check if it's alright, and then...
+Yeah, my push seems to have done what I wanted. Okay.
+So there's now a calculations file, and I remove the stuff that's not necessary.
+
+Marina Braun   57:04
+Yeah, I saw it.
+
+Gordon Hahmeyer   57:10
+At least if you open the calculations.md and get it also displays nicely now.
+
+Marina Braun   57:15
+Mhm.
+
+Gordon Hahmeyer   57:24
+It might be worthwhile still to reduce complexity.
+I'll look into this a bit tonight.
+If, if, if I can do that.
+Of the calculation, just, just so it's easier to, because...
+Yeah, it might still be a bit overkill.
+
+Marina Braun   58:58
+Yeah, if you guys don't have anything more to discuss, I will probably go make some dinner now and then continue working on this.
+
+Gordon Hahmeyer   59:06
+Yeah, it's kind of unfortunate that only three people should turn up.
+
+Marina Braun   59:07
+I will probably look up for this.
+Yes.
+
+Gordon Hahmeyer   59:13
+Um...
+I'll still be available for the rest of the evening, but I will also then take a take a break now, and if somebody else will...
+
+Marina Braun   59:21
+Yeah, after dinner, if the others want to talk, I can also look in at some point again, but yeah, let's see if they have any time.
+
+Gordon Hahmeyer   59:32
+Okay, then I would propose calling the meeting quits now. And maybe if the other people still have time later, we can schedule a second session, which both, which not everybody has to join if he doesn't need, if he can't.
+Yeah.
+
+Marina Braun   59:50
+Ohh.
+When did Jesse write be right back? About 4 minutes ago. I guess he'll discuss. Oh, you're already back. I thought you were going to miss now that we're disclosing.
+
+Jesse Christian Nazareno   59:58
+I wrote it four minutes ago, but um...
+Yeah, I can.
+No, I just have one more thing to go through, though.
+
+Gordon Hahmeyer   1:00:05
+Yeah, we're gonna close.
+
+Marina Braun   1:00:05
+Okay.
+
+Gordon Hahmeyer   1:00:09
+Perfect.
+
+Jesse Christian Nazareno   1:00:11
+Or actually.
+Never mind. I think we'll leave it there. Yep.
+
+Gordon Hahmeyer   1:00:16
+No, you, you, you can.
+I can stick around.
+And we can discuss.
+
+Jesse Christian Nazareno   1:00:23
+No, I was just thinking about how do we redo the stakeholder slide, but I think I got it now because I'm...
+I think the less complex thing would just be to just show what stakeholders we have in both the categories and subcategories of it. But I was thinking how to show their needs or the...
+The benefits that the that we sort of formulated there, but at the same time, it also seems complex to me to show every single needs and interests of the presented stakeholders, right?
+
+Gordon Hahmeyer   1:01:13
+That seems complex, yeah.
+
+Jesse Christian Nazareno   1:01:15
+What I could do would be like take one example and then show what their what their needs or interests are and their expected benefits, specifically the ones from the first category, because that's where a lot of the main mission objectives are formulated from.
+So the scientific community basically.
+
+Gordon Hahmeyer   1:01:40
+Yeah, either focus on one case and go through it, or you could just focus on the general needs of each category.
+
+Jesse Christian Nazareno   1:01:50
+Yeah, actually, yeah, sounds good.
+
+Gordon Hahmeyer   1:01:52
+Yeah, I, I though, and...
+And then, yeah, but just have all of them listed on the slide, and that's enough, I think.
+
+Jesse Christian Nazareno   1:02:01
+All right.
+If you guys are going to open another session, please make sure to transcribe the meeting. So, yeah.
+
+Gordon Hahmeyer   1:02:12
+Have you transcribed this one as well?
+
+Jesse Christian Nazareno   1:02:15
+this one is also being transcribed right now and the one previously and I also upload the transcribes in little meetings under organizational matters.
+
+Gordon Hahmeyer   1:02:18
+Okay, perfect.
+Yeah, I saw.
+Oh yeah, I can see how to do that. Okay, that's...
+Good. I will make sure that that happens if we meet for another session today.
+
+Jesse Christian Nazareno   1:02:38
+Yeah, this would be helpful for, like, Alex, for example, who currently misses out on the meeting so that she can at least be catched up.
+
+Gordon Hahmeyer   1:02:49
+I didn't know this transcript in Teams meetings was this nice.
+
+Jesse Christian Nazareno   1:02:54
+Yep.
+All right, then I think we could end it here, see where the others are.
+
+Gordon Hahmeyer   1:03:03
+Yeah, I'll be around for the rest of the evening. So if the others want to meet, I can join that meeting and catch them up.
+
+Jesse Christian Nazareno   1:03:10
+Bit.
+Then, good evening to both of you.
+
+Gordon Hahmeyer   1:03:13
+Even then.
+
+Marina Braun   1:03:16
+See you.
+
+Jesse Christian Nazareno stopped transcription

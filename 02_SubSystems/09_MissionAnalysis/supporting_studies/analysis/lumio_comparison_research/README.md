@@ -18,7 +18,7 @@ Start with the [finished-results index](../../outputs/lumio_comparison_research_
 
 ### Verified current-host commands
 
-Run from the workspace root in Bash. Bundled Python supplies PDF/image libraries. It lacks matplotlib, so the installed system Python supplies NumPy/matplotlib for the calculation/plot script. Source downloads initially met sandbox DNS restrictions, then used authorized public network access. No installed dependency directory was modified.
+Run from the [supporting-studies directory](../../) in Bash. Bundled Python supplies PDF/image libraries. It lacks matplotlib, so the installed system Python supplies NumPy/matplotlib for the calculation/plot script. Source downloads initially met sandbox DNS restrictions, then used authorized public network access. No installed dependency directory was modified.
 
 ```bash
 /home/gordon/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/bin/python3 analysis/lumio_comparison_research/fetch_sources.py --offline

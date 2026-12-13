@@ -3,9 +3,11 @@ title: "Simulations Behind the Impact-Energy Conversion Proposal"
 subtitle: "Methods, assumptions and results, revision 5 (2 November 2026; updated 4 November 2026), short version"
 ---
 
-> **LETO SRR applicability, 22 November 2026.** This summary describes the stored revision-5 calculations. Verify the SRR requirements against their own conditions, including the separate 260 km power fixture and the 229.8 kg forward mass case. [SRR and requirements](../../leto_srr.md)
+> **LETO SRR applicability, 22 November 2026.** This summary describes the stored revision-5 calculations. Verify the SRR requirements against their own conditions, including the separate 260 km power fixture and the 229.8 kg forward mass case. [Submitted SRR](../../../00_OrganizationalMatters/LETO_SystemRequirementsReport/LETO__SRR.pdf) · [Decision record](../../../outputs/general/documentation_consistency_questions.md)
 
-> This report describes the simulations behind the [mission proposal](../impact_energy_conversion_proposal.md). For each one it states the question, the model, the main assumptions and the result. The scripts are in [`analysis/impact_energy_conversion/`](../../analysis/impact_energy_conversion/README.md) and their outputs in `data/impact_energy_conversion/`. The full version with every intermediate table is the [main simulation report](simulation.md). These are screening models for a concept decision. They are not a maintained trajectory, a calibrated sensor model or a cost estimate.
+> This report describes the simulations behind the revision-5 impact-energy-conversion proposal. For each one it states the question, model, main assumptions and result. The proposal, full analysis tree and original model data are in the source SMD workspace. The full version with every intermediate table is the [main simulation report](simulation.md). These are screening models for a concept decision. They are not a maintained trajectory, a calibrated sensor model or a cost estimate.
+
+> **Coverage clarification, 2 December 2026.** The S1 minimum of 306 h/year per band is geometric exposure before operational losses. The nominal 70% retained availability (30% downtime) is a yield-model assumption. SYS-002 specifies ≥35% [TBR] spacecraft availability over the monitoring phase. MR-003 verification needs usable observing time in each latitude band, including the poles.
 
 # 1. Introduction
 
@@ -253,7 +255,7 @@ The simulations share several limitations. The Moon is a smooth sphere without t
 
 # 13. Reproduction
 
-All scripts run from `analysis/impact_energy_conversion/` and write to `data/impact_energy_conversion/` and `figures/impact_energy_conversion/`. The order is:
+In the source SMD workspace, the original scripts run from `analysis/impact_energy_conversion/` and write to `data/impact_energy_conversion/` and `figures/impact_energy_conversion/`. The order is:
 
 1. `coverage.py`, `orbit_stability.py`, `orbit_trades.py` and `imaging_access_check.py --one-season` (geometry and orbits, about 1.5 hours in total);
 2. `observed_background.py`, `event_response.py`, `photometry_calibration.py` and `joint_model.py` (detector and joint model, about 3.5 hours on one core; the detector can run in parallel parts);

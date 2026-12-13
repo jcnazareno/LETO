@@ -1,0 +1,47 @@
+{
+  "name": "benchmark_heater",
+  "description": "Analytical fixture for thermostat switching and heater-energy reporting. Run with runLetoMissionCase(\"benchmark_heater\") and compare the reported checks with the analytical references.",
+  "analytical_derivation": [
+    "C/G = 4000 s. The relay starts off at 283.15 K, inside the deadband. First switch-on: 4000 ln((283.15-250)/(282.15-250)) = 122.521063793 s.",
+    "The powered equilibrium is 300 K. Full on interval: 4000 ln((300-282.15)/(300-284.15)) = 475.336031609 s.",
+    "Full off interval: 4000 ln((284.15-250)/(282.15-250)) = 241.400541333 s.",
+    "Summing heater-on intervals clipped to 10000 s gives 6654.704442532 s on time, 25.000 W peak, 46.213225295 Wh and 16.636761106 W finite-run mean.",
+    "Verification is manual. Check the completed interval and logged extrema as well as peak and energy. The steady heat balance is not applicable."
+  ],
+  "transient": {
+    "stop_time_s": 10000,
+    "initial_T_K": 283.15
+  },
+  "nodes": [
+    {
+      "id": "unit",
+      "Q_W": 0.0,
+      "C_J_per_K": 2000.0,
+      "surfaces": [],
+      "_source_C": "Analytical fixture. Sets tau = C/G = 4000 s so the thermostat completes about 14 cycles in the run."
+    },
+    {
+      "id": "sink",
+      "T_fixed_K": 250.0,
+      "surfaces": [],
+      "_source_T": "Analytical fixture. A fixed boundary rather than a radiative sink keeps the case linear and exactly solvable."
+    }
+  ],
+  "conductive_links": [
+    {
+      "a": "unit",
+      "b": "sink",
+      "G_W_per_K": 0.5,
+      "_source": "Analytical fixture. With the 2 K deadband this sets the duty cycle that the metrics are checked against."
+    }
+  ],
+  "heaters": [
+    {
+      "node": "unit",
+      "rating_W": 25.0,
+      "T_on_K": 282.15,
+      "T_off_K": 284.15,
+      "_source": "Analytical fixture. The 2 K deadband is centred on 283.15 K; its width sets the switching period and prevents unbounded switching."
+    }
+  ]
+}

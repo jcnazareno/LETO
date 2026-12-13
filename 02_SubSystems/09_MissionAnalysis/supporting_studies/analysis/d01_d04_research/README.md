@@ -1,6 +1,6 @@
 # D01–D04 research reproduction
 
-Review snapshot: **28 October 2026, extended for light curves, reconstruction and impact energies**. The concise result is [D01–D04 findings](../../outputs/d01_d04_research_2026-10-28/d01_d04_research.md). The workbook and report are in `outputs/d01_d04_research_2026-10-28/`. The historical mission-statement workbook is now in `outputs/oudated proposals/mission_definition_2026-10-27/` and is not overwritten by this builder.
+Review snapshot: **28 October 2026, extended for light curves, reconstruction and impact energies**. The concise result is [D01–D04 findings](../../outputs/d01_d04_research_2026-10-28/d01_d04_research.md). The workbook and report are in `outputs/d01_d04_research_2026-10-28/`. The historical mission-statement workbook is kept in the source SMD workspace at `outputs/oudated proposals/mission_definition_2026-10-27/`. The builder writes the dated D01–D04 outputs.
 
 ## Inputs and dependencies
 
@@ -15,7 +15,9 @@ Review snapshot: **28 October 2026, extended for light curves, reconstruction an
 
 ## Commands
 
-From the workspace root in PowerShell:
+The commands below record the original Windows run. In LETO, the relative `analysis/`, `data/`, `figures/` and `outputs/` paths start in [supporting_studies](../../). The recorded interpreter paths are host-specific. For original source collection, the script expects the source SMD workspace's `literarute/` directory. LETO stores the supplied copies under [literature/](../../literature/).
+
+From the source SMD root in PowerShell:
 
 ```powershell
 & 'C:/Users/gordo/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/python.exe' analysis/d01_d04_research/calculate.py
@@ -67,7 +69,7 @@ The builder compares key Excel results to the independent Python implementation,
 
 `build_report.py` uses ReportLab and pypdf from the bundled Python. It reads the three results JSON files and prepared figures, and writes `outputs/d01_d04_research_2026-10-28/lunar_impact_d01_d04_report.pdf`. Introduction §§1.3–1.4 cover light curves/reconstruction; §§1.5–1.6 add energy distributions, missed impacts and temporal/spatial uncertainty. The prose is a manually reviewed snapshot; recheck it if inputs change. Open science priorities are preserved; no new hardware result is introduced.
 
-From the workspace root:
+From the source SMD root:
 
 ```powershell
 & 'C:/Users/gordo/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/python.exe' analysis/d01_d04_research/build_report.py

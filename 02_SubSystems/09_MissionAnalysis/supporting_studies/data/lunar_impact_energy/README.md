@@ -14,7 +14,7 @@ The 2020 last kinetic-energy column is **×10⁷ J**; the corresponding 2024 col
 
 ## Reproduction and definitions
 
-Run the [analysis script](../../analysis/d01_d04_research/calculate_energy_distribution.py) from the workspace root:
+This is the recorded command for the [analysis script](../../analysis/d01_d04_research/calculate_energy_distribution.py) from the source SMD workspace root. In LETO, the relative analysis path starts in [supporting_studies](../../).
 
 ```powershell
 & 'C:/Users/gordo/Desktop/SMD/analysis/v2e/.conda/python.exe' -X utf8 analysis/d01_d04_research/calculate_energy_distribution.py

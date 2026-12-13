@@ -1,0 +1,2 @@
+caseName,endTime_s,expectedEnd_s,endTimeReached,worst,balanceLimit_W,balancePassed,balanceStatus,coolerStatus,coolerElectrical_W,peakHeater_W,heaterEnergy_Wh
+imaging_compare_triscape_180_bus4,60000,60000,1,4.53979964731843e-10,1e-06,1,PASS,Not applicable,0,NaN,NaN

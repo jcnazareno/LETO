@@ -4,11 +4,13 @@ subtitle: "Methods, assumptions and verification, revision 5 (2 November 2026; d
 date: "11 November 2026"
 ---
 
-> **LETO SRR applicability, 22 November 2026.** Use these saved simulations as evidence under their recorded conditions. The current requirement IDs, SRR sizing inputs and data/verification decisions are in the SRR guide. The 3,000/300 km, six-head model and its pair-yield results retain their original inputs. [SRR and requirements](../../leto_srr.md)
+> **LETO SRR applicability, 22 November 2026.** Use these saved simulations as evidence under their recorded conditions. See the submitted SRR for requirement IDs and the decision record for forward sizing and verification decisions. The 3,000/300 km, six-head model and its pair-yield results retain their original inputs. [Submitted SRR](../../../00_OrganizationalMatters/LETO_SystemRequirementsReport/LETO__SRR.pdf) · [Decision record](../../../outputs/general/documentation_consistency_questions.md)
 
-> Current models, assumptions and results for the [proposal](../impact_energy_conversion_proposal.md). [Methods and dependencies](../../analysis/impact_energy_conversion/README.md). These are concept screens, not maintained trajectories, calibrated sensor performance or priced designs.
+> Recorded models, assumptions and results for the revision-5 impact-energy-conversion proposal. The proposal and complete original analysis tree are in the source SMD workspace. These are concept screens, not maintained trajectories, calibrated sensor performance or priced designs.
 
-> **Current-status note, 19 November 2026 (Europe/Berlin):** the numerical tables retain their recorded inputs. The [14 November crater-population note](../orbit_trade_explorer/crater_size_distribution_review.md) recommends wider slope sensitivity; its indicative rescalings and the orbit explorer do not replace S14's stored joint-model distribution. Section 20 identifies newer event-stream evidence separately. No scientific dataset or PDF was regenerated for this documentation review.
+> **Current-status note, 19 November 2026 (Europe/Berlin):** the numerical tables retain their recorded inputs. The 14 November crater-population note (`crater_size_distribution_review.md` in the source SMD workspace) recommends wider slope sensitivity; its indicative rescalings and the orbit explorer do not replace S14's stored joint-model distribution. Section 20 identifies newer event-stream evidence separately. No scientific dataset or PDF was regenerated for this documentation review.
+
+> **Coverage clarification, 2 December 2026.** The S1 minimum of 306 h/year per band is geometric exposure before operational losses. The nominal 70% retained availability (30% downtime) is a yield-model assumption. SYS-002 specifies ≥35% [TBR] spacecraft availability over the monitoring phase. MR-003 verification needs usable observing time in each latitude band, including the poles.
 
 # 1. Overview
 
@@ -66,7 +68,7 @@ A point counts as observed when all four conditions hold:
 3. the Sun is below its horizon;
 4. the Sun is more than 40° from the boresight, or hidden behind the Moon.
 
-The exposure fraction Φ is the mean over the equal-area points divided by 8766 h. Availability losses (70%) are applied in S6.
+The exposure fraction Φ is the mean over the equal-area points divided by 8766 h. S6 applies a nominal retained availability of 70% (30% downtime).
 
 **Assumptions and limits.** The Moon is treated as a smooth sphere, so terrain shadows and libration are not included. Earthshine is treated in S13, not here, and the orbit is ideal.
 
@@ -709,7 +711,7 @@ The tuned-bias IMX636 needs 2 s thresholds of 77/134 instead of 70/116. In the P
 - The 25 mm cases (smaller pixels, faster drift) are not computed.
 - The energy grid (steps of ×2–2.5) cannot resolve small threshold shifts.
 
-Results: [LROC/LOLA follow-up](../../../supporting_studies/outputs/lroc_lola_update/lroc_lola_update.md), section 2; data in `texture_histograms.json` and `texture_measured.json`.
+Results: [LROC/LOLA follow-up](../../09_MissionAnalysis/supporting_studies/outputs/lroc_lola_update/lroc_lola_update.md), section 2; data in `texture_histograms.json` and `texture_measured.json`.
 
 # 19. S18: Crater tests on real LRO images (3 November 2026)
 
@@ -767,13 +769,13 @@ Table: Confirmation curve fitted to craters injected into real NAC pairs (anomal
 - Thresholds are extrapolated from 3–9 km² of null area per pair.
 - No diameter error was measured on real pairs.
 
-Results: [crater test](../../../supporting_studies/outputs/crater_test/crater_test_results.md) and [LROC/LOLA follow-up](../../../supporting_studies/outputs/lroc_lola_update/lroc_lola_update.md), section 3; data in `data/crater_injection_test/`.
+Results: [crater test](../../09_MissionAnalysis/supporting_studies/outputs/crater_test/crater_test_results.md) and [LROC/LOLA follow-up](../../09_MissionAnalysis/supporting_studies/outputs/lroc_lola_update/lroc_lola_update.md), section 3; data in `data/crater_injection_test/`.
 
 # 20. S19: Whole-scene event streams (5–11 November evidence)
 
-> **Current-status note, 19 November 2026:** the following tables and paragraphs preserve the 5–11 November snapshot. Use the [12 November regeneration and 18 November sensitivity](../../../event_stream_simulator/outputs/event_stream_sim.md) for current scene results: unmasked terminator counts 420/184 (near/far), +3 px count 8, corrected limb rms 0.79 ln, and step-converged prompt-deposit V10. The jitter data are now at `data/event_stream_sim/jitter/jitter_sweep_2026-11-11.json` (35 runs, five paths); ≈90″/s rms is proposed, TBR, instead of the earlier ≈60″/s below. Limb/full-frame reruns are complete. S14's stored yield distribution remains conditional and unchanged; this review ran no simulation.
+> **Current-status note, 19 November 2026:** the following tables and paragraphs preserve the 5–11 November snapshot. Use the [12 November regeneration and 18 November sensitivity](../event_stream_simulator/outputs/event_stream_sim.md) for current scene results: unmasked terminator counts 420/184 (near/far), +3 px count 8, corrected limb rms 0.79 ln, and step-converged prompt-deposit V10. The [saved jitter data](../event_stream_simulator/data/jitter/jitter_sweep_2026-11-11.json) include 35 runs across five paths. About 90″/s rms is proposed, TBR, instead of the earlier ≈60″/s below. Limb/full-frame reruns are complete. S14's stored yield distribution remains conditional and unchanged; this review ran no simulation.
 
-**Question and method.** Do patch-level detection and energy estimates transfer to a moving lunar scene? The [event-stream methods](../../../event_stream_simulator/analysis/event_stream_sim/README.md) propagate WAC albedo, LOLA shading, field/range maps, PSF, first-order pixels, photon/dark noise, background activity, hot pixels, refractory time and charge-deposit stresses into events, group triggers and energy records. Crops are normally 320 × 180 px; one 6 s case uses all 1280 × 720 pixels. Numerical adaptive substeps are checked for selected exponential flashes, not all particle/light-curve cases. The [results note](../../../event_stream_simulator/outputs/event_stream_sim.md) gives the recorded configurations and full tables.
+**Question and method.** Do patch-level detection and energy estimates transfer to a moving lunar scene? The [event-stream methods](../event_stream_simulator/analysis/event_stream_sim/README.md) propagate WAC albedo, LOLA shading, field/range maps, PSF, first-order pixels, photon/dark noise, background activity, hot pixels, refractory time and charge-deposit stresses into events, group triggers and energy records. Crops are normally 320 × 180 px; one 6 s case uses all 1280 × 720 pixels. Numerical adaptive substeps are checked for selected exponential flashes, not all particle/light-curve cases. The [results note](../event_stream_simulator/outputs/event_stream_sim.md) gives the recorded configurations and full tables.
 
 | Test | Recorded result | Interpretation |
 |---|---|---|
@@ -799,13 +801,13 @@ Zero false candidates in a 20 s crop give only 5.8×10⁻⁵ array-hours and a 9
 
 The near-side crop gives no false candidates across the tested range. Comparable rates at different amplitudes/correlation times have similar effects: an rms-angle specification alone is inadequate. Near lit terrain the correction can become severely biased even while all flashes remain detected. About 60 arcsec/s is a proposed margin for study; it is not a qualified limit. Reaction-wheel tones, other scenes and finer resolution of the 0.1 s process remain untested.
 
-![Current pointing-jitter sensitivity: 35 stored runs with the 11 November code, including five jitter paths. The plotted results supersede the earlier table above and remain conditional crop tests, not a mission false-alarm measurement.](../../../event_stream_simulator/figures/jitter/jitter_sweep.png)
+![Current pointing-jitter sensitivity: 35 stored runs with the 11 November code, including five jitter paths. The plotted results supersede the earlier table above and remain conditional crop tests, not a mission false-alarm measurement.](../event_stream_simulator/figures/jitter/jitter_sweep.png)
 
 **Evidence versions and science consequence.** Main scene runs retain the 5 November code; the onset/jitter sweeps use the 10 November code. The current model applies cos θ to flash point-source gain, versus cos⁴θ for the extended scene. Limb/full-frame reruns are outstanding; the IMX646 is still a surrogate. The energy correction needs training/validation in drifting scenes and a condition-dependent uncertainty/selection model. Mask losses and those errors have not been propagated into S14: its ≈210/≈75 nominal/pessimistic medians are unchanged conditional baseline outputs, not qualified yields from these scenes.
 
 # 21. S20: GMAT short-case verification (5 November evidence)
 
-The [GMAT study](../../../gmat_lunar_setup/outputs/README.md) supplies a provisional 2031 Option A setup. The propagated model uses lunar gravity at 80 × 80, solid tides, third-body gravity, direct cannonball SRP with occultations and relativistic correction. Spacecraft properties, optical coefficients and arrival/plane geometry are assumptions. Fifteen saved short cases have status `passed` in `outputs/gmat_lunar_setup_2026-11-05/scripts/validation_all.json`.
+The [GMAT study](../../09_MissionAnalysis/gmat_lunar_setup/outputs/README.md) supplies a provisional 2031 Option A setup. The propagated model uses lunar gravity at 80 × 80, solid tides, third-body gravity, direct cannonball SRP with occultations and relativistic correction. Spacecraft properties, optical coefficients and arrival/plane geometry are assumptions. Fifteen saved short cases have status `passed` in the [saved validation summary](../../09_MissionAnalysis/gmat_lunar_setup/outputs/scripts/validation_all.json).
 
 | Check | Saved result |
 |---|---|
@@ -832,7 +834,7 @@ These are sampled geometric-altitude and osculating diagnostics, not terrain-cle
 
 # 23. Reproduction
 
-From `analysis/impact_energy_conversion/`, run in this order. Outputs go to `../../data/impact_energy_conversion/` and `../../figures/impact_energy_conversion/`.
+In the source SMD workspace, run from `analysis/impact_energy_conversion/` in this order. Outputs go to `../../data/impact_energy_conversion/` and `../../figures/impact_energy_conversion/`.
 
 1. `python coverage.py` (about 3 min)
 2. `python orbit_stability.py` (about 15 min)
@@ -878,4 +880,4 @@ Follow-up studies (3–4 November 2026):
 
 Recorded core revision-5 run environment: Python 3.13.18, NumPy 2.5.3, SciPy 1.18.1, Matplotlib 3.11.2.
 
-Supporting-study reproduction: see the [event-stream methods](../../../event_stream_simulator/analysis/event_stream_sim/README.md), [remaining simulator work](../../../event_stream_simulator/outputs/event_stream_sim.md#5-options-needing-additional-data) and [GMAT methods and reproduction limits](../../../gmat_lunar_setup/analysis/gmat_lunar_setup/README.md). This export uses recorded results; no simulation data were regenerated.
+Supporting-study reproduction: see the [event-stream methods](../event_stream_simulator/analysis/event_stream_sim/README.md), [remaining simulator work](../event_stream_simulator/outputs/event_stream_sim.md#5-options-needing-additional-data) and [GMAT methods and reproduction limits](../../09_MissionAnalysis/gmat_lunar_setup/analysis/gmat_lunar_setup/README.md). This export uses recorded results; no simulation data were regenerated.

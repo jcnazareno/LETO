@@ -1,0 +1,296 @@
+"""Evaluate one design of one architecture: every model stage, every gate, the cost, and a step log.
+
+Order of the stages (each is cached on its own inputs, see cache.py):
+  1. derived geometry      orbit, localisation, crater-camera checks             (instant)
+  2. coverage              watched share of the dark surface (coverage_n.py)    (5 s screen / 35 s full, cached)
+  3. imaging access        share of sites imageable during the imaging window   (2 s, cached; A and C+I)
+  4. yield per sensor case S14 joint model with this design's inputs         (2 s per case, cached)
+  5. failure Monte Carlo   20 000 draws, constant failure rate                 (instant)
+  6. mass and cost         per spacecraft, summed over the spacecraft; CERs, launch, ops (instant)
+  7. watch data            daily link budget and false-trigger allowance
+"""
+import math
+import time
+
+import numpy as np
+
+from . import assumptions as AS
+from .architectures import ARCHITECTURES
+from .models import capacity as CAP
+from .models import coverage as COV
+from .models import geometry as G
+from .models import mass_cost as MC
+from .models import science as SCI
+from .models.hardware import ARCSEC, DETECTORS, STAR_TRACKERS
+
+def attitude_urad(design, a):
+    st = design.get('star_tracker', 'allocation')
+    if st == 'allocation':
+        return a['attitude_urad'], 'allocation'
+    return math.hypot(STAR_TRACKERS[st]['cross_arcsec'] * ARCSEC, a['alignment_urad']), st
+
+
+def sensor_cases(a):
+    return {'nominal+pessimistic': ['nominal', 'pessimistic'], 'nominal': ['nominal'], 'measured': ['measured'],
+            'nominal+measured': ['nominal', 'measured']}[a['gate_sensor_cases']]
+
+
+def repair(design, arch, a, var_cfg=None):
+    """Keep the coupled f-numbers physical by moving only FREE variables, and only inside their bounds.
+    A pinned value is never changed (review finding 5). If no free variable can fix it, the design is left as it is
+    and the design-only gate FNUM fails. Returns (design, list of notes)."""
+    d = dict(design)
+    notes = []
+    vc = var_cfg or {}
+    free = lambda k: k in arch['variables'] and vc.get(k, {}).get('free', False)
+    bnd = lambda k: (float(vc[k]['min']), float(vc[k]['max']))
+
+    def clamp(k, lo, hi):
+        blo, bhi = bnd(k)
+        lo, hi = max(lo, blo), min(hi, bhi)
+        if lo > hi + 1e-9:
+            return False
+        new = min(max(d[k], lo), hi)
+        if abs(new - d[k]) > 1e-9:
+            notes.append(f"{k} {d[k]:.2f} moved to {new:.2f} to keep the f-number within its limits")
+            d[k] = new
+        return True
+
+    fmin, fmax = a['event_fnum_min'], a['event_fnum_max']
+    if not d['focal_mm'] / fmax - 1e-9 <= d['aperture_mm'] <= d['focal_mm'] / fmin + 1e-9:
+        if not (free('aperture_mm') and clamp('aperture_mm', d['focal_mm'] / fmax, d['focal_mm'] / fmin)):
+            if free('focal_mm'):
+                clamp('focal_mm', d['aperture_mm'] * fmin, d['aperture_mm'] * fmax)
+    if arch['route'] in ('own', 'dedicated'):
+        f2 = a['imager_fnum_min']
+        if d['imager_aperture_mm'] > d['imager_focal_mm'] / f2 + 1e-9:
+            if not (free('imager_aperture_mm') and clamp('imager_aperture_mm', 0.0, d['imager_focal_mm'] / f2)):
+                if free('imager_focal_mm'):
+                    clamp('imager_focal_mm', d['imager_aperture_mm'] * f2, math.inf)
+    return d, notes
+
+
+def fnum_violation(d, arch, a):
+    """Largest ratio by which an f-number limit is exceeded (<= 1 means all limits hold)."""
+    n = d['focal_mm'] / d['aperture_mm']
+    v = max(a['event_fnum_min'] / n, n / a['event_fnum_max'])
+    if arch['route'] in ('own', 'dedicated'):
+        v = max(v, a['imager_fnum_min'] / (d['imager_focal_mm'] / d['imager_aperture_mm']))
+    return v
+
+
+def timeline(design, arch, a):
+    """(W, Ti, mission years). own: watch W, then image Ti. dedicated: the watcher watches the whole mission W;
+    Ti is the flash-to-imaging lag of the imager. ext: watch W."""
+    W = float(design['watch_years'])
+    if arch['route'] == 'own':
+        Ti = float(design['imaging_years'])
+        return W, Ti, W + Ti
+    if arch['route'] == 'dedicated':
+        return W, float(a['imager_lag_years']), W
+    return W, 0.0, W
+
+
+def masses(arch, dz, a):
+    """Each spacecraft of the architecture sized on its own; returns (system summary, list of spacecraft)."""
+    scs = [MC.spacecraft(k, dz, a) for k in arch['kinds']]
+    if len(scs) == 1:
+        return scs[0], scs
+    return MC.system(scs), scs
+
+
+def gate_row(spec, value, limit):
+    if value is None or limit is None:
+        return dict(key=spec['key'], label=spec['label'], value=value, limit=limit, sense=spec['sense'], unit=spec['unit'],
+                    ok=None, margin=None)
+    if spec['sense'] in ('>=', '>'):
+        margin = (value - limit) / abs(limit) if limit else value
+        ok = value >= limit if spec['sense'] == '>=' else value > limit
+    else:
+        margin = (limit - value) / abs(limit) if limit else -value
+        ok = value <= limit if spec['sense'] == '<=' else value < limit
+    return dict(key=spec['key'], label=spec['label'], value=value, limit=limit, sense=spec['sense'], unit=spec['unit'],
+                ok=bool(ok), margin=float(margin))
+
+
+def evaluate(design, arch_id, cfg, fidelity='screen', early_exit=False):
+    """Evaluate a design with configuration defaults and legacy inputs resolved locally.
+    early_exit: stop before the simulations when a design-only gate (head count,
+    crater-camera checks, mission length) already fails; used by the optimizer."""
+    t0 = time.time()
+    # A worker can receive a configuration prepared by a server running older code.
+    cfg = AS.merged(cfg)
+    arch = ARCHITECTURES[arch_id]
+    a = cfg['assumptions']
+    n_watch = arch['n_watch']
+    design, notes = repair(design, arch, a, cfg.get('variables'))
+    own = arch['route'] == 'own'
+    ded = arch['route'] == 'dedicated'
+    cam = own or ded                         # a crater camera of the project flies
+    hits = {}
+
+    # 1. derived geometry -------------------------------------------------------
+    n_heads = int(design['cols']) * int(design['rows'])
+    W, Ti, M = timeline(design, arch, a)
+    att, att_src = attitude_urad(design, a)
+    dz = dict(design, n_heads=n_heads, f_number=design['focal_mm'] / design['aperture_mm'],
+              watch_years=W, imaging_years=Ti, mission_years=M, centroid_px=a['centroid_px'], attitude_urad=att,
+              centroid_floor_px=a['centroid_floor_px'], centroid_cap_px=a['centroid_cap_px'],
+              orbit_knowledge_m=a['orbit_knowledge_m'])
+    loc = G.localisation(design['h1_km'], design['focal_mm'], a['centroid_px'], att,
+                         a['orbit_knowledge_m'], a['emission_max_deg'])
+    loc.update(attitude_urad=att, attitude_source=att_src)
+    v_px = G.pixel_speed(design['h1_km'], design['focal_mm'])
+    img = None
+    if cam:
+        det = DETECTORS[design['imager_detector']]
+        ifov2 = det['pitch_um'] / design['imager_focal_mm'] * 1e3       # urad
+        img = G.imager_checks(design['h2_km'], ifov2, design['imager_aperture_mm'], det['nx'], det['ny'],
+                              a['sun_min_deg'], loc['edge_km'], a['imager_wavelength_nm'],
+                              a['off_nadir_deg'],
+                              dict(refl=a['rad_refl'], tau_qe=a['rad_tau_qe'], eband=a['rad_eband_wm2'],
+                                   lam=a['rad_lam_nm'] * 1e-9, smear_px=a['rad_smear_px']))
+        img.update(ifov_urad=ifov2, detector=design['imager_detector'], pitch_um=det['pitch_um'], nx=det['nx'], ny=det['ny'],
+                   f_number=design['imager_focal_mm'] / design['imager_aperture_mm'])
+        # crater confirmation uses the worse (radial) pixel scale at the steering limit, not nadir (review finding 4)
+        # diffraction blur widens the effective pixel scale relative to the optics behind k = 3.5 (replaces DIFF)
+        r, r0 = img['airy_ratio'], a['optics_ref_airy_ratio']
+        img['optics_factor'] = max(1.0, math.sqrt(1 + r * r) / math.sqrt(1 + r0 * r0))
+        img['gsd_effective_m'] = img['gsd_steer_radial_m'] * img['optics_factor']
+        dz['gsd_conf_m'] = max(img['gsd_effective_m'], a['archive_gsd_m'])
+    g_on = cfg['gates']
+    spec = {g['key']: g for g in AS.GATES}
+    rows = []
+
+    def add(key, value, limit=None, applies=True):
+        if not applies:
+            return
+        lim = g_on[key]['limit'] if limit is None else limit
+        row = gate_row(spec[key], value, lim)
+        row['on'] = bool(g_on[key]['on'])
+        rows.append(row)
+
+    # design-only gates first: they need no simulation
+    add('FNUM', fnum_violation(design, arch, a))
+    add('SNR', img['snr'] if cam else None, limit=a['imager_snr_min'], applies=cam)
+    add('FRAME', img['frame_margin'] if cam else a['ext_frame_km'] / (2 * loc['edge_km']))
+    pre = summarise(rows)
+    if early_exit and pre['failed']:
+        res = dict(arch=arch_id, design=design, repairs=notes, fidelity=fidelity, n_heads=n_heads, f_number=dz['f_number'],
+                   localisation=loc, pixel_speed_px_s=v_px, imager=img, gates=rows, hits={}, flags=list(arch['flags']),
+                   screened_out=True)
+        res.update(pre)
+        res['violation'] += 10.0                 # rank below every fully simulated design
+        sc, scs = masses(arch, dz, a)
+        res.update(spacecraft=sc, spacecraft_list=scs if len(scs) > 1 else None, cost=MC.cost(scs, dz, a),
+                   seconds=time.time() - t0)
+        return res
+
+    # 2. coverage --------------------------------------------------------------------
+    cov, hit = COV.watched_share(design['h1_km'], design['focal_mm'], design['cols'], design['rows'],
+                                 design['orient'], fidelity, n_watch)
+    hits['coverage'] = hit
+    phi = cov['phi']
+    dz['range_edges_km'], dz['range_weights'] = cov['range_edges_km'], cov['range_weights']
+
+    # 3. imaging access ------------------------------------------------------------
+    if cam:
+        # own: sites are imaged during the imaging phase Ti; dedicated: within the lag Ti after each flash
+        lat, share, hit = G.access_profile(design['h2_km'], a['off_nadir_deg'], a['sun_min_deg'], a['sun_max_deg'], Ti)
+        hits['access'] = hit
+        dz['access_lat'], dz['access_share'] = lat, share
+        acc_area = float(np.sum(share * np.cos(np.radians(lat))) / np.sum(np.cos(np.radians(lat))))
+    else:
+        acc_area = None
+
+    # 4-5. yield and failures, per sensor case ------------------------------------------
+    hazard_true = AS.hazard_per_year(a['survival_per_year'])
+    separate = a['pair_gates_failures'].startswith('separate')
+    hazard = 0.0 if separate else hazard_true
+    p_one = math.exp(-hazard_true * M)                 # one spacecraft over the whole mission
+    # Redundancy credit (team decision, 8 Dec 2026): the n identical watchers are one parallel-redundant element that
+    # works while at least one of them works, R = 1 - (1 - p)^n (1-out-of-n); a dedicated imager is a single element.
+    # 'each spacecraft': every element must reach the limit on its own; 'together': elements in series (product).
+    elements = [1.0 - (1.0 - p_one) ** n_watch] + [p_one] * (len(arch['kinds']) - n_watch)
+    p_all = math.prod(elements)
+    p_survive = min(elements) if a['rel_two_sc'] == 'each spacecraft' else p_all
+    cases = sensor_cases(a)
+    need = sorted(set(cases) | {'nominal'})
+    sci = {}
+    route = 'own' if cam else 'ext'          # the yield terms of a dedicated imager are those of an own camera
+    t_img = W - Ti if ded else W             # dedicated: flashes in the last lag before the end are not imaged
+    for c in need:
+        r, hit = SCI.rates(c, dz, route, a)
+        hits[f'yield_{c}'] = hit
+        # false pairs (unrelated fresh craters inside the error circle) are subtracted from the true pairs:
+        # each one is treated as cancelling a good pair in the energy-diameter sample
+        c_false = r['contamination']
+        false_per_true = c_false / max(1.0 - c_false, 1e-9)
+        Y1 = SCI.rate_draws(r, route, a) * max(0.0, 1.0 - false_per_true)
+        sites = r['sites'] * phi * W * a['availability_scale']
+        if cam:
+            # own: the camera images for Ti; dedicated: the imager images for W - lag (the trade's (2.5 + 0.25) yr)
+            capacity, cap_detail = CAP.capacity(img, loc['edge_km'], Ti if own else t_img, a)
+            # every crater camera has its own downlink and pointing budget (trade: capacity x cameras)
+            capacity *= arch['cameras']
+            cap_detail = dict(cap_detail, capacity=capacity, cameras=arch['cameras'])
+            cf = min(1.0, capacity / max(sites, 1e-9))
+        else:
+            capacity = a['ext_sites_max']
+            cap_detail = dict(capacity=capacity, limit='external orbiter allocation (assumption)')
+            cf = min(1.0, capacity / max(sites * a['ext_access'], 1e-9))
+        tot = SCI.failure_mc(Y1, phi, W, Ti, hazard, cf, arch['route'], n_watch=n_watch)
+        st = SCI.pstats(tot)
+        nfl = r['flashes'] * phi * W * a['availability_scale']
+        sci[c] = dict(st, flashes=nfl, sites=sites, capacity=capacity, capacity_factor=cf, capacity_detail=cap_detail,
+                      pairs_no_failure=float(np.median(Y1) * phi * t_img * cf),
+                      contamination=r['contamination'], false_per_true=false_per_true, e50_median_J=r['e50_median_J'],
+                      range_median_km=r['range_median_km'], r95_median_km=r['r95_median_km'])
+
+    # MO-002 precision
+    # MO-002 precision from this design's exposure map (Fisher information per flash)
+    nfl = max(sci['nominal']['flashes'], 1e-9)
+    mo002 = dict(pole_equator=cov['sigma_pole_equator'] / math.sqrt(nfl),
+                 apex_antapex=cov['sigma_apex_antapex'] / math.sqrt(nfl))
+
+    # 6. mass and cost --------------------------------------------------------------------
+    sc, scs = masses(arch, dz, a)
+    cost = MC.cost(scs, dz, a)
+
+    # science gates -------------------------------------------------------------------------
+    add('G1', min(sci[c]['P40'] for c in cases))
+    add('G2', min(sci[c]['P100'] for c in cases))
+    add('G3', max(mo002.values()))
+    add('REL', p_survive, applies=separate)
+    if separate and len(arch['kinds']) > 1:
+        rows[-1]['wip'] = next(d['wip'] for d in AS.ASSUMPTIONS if d['key'] == 'rel_two_sc')
+        rows[-1]['label'] += f" ({a['rel_two_sc']})"
+
+    cov_out = {k: v for k, v in cov.items() if k not in ('range_edges_km', 'range_weights')}
+    res = dict(arch=arch_id, design=design, repairs=notes, fidelity=fidelity, n_heads=n_heads,
+               f_number=dz['f_number'], phi=phi, coverage=cov_out, access_area=acc_area, localisation=loc,
+               pixel_speed_px_s=v_px, imager=img, science=sci, p_survive=p_survive, p_survive_each=p_one,
+               p_survive_all=p_all, timeline=dict(watch_years=W, imaging_years=Ti, mission_years=M),
+               failures_in_pair_gates=not separate, mo002=mo002, spacecraft=sc,
+               spacecraft_list=scs if len(scs) > 1 else None, cost=cost,
+               gates=rows, hits=hits, flags=list(arch['flags']))
+    # per watcher: each watcher downlinks its own triggers (the flashes split evenly between the watchers)
+    fl_day = sci['nominal']['flashes'] / max(W * 365.25, 1e-9) / n_watch
+    false_day = 24 * a['false_triggers_per_hour']
+    gbit_day = (false_day + fl_day) * a['trigger_packet_mbit'] / 1000 + a['watch_overhead_gbit_day']
+    ratio = gbit_day / a['downlink_gbit_day']
+    add('DATA', ratio)
+    res['watch_data'] = dict(per_watcher=True, false_triggers_per_day=false_day, flashes_per_day=fl_day, gbit_per_day=gbit_day,
+                             downlink_gbit_per_day=a['downlink_gbit_day'], ratio=ratio)
+    res.update(summarise(rows), seconds=time.time() - t0)
+    return res
+
+
+def summarise(rows):
+    active = [r for r in rows if r['on'] and r['ok'] is not None]
+    failed = [r for r in active if not r['ok']]
+    violation = sum(min(10.0, -r['margin']) for r in failed)
+    unknown = [r['key'] for r in rows if r['on'] and r['ok'] is None]
+    return dict(feasible=(not failed and not unknown), feasible_known=not failed, violation=violation,
+                failed=[r['key'] for r in failed], unknown=unknown,
+                binding=[r['key'] for r in active if r['ok'] and r['margin'] < 0.02])
