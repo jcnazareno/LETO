@@ -1,0 +1,249 @@
+================================================================================
+LETO STRUCTURES (05_Structure) — OPEN INTERFACE & [TBD]/[TBR] INQUIRY LIST
+================================================================================
+Date Prepared : 2026-12-12
+Basis         : LETO 1xA team brief (Dec 12, 2026) + main branch pull (f3287c9)
+Purpose       : Collect concrete dimensions, masses, layouts, and requirement
+                closures from other subsystems to unblock the Dec 16, 2026 CAD
+                assembly and close open [TBD]/[TBR] tags in 05_Structure and
+                10_LaunchAndDeployment workbooks.
+================================================================================
+
+--------------------------------------------------------------------------------
+1. MISSION ANALYSIS & PAYLOAD (09_MissionAnalysis / 01_Payload)
+--------------------------------------------------------------------------------
+[Q-MA-01] Missing 12 Dec Full-Fidelity Run (f4a34682) on GitHub
+  - Affects : STR-001, DRAFT_pbsStructures.xlsx, initialMassBudgetEstimation.xlsx
+  - Context : LETO 1xA team brief cites the 12 Dec full-fidelity run (f4a34682)
+              as the newer baseline, but only the 9 Dec run (566f6e99) is
+              currently committed in orbit_trade_explorer/cache/runs/ on main.
+  - Inquiry : Can Mission Analysis commit f4a34682.json to main so Structures
+              can verify the exact 12 Dec dry/wet/structure mass breakdown and
+              GSENSE6060BSI crater-imager mass?
+
+[Q-MA-02] Mission Lifetime & Phase-Duration Minor Clashes
+  - Affects : STR-006, STR-007, subSystemRequirementsStructures.xlsx Sheet 1 & 2
+  - Context : On main, systemRequirements.xlsx states SYS-001 = 3.8 yr [TBR],
+              SYS-002 = 3.7 yr watch, SYS-003 = "one-month" imaging, and
+              SYS-007 = 3.7 yr [TBR] TID. The Dec 12 brief states 3.6-3.7 yr
+              watch + 0.10-0.15 yr (37-55 days) imaging and 3.8 yr EOL.
+  - Inquiry : Which exact total mission duration (3.8 yr vs. 3.85 yr) and
+              imaging-phase duration (30 days vs. 37-55 days) should Structures
+              freeze as the governing baseline for STR-006 and STR-007?
+
+[Q-MA-03] Target Radiation Shielding Thickness (mm Al-equivalent)
+  - Affects : STR-007 ([TBD] mm Al-eq), morphologicalMatrixStructures.xlsx Tab 5 C29/H29
+  - Context : The Dec 12 brief lists 34-38 krad (factor of 2 included) for the
+              Flight Computer. Per radiation_environment_research.md, 3.7-3.85 yr
+              gives ~33.8-35.1 krad at 2.54 mm Al-eq vs. ~28.6-32.9 krad at
+              3.0 mm Al-eq.
+  - Inquiry : What exact shielding thickness (e.g., 2.54 mm vs. 3.0 mm Al-eq)
+              was assumed to obtain 34-38 krad, and what minimum mm Al-eq
+              should Structures freeze in STR-007 for sensitive avionics?
+
+[Q-PL-01] Event-Camera Head Physical Dimensions & Stray-Light Baffles
+  - Affects : STR-002, STR-005, DRAFT_pbsStructures.xlsx (LETO-01-02, LETO-01-03),
+              Dec 16 CAD Assembly
+  - Context : Brief confirms 6-8 IMX636 heads (2x3 or 2x4 grid), 0.79 kg/head,
+              17-18 mm FL, 21.3-22.5 mm aperture, 19.6-20.7 deg x 11.1-11.8 deg
+              FOV. Physical housing L x W x H and stray-light baffle length,
+              outer diameter, mass, and keep-out cones are still [TBD].
+  - Inquiry : (a) Should the Dec 16 CAD size for the 8-head (2x4) bounding grid?
+              (b) What are the physical dimensions (mm) of each camera head plus
+                  its stray-light baffle and required clear FOV keep-out zone?
+              (c) Is there any separate physical calibration source (LETO-01-04)
+                  that needs mounting space and mass?
+
+[Q-PL-02] Crater Imager Tube Envelope & Mass for 12 Dec Optics (GSENSE6060BSI)
+  - Affects : STR-005, STR-006, DRAFT_pbsStructures.xlsx (LETO-01-01), Dec 16 CAD
+  - Context : Brief gives an assumed Ø150 x 360 mm tube and 2.7 kg (from 9 Dec
+              GMAX3265, 1,070 mm FL), explicitly noting "re-check for the 1.77 m
+              focal length" and "re-scale for the 12 Dec optics" (GSENSE6060BSI,
+              120 mm aperture).
+  - Inquiry : What are the updated folded telescope tube diameter, length (mm),
+              baffle protrusion, mounting flange geometry, and re-scaled mass
+              for the 12 Dec 1.77 m focal length imager?
+
+[Q-PL-03] Structures Mass Allocation Cap (STR-001 vs. Phase B Mass Budget)
+  - Affects : STR-001 (118.1 kg dry / 28.6 kg structure cap [TBR]), Tab 5 C4
+  - Context : STR-001 still carries the legacy Phase A S15 upper cap (26.0 kg
+              nominal / 28.6 kg margined), while the 1xA brief dry mass is
+              98-113 kg (with interpolated structure at 21.6 kg nom / 23.8 kg
+              margined) and Concept 2 analytical sizing is 24.1 kg nom / 26.5 kg
+              margined.
+  - Inquiry : Once all subsystem masses are entered in step 3 of the brief,
+              what final dry-mass cap and structures-subsystem allocation should
+              replace the legacy S15 [TBR] numbers in STR-001?
+
+--------------------------------------------------------------------------------
+2. PROPULSION (04_Propulsion)
+--------------------------------------------------------------------------------
+[Q-PR-01] Propellant Tank Count, Dimensions, Mass & Mounting Geometry (67 kg)
+  - Affects : STR-004, STR-005, DRAFT_pbsStructures.xlsx (LETO-04-01, LETO-05-06),
+              morphologicalMatrixStructures.xlsx (AD-05, Tab 5 C11), Dec 16 CAD
+  - Context : Brief fixes propellant at ~67 kg (and specifies MMH/MON-3 for RCS)
+              for Delta-v = 1,347-1,506 m/s at Isp = 300 s, but tank count,
+              tank diameter/length, pressurant (He) tank dimensions, dry tank
+              mass, and mounting style (equatorial flange vs. polar boss vs.
+              struts) are still [TBD].
+  - Inquiry : (a) Are we using bipropellant MMH/MON-3 for the main engine too?
+              (b) How many fuel, oxidizer, and pressurant tanks are needed, and
+                  what are their exact outer dimensions (mm), dry masses (kg),
+                  and mechanical mounting interfaces?
+
+[Q-PR-02] Main Engine Dimensions, Gimbal/Fixed Mount & Plume Keep-Out
+  - Affects : STR-003, STR-005, Dec 16 CAD Assembly
+  - Context : Main engine nozzle envelope, thrust level (e.g., 22 N vs. larger),
+              and mounting inside/through the Ø610 mm launcher separation ring
+              are not yet defined.
+  - Inquiry : What are the main engine length, nozzle exit diameter, dry mass,
+              and required clearance inside the launcher separation ring?
+
+[Q-PR-03] Potential Mass Double-Counting of 8x 10N RCS Thrusters
+  - Affects : DRAFT_pbsStructures.xlsx (LETO-04-01 vs. LETO-06-01), System Mass
+  - Context : The Dec 12 brief places the 8x 10N MMH/MON-3 attitude thrusters
+              (10.0 kg with 20% margin, incl. 3.1 kg valves/lines/brackets/
+              heaters) under ADCS (~14 kg total), while PBS Row 10 still carries
+              a 15 kg dry Propulsion placeholder.
+  - Inquiry : Confirm with ADCS how dry propulsion hardware is split between
+              04_Propulsion and 06_Adcs so the 10.0 kg RCS hardware is not
+              counted twice in the system mass budget.
+
+[Q-PR-04] Tank Material Compatibility with SpaceX Rideshare (if considered)
+  - Affects : launcherStructuralTradeOff.xlsx, AD-05, 10_LaunchAndDeployment
+  - Context : SpaceX Rideshare Payload User's Guide Rev. 10 Sec. 5.5 prohibits
+              all hypergols and oxidizers in Type 4/5 composite tanks and
+              prohibits Titanium wetted with NTO (MON-3 is NTO + 3% NO).
+  - Inquiry : What tank liner/shell material is Propulsion baselining (e.g.,
+              stainless steel, aluminum-lined COPV, or titanium)? If titanium
+              is required for MON-3, that structurally rules out SpaceX
+              Rideshare and favors Ariane 6 MLS.
+
+--------------------------------------------------------------------------------
+3. ELECTRICAL POWER SUBSYSTEM (03_Power)
+--------------------------------------------------------------------------------
+[Q-PW-01] Solar Array Configuration (Fixed vs. Deployable) & Panel Dimensions
+  - Affects : STR-002, STR-005, STR-008, DRAFT_pbsStructures.xlsx (LETO-03-01,
+              LETO-05-08), morphologicalMatrixStructures.xlsx (AD-06 control
+              variable [TBD]), Dec 16 CAD Assembly
+  - Context : AD-06 is held as a [TBD] control variable pending Power's trade
+              (body-mounted fixed vs. passive single-fold deployable wings).
+              The Dec 12 brief requires sizing arrays for 3.8-year EOL across
+              all phases (including 57 min watch / 46 min imaging eclipses).
+  - Inquiry : (a) Are we using body-mounted fixed panels or passive single-fold
+                  deployable wings (and how many wings/panels)?
+              (b) What are the required total cell area (m^2), exact stowed and
+                  deployed panel L x W x thickness (mm), mass (kg), and hinge /
+                  hold-down mounting faces?
+
+[Q-PW-02] Battery Pack & PCDU Box Dimensions and Mass
+  - Affects : DRAFT_pbsStructures.xlsx (LETO-03-01), Dec 16 CAD Assembly
+  - Context : Battery Wh capacity, cell packaging box L x W x H (mm), PCDU box
+              dimensions, and itemized masses are still [TBD].
+  - Inquiry : What are the bounding box dimensions (mm) and nominal masses (kg)
+              for the battery pack and PCDU/power electronics for Wednesday CAD?
+
+--------------------------------------------------------------------------------
+4. TELECOMMUNICATION (07_Telecom)
+--------------------------------------------------------------------------------
+[Q-TC-01] Antenna Types, Diameters, Mounting Faces & Transponder Dimensions
+  - Affects : STR-002, STR-005, DRAFT_pbsStructures.xlsx (LETO-07-01), Dec 16 CAD
+  - Context : The Dec 12 brief gives data volumes (0.03 Gbit/day watch; 2.9
+              Gbit/day imaging) and mentions low-gain antennas for transfer/safe
+              mode, but antenna type (HGA dish vs. patch array + LGA count),
+              dimensions, field-of-view keep-outs, and transponder/PA box sizes
+              are still [TBD].
+  - Inquiry : (a) How many antennas (HGA/MGA/LGA), what are their physical
+                  dimensions (diameter/depth or L x W x H in mm), mass, and
+                  required spacecraft mounting faces / pointing directions?
+              (b) What are the internal transponder / amplifier box dimensions
+                  (mm) and mass (kg)?
+
+--------------------------------------------------------------------------------
+5. THERMAL CONTROL SUBSYSTEM (02_Thermal)
+--------------------------------------------------------------------------------
+[Q-TH-01] Confirmed Radiator Area, Placement & Updated 130-180 km Mount Delta-T
+  - Affects : STR-005, STR-006, DRAFT_pbsStructures.xlsx (LETO-02-01),
+              morphologicalMatrixStructures.xlsx (Tab 5 C24, Row 78), Dec 16 CAD
+  - Context : Thermal's 8 Dec imagingComparison.md shows tracker-to-camera mount
+              Delta-T rose from 11.35 K (260 km) to 12.02 K (180 km, up to
+              14.01 K at 4 W/K), and Concept 2's single side wall provides
+              0.53 m^2 (covering the 0.50 m^2 shared radiator). The Dec 12 brief
+              adds 130-180 km imaging, 3x star trackers at 120 deg apart, and
+              23 W combined OBC dissipation.
+  - Inquiry : (a) What total radiator area (m^2) and preferred face(s) are
+                  required for the Dec 16 CAD (0.50 m^2 shared vs. dedicated
+                  camera radiator)?
+              (b) What bounding tracker-to-camera mount Delta-T (K) should
+                  Structures use in STR-006 / Tab 5 for the 130-180 km imaging
+                  orbit and 3x star-tracker layout?
+              (c) Are there any heat-pipe, thermal-strap, or dedicated louver /
+                  heater-box dimensions and masses to reserve in the CAD/PBS?
+
+--------------------------------------------------------------------------------
+6. ATTITUDE DETERMINATION & CONTROL (06_Adcs)
+--------------------------------------------------------------------------------
+[Q-AD-01] Star-Tracker Baffle Geometry, 120-Deg Layout & Alignment Budget
+  - Affects : STR-005, STR-006, DRAFT_pbsStructures.xlsx (LETO-05-05, LETO-06-01),
+              morphologicalMatrixStructures.xlsx (Tab 5 C25 L_opt), Dec 16 CAD
+  - Context : The Dec 12 brief updates star trackers from 2x to 3x ST-16RT2
+              mounted 45 deg below the horizon and 120 deg apart (31 urad
+              attitude error, consistent with sigma_align = 20 urad [TBR]).
+  - Inquiry : (a) What are the exact outer envelope + sun-baffle dimensions (mm)
+                  and exclusion half-angle (Sun/Moon keep-out cone) of each
+                  ST-16RT2 head?
+              (b) Can all 3 trackers mount on the isolated CFRP optical bench
+                  (keeping them thermo-elastically coupled to the cameras within
+                  20 urad [TBR]), or do any trackers mount on bus side walls?
+              (c) Confirm sigma_align = 20 urad (0.02 mrad, 1-sigma) as the
+                  official Structures allocation and confirm IMU / sun-sensor
+                  placement faces and keep-out cones.
+
+[Q-AD-02] Corner RCS Thruster Brackets & Plume Clearance
+  - Affects : STR-005, DRAFT_pbsStructures.xlsx (LETO-05-07), Dec 16 CAD
+  - Context : Brief places 8x 10N MMH/MON-3 thrusters in 2 sets of 4, one pair
+              per bottom floor corner, tilted 15 deg.
+  - Inquiry : What exact thruster body/nozzle envelope (mm) and plume keep-out
+              cone angle should Structures enforce at the 4 bottom corners so
+              plumes do not impinge on stowed/deployed solar arrays, antennas,
+              or the separation ring?
+
+--------------------------------------------------------------------------------
+7. ON-BOARD DATA HANDLING (08_OBDH)
+--------------------------------------------------------------------------------
+[Q-OB-01] Flight Computer Trade & Final Box SWaP / Shielding Requirement
+  - Affects : STR-005, STR-007, DRAFT_pbsStructures.xlsx (LETO-08-01), Dec 16 CAD
+  - Context : The Dec 12 brief notes the single-box Flight Computer
+              (200 x 160 x 120 mm, 3.9 kg w/ 20% margin, 34-38 krad incl. RDM=2)
+              is a placeholder SWaP pending OBDH's computer trade (brief p. 135).
+  - Inquiry : Confirm whether Structures should package the 200 x 160 x 120 mm
+              placeholder box in Wednesday's CAD, and confirm the target TID
+              rating of the chosen computer / memory cards (e.g., 30 krad vs.
+              50 krad vs. >100 krad) so Structures can size local shielding.
+
+--------------------------------------------------------------------------------
+8. LAUNCH & DEPLOYMENT / SYSTEMS ENGINEERING (10_LAD / System Level)
+--------------------------------------------------------------------------------
+[Q-LD-01] Launch Vehicle Selection (Ariane 6 MLS vs. Falcon 9 Rideshare)
+  - Affects : STR-002 (fairing envelope [TBD]), STR-003 (adapter [TBD]),
+              STR-004 (QSL g-loads [TBD]), STR-009 (min natural freq [TBD]),
+              AD-01 (Ø610 mm ring [TBR]), Tab 5 C9/C13/C14/C22/C23
+  - Context : Ariane 6 MLS Forward (PAS 610 S, 60-200 kg Microsat: 9g/4.5g,
+              >60/>30 Hz, explicit LTO timeline in manual) vs. SpaceX Falcon 9
+              Rideshare (151-250 kg bin: higher lateral QSL, >40 Hz, Sec. 5.5
+              bans Type 4/5 hypergol/oxidizer tanks & Ti/NTO wetted tanks, and
+              Rideshare Guide lacks TLI orbit specs).
+  - Inquiry : Can Systems Engineering / Mission Analysis / Launch & Deployment
+              freeze Ariane 6 MLS Forward (or another agreed LTO vehicle) so
+              Structures can close STR-002, STR-003, STR-004, and STR-009 [TBD]
+              values before FEM simulation?
+
+[Q-SY-01] Common Spacecraft Coordinate System (CoS) & Terminology Convention
+  - Affects : Dec 16 CAD Assembly, all FOV/plume/CoG/inertia interfaces
+  - Context : Step 0 of the Dec 12 brief calls for defining a common CoS and
+              watching/imaging terminology across all subsystems.
+  - Inquiry : Confirm spacecraft body axes (+Z nadir/cameras or +Z away from
+              launcher interface, -Z launcher adapter & main engine, +/-X and
+              +/-Y radiator & solar-array faces) at the start of tomorrow's
+              meeting before CAD modeling begins.
+================================================================================
