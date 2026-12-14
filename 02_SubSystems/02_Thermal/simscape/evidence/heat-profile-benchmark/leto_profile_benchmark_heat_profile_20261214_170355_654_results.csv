@@ -1,0 +1,3 @@
+names,temperature_K,temperature_C,residual_W,minTemperature_C,maxTemperature_C
+unit,252.325441682461,-20.8245583175385,NaN,-23.15,-16.8287944828395
+sink,250,-23.15,NaN,-23.15,-23.15
