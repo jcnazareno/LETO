@@ -1,0 +1,168 @@
+{
+  "name": "imaging_gsense6060_st16rt2_180km_tracker_contact_high",
+  "description": "Preliminary Architecture A 180 km imaging screen. GSENSE6060BSI assembly 8 W is a team assumption; three ST-16RT2 heads 0.5 W each from the team brief. Geometry, contacts, optical properties and environment are inherited trial values from the historical 180 km case. No equipment compliance verdict. One-at-a-time sensitivity: tracker_contact_high conductance 1.581139 W/K; other inputs held at baseline.",
+  "tolerance_K": 0.01,
+  "placeholders_pending_T2": [
+    {
+      "quantity": "Inherited historical geometry, conductances, radiator and coating properties",
+      "status": "PLACEHOLDER; replace from Structures and thermal design"
+    },
+    {
+      "quantity": "Imager assembly active dissipation",
+      "placeholder_W": 8,
+      "status": "Team brief assumption; Payload confirmation required"
+    },
+    {
+      "quantity": "Tracker heat per head",
+      "placeholder_W": 0.5,
+      "status": "Team brief electrical allocation; ADCS confirmation required"
+    },
+    {
+      "quantity": "Third tracker placement and mount conductance",
+      "status": "PLACEHOLDER; cloned from head b pending ADCS and Structures locations"
+    },
+    {
+      "quantity": "Environmental flux and attitude",
+      "status": "Inherited 180 km historical screen; confirm against current attitude and orbit"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "panel_moon_face",
+      "_comment": "External Moon-facing face of the optical panel. Register row: optical-panel external surfaces to environment. Single isothermal face in this first cut.",
+      "Q_W": 0.0,
+      "surfaces": [
+        {
+          "name": "optical panel, Moon-facing external face",
+          "area_m2": 0.3,
+          "_source_area": "PLACEHOLDER - owner Structures, Moon-facing panel area",
+          "eps_IR": 0.85,
+          "alpha_IR": 0.85,
+          "_source_coating": "PLACEHOLDER - owner Thermal, open trade item. eps_IR equals alpha_IR because lunar IR near 390 K and a panel near 320 K emit in overlapping bands.",
+          "alpha_s": 0.2,
+          "q_inc_IR_W_per_m2": 1077.5908461300028,
+          "_source_q_IR": "DERIVED screen. Uniform-disk nadir view factor scales the archived 260 km prescribed load.",
+          "q_inc_albedo_W_per_m2": 134.5632073717224,
+          "_source_q_albedo": "DERIVED screen. Same geometry scaling with illumination held fixed.",
+          "q_inc_solar_W_per_m2": 0.0,
+          "_source_q_solar": "PLACEHOLDER - owner Structures and ADCS. Zero assumes the face is nadir-pointing with no direct Sun. Panel normals and imaging attitude decide this.",
+          "T_sink_K": 0.0,
+          "_source_T_sink": "SOURCED - deep space, same convention as the verified benchmark cases"
+        }
+      ]
+    },
+    {
+      "id": "panel_mount_cam",
+      "_comment": "Instrument-side optical panel region at imager mount; inherited topology, geometry unconfirmed.",
+      "Q_W": 0.0,
+      "surfaces": []
+    },
+    {
+      "id": "panel_mount_str",
+      "_comment": "Instrument-side optical panel region at tracker mounts; separate node to resolve a trial lateral gradient. Individual tracker placement remains open.",
+      "Q_W": 0.0,
+      "surfaces": []
+    },
+    {
+      "id": "gsense6060_imager_assembly",
+      "_comment": "Current GSENSE6060BSI-based imager assembly, lumped thermal node. Housing-to-sensor path unresolved.",
+      "Q_W": 8.0,
+      "_source_Q": "PLACEHOLDER - 8 W imager assembly assumption from current team brief; Payload to confirm dissipation and measurement location.",
+      "surfaces": []
+    },
+    {
+      "id": "st16rt2_head_a",
+      "_comment": "ST-16RT2 tracker head; per-head mount location and thermal path unconfirmed.",
+      "Q_W": 0.5,
+      "_source_Q": "TEAM BRIEF - 0.5 W electrical allocation per tracker; assuming dissipation at each head for this screen. Confirm with ADCS; vendor ICD allows up to 1 W normal-operation heat for sensitivity.",
+      "surfaces": []
+    },
+    {
+      "id": "st16rt2_head_b",
+      "_comment": "ST-16RT2 tracker head; per-head mount location and thermal path unconfirmed.",
+      "Q_W": 0.5,
+      "_source_Q": "TEAM BRIEF - 0.5 W electrical allocation per tracker; assuming dissipation at each head for this screen. Confirm with ADCS; vendor ICD allows up to 1 W normal-operation heat for sensitivity.",
+      "surfaces": []
+    },
+    {
+      "id": "bus_radiator",
+      "_comment": "Bus panel and radiator, the heat exit for the instrument side. Register row: bus panel to radiator to environment.",
+      "Q_W": 0.0,
+      "surfaces": [
+        {
+          "name": "bus radiator, space-viewing",
+          "area_m2": 0.5,
+          "_source_area": "PLACEHOLDER common radiator area. Trial sweep input.",
+          "eps_IR": 0.85,
+          "alpha_IR": 0.85,
+          "alpha_s": 0.2,
+          "_source_coating": "PLACEHOLDER - owner Thermal, open trade item",
+          "q_inc_IR_W_per_m2": 0.0,
+          "q_inc_albedo_W_per_m2": 0.0,
+          "q_inc_solar_W_per_m2": 0.0,
+          "_source_q_inc": "PLACEHOLDER - owner Thermal with ADCS attitude. Zero incident load is the optimistic bound and must not be used for sizing.",
+          "T_sink_K": 0.0,
+          "_source_T_sink": "SOURCED - deep space"
+        }
+      ]
+    },
+    {
+      "id": "st16rt2_head_c",
+      "_comment": "ST-16RT2 tracker head; per-head mount location and thermal path unconfirmed.",
+      "Q_W": 0.5,
+      "_source_Q": "TEAM BRIEF - 0.5 W electrical allocation per tracker; assuming dissipation at each head for this screen. Confirm with ADCS; vendor ICD allows up to 1 W normal-operation heat for sensitivity.",
+      "surfaces": []
+    }
+  ],
+  "conductive_links": [
+    {
+      "a": "gsense6060_imager_assembly",
+      "b": "panel_mount_cam",
+      "G_W_per_K": 0.5,
+      "_source": "PLACEHOLDER controlled imager contact sweep."
+    },
+    {
+      "a": "st16rt2_head_a",
+      "b": "panel_mount_str",
+      "G_W_per_K": 1.58113883,
+      "_source": "PLACEHOLDER sensitivity, one-at-a-time; factor sqrt(10) from baseline."
+    },
+    {
+      "a": "st16rt2_head_b",
+      "b": "panel_mount_str",
+      "G_W_per_K": 1.58113883,
+      "_source": "PLACEHOLDER sensitivity, one-at-a-time; factor sqrt(10) from baseline."
+    },
+    {
+      "a": "panel_mount_cam",
+      "b": "panel_mount_str",
+      "G_W_per_K": 3.0,
+      "_source": "PLACEHOLDER - owner Structures, in-plane spreading between mount regions"
+    },
+    {
+      "a": "panel_mount_cam",
+      "b": "panel_moon_face",
+      "G_W_per_K": 2.5,
+      "_source": "PLACEHOLDER - owner Structures, through-thickness at the camera mount"
+    },
+    {
+      "a": "panel_mount_str",
+      "b": "panel_moon_face",
+      "G_W_per_K": 2.5,
+      "_source": "PLACEHOLDER - owner Structures, through-thickness at the tracker mount"
+    },
+    {
+      "a": "panel_mount_cam",
+      "b": "bus_radiator",
+      "G_W_per_K": 2,
+      "_source": "PLACEHOLDER controlled panel-to-bus radiator link sweep."
+    },
+    {
+      "a": "st16rt2_head_c",
+      "b": "panel_mount_str",
+      "G_W_per_K": 1.58113883,
+      "_source": "PLACEHOLDER sensitivity, one-at-a-time; factor sqrt(10) from baseline."
+    }
+  ],
+  "tolerance_residual_W": 1e-06
+}

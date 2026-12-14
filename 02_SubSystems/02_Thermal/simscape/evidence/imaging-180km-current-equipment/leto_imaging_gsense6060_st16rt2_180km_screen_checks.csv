@@ -1,0 +1,2 @@
+caseName,endTime_s,expectedEnd_s,endTimeReached,worst,balanceLimit_W,balancePassed,balanceStatus,coolerStatus,coolerElectrical_W,peakHeater_W,heaterEnergy_Wh
+imaging_gsense6060_st16rt2_180km_screen,60000,60000,1,4.53809434475261e-10,1e-06,1,PASS,Not applicable,0,NaN,NaN
