@@ -1,0 +1,43 @@
+{
+  "name": "benchmark_heat_profile",
+  "description": "Analytical zero-order-hold heat-step test; not a spacecraft case. Initial node and boundary 250 K, C=100 J/K, G=1 W/K; +10 W from 100 to 200 s.",
+  "transient": {
+    "stop_time_s": 300,
+    "initial_T_K": 250
+  },
+  "nodes": [
+    {
+      "id": "unit",
+      "Q_W": 0,
+      "C_J_per_K": 100,
+      "surfaces": [],
+      "Q_profile_W": {
+        "time_s": [
+          0,
+          100,
+          200,
+          300
+        ],
+        "heat_W": [
+          0,
+          10,
+          0,
+          0
+        ]
+      },
+      "_source": "Analytical test fixture"
+    },
+    {
+      "id": "sink",
+      "T_fixed_K": 250
+    }
+  ],
+  "conductive_links": [
+    {
+      "a": "unit",
+      "b": "sink",
+      "G_W_per_K": 1
+    }
+  ],
+  "analytical_derivation": "T(300) = 250 + (10/G)*(1-exp(-G*100/C))*exp(-G*100/C) K."
+}
