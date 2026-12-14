@@ -1,0 +1,102 @@
+{
+  "name": "observation_shared_radiator_2700km_6heads_parallel_mount_screen",
+  "description": "Preliminary shared-radiator 2700 km dark-side observation screen with 6 IMX636 heads aggregated as one isothermal camera node. Each head assigned 1 W team-brief electrical allocation. Bus is trial 32.5 W (23 W computer sizing including 20% margin + 8 W wheels + 1.5 W trackers). Heat fractions, head placements, geometry, optical properties, radiator exposure and idle imager survival are not established. Parallel-mount sensitivity: 6 identical per-head 0.5 W/K contacts represented by aggregate G=3 W/K. Common camera-mount-to-bus path remains trial 2 W/K. No equipment compliance verdict.",
+  "nodes": [
+    {
+      "id": "imx636_heads_aggregate",
+      "Q_W": 6,
+      "surfaces": [],
+      "_source_Q": "TEAM BRIEF - 6 powered event heads at 1 W each. Assumes all input dissipated at aggregate camera node; per-head mounts and heat split TBD."
+    },
+    {
+      "id": "camera_mount",
+      "Q_W": 0.0,
+      "surfaces": []
+    },
+    {
+      "id": "bus_panel",
+      "Q_W": 32.5,
+      "surfaces": [],
+      "_source_Q": "SCREENING allocation: 23 W combined computer with electrical sizing margin + 8 W wheels + 1.5 W trackers, all treated as bus heat. Includes unphysical lumping and electrical margin; OBDH, ADCS and EPS must provide actual physical dissipation and locations. Other bus loads excluded."
+    },
+    {
+      "id": "bus_radiator",
+      "Q_W": 0.0,
+      "surfaces": [
+        {
+          "name": "bus radiator",
+          "area_m2": 0.5,
+          "eps_IR": 0.85,
+          "alpha_IR": 0.85,
+          "alpha_s": 0.2,
+          "q_inc_IR_W_per_m2": 0.706667,
+          "q_inc_albedo_W_per_m2": 0.0,
+          "q_inc_solar_W_per_m2": 0.0,
+          "T_sink_K": 0.0,
+          "_source": "PLACEHOLDER area and coating, owner Structures and Thermal. Exposure DERIVED by scaling the 3,000 km dark-side IR input by the nadir Moon view-factor ratio for 2,700 km."
+        }
+      ]
+    }
+  ],
+  "conductive_links": [
+    {
+      "a": "imx636_heads_aggregate",
+      "b": "camera_mount",
+      "G_W_per_K": 3.0,
+      "_source": "PLACEHOLDER - 6 parallel head mounts at inherited trial 0.5 W/K per head; equivalent 3 W/K. Assumes identical head temperatures and contacts."
+    },
+    {
+      "a": "camera_mount",
+      "b": "bus_panel",
+      "G_W_per_K": 2.0,
+      "_source": "PLACEHOLDER - owner Structures, camera mount to bus panel"
+    },
+    {
+      "a": "bus_panel",
+      "b": "bus_radiator",
+      "G_W_per_K": 5.0,
+      "_source": "PLACEHOLDER - owner Structures, bus panel to radiator"
+    }
+  ],
+  "placeholders_pending_T2": [
+    {
+      "quantity": "Event head heat and count",
+      "trial_W": 6,
+      "basis": "Team brief 6\u20138 heads, 1 W/head; actual heat split and head placement TBD"
+    },
+    {
+      "quantity": "Bus panel heat",
+      "trial_W": 32.5,
+      "basis": "23 W combined computer allocation including margin + 8 W wheels + 1.5 W trackers, all lumped; actual dissipation and missing bus loads TBD"
+    },
+    {
+      "quantity": "Geometry and thermal contacts",
+      "basis": "Historical option A conductances and 0.50 m\u00b2 radiator remain trial placeholders; Structures, ADCS and Thermal to confirm"
+    },
+    {
+      "quantity": "Radiator exposure",
+      "basis": "Historical 2700 km dark-side prescribed lunar IR; attitude, orientation and eclipse history TBD"
+    },
+    {
+      "quantity": "Other units and idle crater imager",
+      "basis": "Omitted; survival and true bus heat cannot be assessed"
+    },
+    {
+      "quantity": "Science performance band",
+      "basis": "Payload TBD; no IMX636 compliance decision"
+    },
+    {
+      "quantity": "Parallel head mounting",
+      "trial_W_per_K": 3.0,
+      "basis": "Assumed independent 0.5 W/K per head, summed in aggregate. Common downstream 2 W/K is unchanged; real arrangement and individual temperatures TBD."
+    }
+  ],
+  "tolerance_K": 0.01,
+  "tolerance_residual_W": 1e-06,
+  "temperature_limits": [
+    {
+      "node": "imx636_heads_aggregate",
+      "basis": "Assembly-level science performance range TBD; vendor detector range cannot be applied directly to aggregate node"
+    }
+  ]
+}
