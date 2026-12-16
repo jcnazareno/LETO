@@ -14,8 +14,8 @@ GM_earth = 398600.435436;
 r_Moon = 1737.4; %km 
 r_Earth = 6371; %km
 d_Moon = 385000; %km
-h_orbit_low = 160; %km
-h_orbit_high = 7000; %km
+h_orbit_low = 180; %km
+h_orbit_high = 2800; %km
 g0 = 9.81; 
 
 % orbiter parameters
@@ -55,11 +55,11 @@ m_thruster = 0.33; %kg
 thrust = 22; %N
 
 %% Hall effect electric Xenon ; example Astraeus
-% 1000w power consumtion
+% 500w power consumtion
 
-isp = 1000; %s
+isp = 1700; %s
 m_thruster = 5; %kg ; estimate
-thrust = 0.01; %N
+thrust = 0.07; %N
 M_orbiter_dry = M_orbiter_dry + 60; % account for power supply system and rcs 
 
 % assume dv penalty of up to x2 because of long burn duration
@@ -94,6 +94,9 @@ t_burn_per = (M_orbiter_2 - M_orbiter_3) / (thrust/(g0*isp)); %s
 t_burn_tot = t_burn_per + t_burn_ap + t_burn_ins; %s
 t_burn_tot_frac = t_burn_tot/(2.5*365*24*60*60)
 
+t_burn_ins_h = t_burn_ins/(60*60)
+t_burn_ap_h = t_burn_ap/(60*60)
+t_burn_per_h = t_burn_per/(60*60)
 % fractional burn time
 
 T_high = (2*pi*(r_Moon + h_orbit_high))/sqrt(2*(e_high - e_pot_high));
