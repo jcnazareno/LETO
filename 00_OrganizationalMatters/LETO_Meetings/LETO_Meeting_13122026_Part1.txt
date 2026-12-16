@@ -1,0 +1,1606 @@
+Meeting 3-20261213_125923UTC-Meeting Recording
+December 13, 2026, 12:59PM
+1h 16m 54s
+
+ started transcription
+
+Marina Braun   4:49
+Hello!
+
+Jesse Christian Nazareno   4:53
+Hi, are you able to hear me?
+
+Marina Braun   4:56
+Yeah, I can hear you.
+
+Jesse Christian Nazareno   4:58
+Okay, I guess I just wait for the, or we could wait for the others too.
+Come, but it's being...
+
+Marina Braun   5:07
+Yeah, I'm trying to check who even said they have time now, 'cause I think it was more that said they have time later today.
+And loading soon.
+
+Jesse Christian Nazareno   5:18
+Okay, because I think around this time, Nicholas and Alex should be attending some.
+
+Marina Braun   5:24
+Yeah, I just say it else is, yeah.
+
+Jesse Christian Nazareno   5:28
+Okay.
+
+Marina Braun   5:28
+But also I was wondering why yesterday no one was attending, because I stayed like on the call for like 15 minutes and nobody showed up and then I asked, but yeah, nobody joined anyway, so...
+
+Jesse Christian Nazareno   5:38
+Yeah.
+
+Marina Braun   5:41
+Um...
+
+Jesse Christian Nazareno   5:41
+Yeah, sorry about that. I was just on the attendance sheet.
+
+Marina Braun   5:42
+I mean, you were excused. You didn't say you had time at that time, but the others that said, I was kind of confused about. Yeah.
+
+Jesse Christian Nazareno   5:52
+Yeah, I also kind of expected maybe a little warning, but okay. Do you have anything that you would like to update? Because I think I also would need something from Power.
+Um...
+
+Marina Braun   6:07
+Okay, actually the last few days I sat at home with a cold, so I didn't update that much. I know what inputs I still need, as in the budgets from subsystems, but I haven't really worked that much on new stuff, to be honest.
+
+Jesse Christian Nazareno   6:26
+Okay. Well, one thing that I do need to confirm with you, let me just open my set of questions.
+Let's see.
+But you are, you're under mission analysis, right?
+
+Marina Braun   6:52
+Yes.
+
+Jesse Christian Nazareno   6:53
+OK.
+Movies electrical. Well, that's power.
+****. Okay, then let me start with power first.
+So maybe I can combine these two questions. Because what I wanted to ask was if we're using body mounted fixed panels or like single fold deployable wings. Because as far as I'm concerned, especially from one of the NASA reports,
+having deployed or so-called mechanism derived.
+technologies increases the chance of probability of failure for a spacecraft, because they kind of reported like around more than 10% of small sats that have failed because of such mechanisms. So I wanted to ask if it's going to be body-mounted fixed panels or a passive single fold.
+
+Marina Braun   7:47
+Yeah.
+And.
+Yeah, that's still an open question. The thing is, I would probably go from the power budget to how much space we need and then for the panels. And if in any way we can do that by not needing a mechanism, then that's good. But if the size of the panels we would need is too big, then we
+Don't have any other choice.
+
+Jesse Christian Nazareno   8:27
+Okay, okay.
+
+Marina Braun   8:27
+Probably go kind of like this. I wouldn't go for the deployable straight away if we can avoid it in any way because of the failures.
+
+Jesse Christian Nazareno   8:34
+All right.
+So.
+
+Marina Braun   8:37
+But that's something that's not calculated yet, so yeah.
+
+Jesse Christian Nazareno   8:41
+So what would you need and who would you need it from?
+
+Marina Braun   8:46
+Probably all the subsystems except structure, right? Because all of them would have a...
+
+Jesse Christian Nazareno   8:51
+Okay.
+
+Marina Braun   8:55
+some kind of power budget that they need in like a worst case or something. And then those would basically be added up.
+Except for when like two things would actually not operate at the same time. I find it unlikely. Well, maybe the two payloads actually, but apart from that.
+
+Jesse Christian Nazareno   9:12
+All right.
+OK, then.
+
+Marina Braun   9:17
+It's probably actually adding the worst cases.
+Yeah.
+
+Jesse Christian Nazareno   9:22
+Okay, so I guess, I guess the other question that I have is also left open, because I also wanted to ask about the total area of the panels, and then the stowed dimensions, because...
+
+Marina Braun   9:37
+Yeah.
+Yes.
+
+Jesse Christian Nazareno   10:04
+Yeah, but like things like the mass of it, I think also, and the hinge mass of it, I think I can drop down the hinge mass because it's probably so, that's probably so small in comparison to the others that it could be neglected. And then the second inquiry that I have.
+
+Marina Braun   10:19
+Yeah.
+
+Jesse Christian Nazareno   10:25
+And.
+Or the battery packs, you don't have information on that as well, right? Because you still need to know the power budget for the others. Okay.
+
+Marina Braun   10:34
+Yeah, that not really it either.
+Yeah, although...
+Those should be like, at least from the type we're using, there's not many options, right? Because I think there's like...
+
+Jesse Christian Nazareno   10:47
+Okay, could you...
+
+Marina Braun   10:51
+Wait a second, can I look at it first or not? But yeah, probably the size is still a thing, how much of it is.
+
+Jesse Christian Nazareno   11:01
+Have you maybe talked about that with Gordon or has he provided something about it?
+
+Marina Braun   11:08
+Mm.
+I'm not sure he has, just like from from the from the lectures I had so far, I think.
+
+Jesse Christian Nazareno   11:17
+Okay, then it'd be nice to know what you have in mind.
+
+Marina Braun   11:17
+Is like.
+Maybe just like, free.
+
+Jesse Christian Nazareno   11:24
+Just so I could have like an initial model to work with.
+
+Marina Braun   11:25
+Yeah.
+Mhm.
+Yeah, but I do hope I can calculate the budgets until like Wednesday or something. That would be like my goal.
+But that depends on the other guys's inputs, of course.
+I mean, I can probably run on some stuff if they don't know. But yeah, I don't know how accurate that would be.
+
+Jesse Christian Nazareno   11:56
+Okay.
+
+Marina Braun   12:10
+Yeah, at least in the lectures we had, it was always like...
+Um, nickel hydrogen and nickel cadmium. Are there even any others that are used for space missions for the batteries? Um, not sure.
+
+Jesse Christian Nazareno   12:27
+Okay.
+
+Marina Braun   12:30
+Not lithium, iron, maybe, but I think that's like the whole list.
+
+Jesse Christian Nazareno   12:40
+Is that an open list or like?
+It's from your lectures, right?
+
+Marina Braun   12:47
+Yes, yeah.
+
+Jesse Christian Nazareno   12:50
+Would you be willing to upload it in your?
+power subsystem folder in the repository. I assume it's some kind of data set that you'd be working with or no.
+
+Marina Braun   13:01
+Um...
+But you mean like what the options would be or generally info about?
+How to calculate and choose stuff, as in the whole lecture slides, because I mean I can.
+
+Jesse Christian Nazareno   13:18
+What the options would be, right? Because then...
+
+Marina Braun   13:22
+And.
+Yeah, that would be a good thing. I just went through the old slides again because there's like...
+So if you did chemical, those will be like...
+Maybe I can screenshot quickly as well and send it in the chat or something.
+And then also upload.
+
+Jesse Christian Nazareno   13:45
+Okay.
+
+Marina Braun   13:46
+Ohh.
+
+Jesse Christian Nazareno   13:47
+And then for mission analysis.
+Oh, I have quite a lot of questions for mission analysis.
+I think Gordon committed one of the mission analysis on the 12th of December.
+Regarding the, and then from there, because I asked one of them, one of the AI models to find out where exactly the results are, because it's kind of messy for me. And it's one of, it's in one of these orbitrator cache run.
+
+Marina Braun   14:12
+Ohh.
+
+Jesse Christian Nazareno   14:29
+folder. They're in these JSON files and they kind of list down also what the dry, wet, and structural mass breakdowns were that it used for the winning category with the new crater image.
+
+Marina Braun   14:34
+Mm.
+
+Jesse Christian Nazareno   14:49
+device that he's using, which is no longer the Tri Blazer, right, or whatever it was called.
+
+Marina Braun   14:52
+And I didn't check, does it?
+Were those in the Git or are they on Teams? Because some results he uploaded as PDFs also on Teams somewhere like in no OneDrive or something.
+
+Jesse Christian Nazareno   15:05
+I think...
+
+Marina Braun   15:09
+Is that on good?
+
+Jesse Christian Nazareno   15:09
+I think the one in Teams and also the one he uploaded on Git, they should match if, because I compared them. Yep, so in Git in the main branch, there's already an update of his orbit trade explorer.
+
+Marina Braun   15:16
+OK, so it's unboxed. OK.
+
+Jesse Christian Nazareno   15:29
+And, under the cache.
+folder there are, there's another folder called runs and I think, I think one of them, the AI has identified as one of the matching values that has been found in the PDF that he sent on Teams.
+But like, what I'm currently missing from that is, where did my questions go?
+
+Marina Braun   16:03
+I decided it was.
+
+Jesse Christian Nazareno   16:04
+What I'm currently missing from the...
+
+Marina Braun   16:06
+I was trying to think.
+
+Jesse Christian Nazareno   16:08
+Is if if the if the dry wet and structure mass is is finalized, so basically what is in the PDF, could you confirm that?
+
+Marina Braun   16:17
+Yeah.
+
+Jesse Christian Nazareno   16:20
+And I think it was like a...
+
+Marina Braun   16:21
+Do you mean the one in the optimization folder with under reports and presentations?
+
+Jesse Christian Nazareno   16:28
+Exactly, so like the 181 kg, what mouse, and so on.
+
+Marina Braun   16:29
+Ohh, OK.
+Um...
+So, actually a good question. At least we're presenting those numbers as the last one next week, but I'm not sure if it was like the final, final.
+
+Jesse Christian Nazareno   16:36
+Because.
+Because I remember Gordon saying on Wednesday after the presentations.
+
+Marina Braun   16:48
+Or, if the model...
+Or if the model was just for confirming that in all the runs we have, you always get the one spacecraft as the optimum, but not as a...
+
+Jesse Christian Nazareno   16:51
+Yeah.
+
+Marina Braun   17:03
+We used those numbers from the last run. I'm not sure if he already
+Decide on that.
+
+Jesse Christian Nazareno   17:12
+But he also kind of said after the presentation, I think you already left by then, that that we we that everything that is in the slides currently for the midterm pitch should be taken as the frozen values, except for the ones that are still mentioned as TBR.
+
+Marina Braun   17:13
+Yeah.
+Yeah.
+Yep.
+Yeah, maybe.
+Maybe that is a good idea because honestly, I mean, we can do another 100 runs of these and maybe the orbit changes a bit, but yeah, probably not much. It also depends on how many values you set on free instead of fixed before you start the optimizer.
+
+Jesse Christian Nazareno   17:32
+And.
+Okay, sounds good.
+Here.
+
+Marina Braun   17:55
+Yeah, um...
+
+Jesse Christian Nazareno   17:56
+Okay.
+
+Marina Braun   17:58
+Yeah, maybe they are fixed on.
+
+Jesse Christian Nazareno   18:03
+Do you maybe know at the top of your head probably the mass of the new creator image product that you want to use?
+
+Marina Braun   18:03
+Yeah.
+
+Jesse Christian Nazareno   18:15
+Kind of looking up right now.
+
+Marina Braun   18:16
+Wait, you mean just the subsystem that I don't know from something that I know, I know the wetnesses, but not doing.
+
+Jesse Christian Nazareno   18:21
+Alright, because I think it's under payload.
+Okay, hang on, I'm kind of looking at the...
+
+Marina Braun   18:28
+I still have the page open; I'm not sure if it was mentioned or if it just mentioned the type.
+
+Niklas Schöttmer   18:35
+Hello!
+
+Jesse Christian Nazareno   18:35
+I'm looking at the specifications of it right now of the G sense 6060 BSI on their website. But I can't find its mass. I can find its dimensions though.
+
+Marina Braun   18:36
+Hello.
+Mm.
+
+Jesse Christian Nazareno   18:56
+Perhaps Copilot might help.
+Or I just look it up like this.
+Okay, there is no publish mass value. That's fine. I guess it's because it's kind of small anyways. It's like a...
+
+Marina Braun   19:17
+I was gonna say, hopefully, it's not legible then, because otherwise, how did the optimizer work without knowing the math, but...
+I mean, I guess it was just for the focal length and stuff. And maybe the rest is always similar.
+
+Jesse Christian Nazareno   19:28
+Right.
+Yeah, because most of the specifications here are based on its technological aspects, like its dynamic range, optical formats, resolution.
+
+Marina Braun   19:42
+Mhm.
+
+Jesse Christian Nazareno   19:49
+Oh, power consumption, okay, might be important for you.
+
+Marina Braun   19:52
+That's good to know, yes.
+
+Jesse Christian Nazareno   19:55
+Supply voltage and power consumption. Power consumption is less than 4 watts.
+Supply voltage of 5 volts for analog, and even less for digital, OK?
+I suppose I can neglect the mouse or...
+But there's a data sheet, but I have to register for access.
+Okay.
+I don't want to register for access, so...
+
+Marina Braun   20:27
+Well, should one of us do that so we get the data sheet at least, or like...
+
+Jesse Christian Nazareno   20:32
+I would hope Gordon would have done that because this is under payload.
+
+Marina Braun   20:34
+Where can we find this on this? Yeah, probably.
+Yeah, probably you would have had to.
+
+Jesse Christian Nazareno   20:41
+But I could do it real quick since no one is here yet.
+Perhaps I could even put a fake e-mail.
+
+Marina Braun   20:56
+Wait, I found a mess, I think. In the Optima, wait, is it, oh no, right, never mind. It was the, what is the, it was in the section with watcher and dedicated images separately.
+
+Jesse Christian Nazareno   20:59
+Okay.
+Oh, okay.
+
+Marina Braun   21:13
+But there it said dedicated imager, 34.5 kilograms wet. So I'm wondering, is that now the...
+
+Jesse Christian Nazareno   21:21
+In total.
+
+Marina Braun   21:21
+Is it just brace curve mass or is that just the payload? Because I'm actually not sure.
+
+Jesse Christian Nazareno   21:26
+I think that should be the payload itself, right? Because to me, how we have only one crater imager.
+
+Marina Braun   21:33
+Yeah, it sounds a bit...
+Oh wait, no. It says payload 2 kilograms behind that. Never mind. Yes, so I would assume. But is that the same image or that's the question. Did both scenarios get the same camera as an output? Yes, I haven't checked yet.
+
+Jesse Christian Nazareno   21:41
+Two kilograms.
+Are you looking at?
+Where are you looking at right now? Are you looking on the GitHub?
+
+Marina Braun   21:55
+I was looking at the full run results PDF, but in the section below the comparison with just the watcher and dedicated imager.
+Oh, wait.
+Oh, the G sense is for the scenario where you used a dedicated imager, so 2 spacecrafts.
+
+Jesse Christian Nazareno   22:21
+Thank you.
+
+Marina Braun   22:21
+You would have to look for the GMax 3265.
+For the combined spacecraft.
+For the...
+And...
+Create a camera.
+Because the G-sends we're not using.
+But yeah, I'm not sure if that one was also listed with a weight or if it's similar.
+
+Jesse Christian Nazareno   22:49
+Wait, hang on, I'm a bit confused now.
+Hum.
+Let me check.
+His PDF file.
+Oh, hi, Nicholas. I didn't hear you come in.
+
+Niklas Schöttmer   23:10
+Yeah, yeah, we were in the middle of talking. Do you guys get anything specifically for proportion side or launch stuff?
+
+Jesse Christian Nazareno   23:18
+I have a lot I need from propulsion and launcher.
+
+Niklas Schöttmer   23:22
+Okay, can we like talk about that and then maybe next half hour because I have to bounce again.
+
+Jesse Christian Nazareno   23:29
+Okay, then I'll start with propulsion first.
+
+Marina Braun   23:34
+No problem. I'll maybe just look into what the math is and you can concentrate on propulsion.
+
+Jesse Christian Nazareno   23:42
+Alright, thank you so much.
+For propulsion.
+I'm not exactly, I don't understand what structural type we're using for for for the for for the tanks, basically. What I recall from the presentations is that we're using a...
+By propellant MMH, was it called? Was that for?
+And.
+
+Niklas Schöttmer   24:22
+So.
+So, that's the propounds themselves. So, typically, what you'd have for structures, or what you need for structures, is your main propound tanks. In this case, it's going to be 4.
+
+Jesse Christian Nazareno   24:36
+Okay.
+
+Niklas Schöttmer   24:36
+Um, because you have the the central axis that stays the same, um, so it's either for round or for cylindrical tanks for the metropons, two for each type.
+
+Jesse Christian Nazareno   24:50
+Yeah.
+
+Niklas Schöttmer   24:51
+And then you need another, like a feed system on top of that with something like a high pressure helium probably. And that'll be either another set of tanks or a single tank.
+Probably a COPV, so carbon overwrap pressure vessel, for that, that'll feed the system and blood pressure, and then I'd also use.
+that helium or either of the two performance to do the...
+RCS clusters as well to feed those.
+So, it's essentially a minimum for for the background cases at minimum five times.
+four of which are the same size and then the helium tank or whatever side that comes out to be.
+And then, for the electric propulsion case, it's essentially just a single tank of xenon gas.
+Um...
+That should be then, and around the central axis of the spacecraft.
+So that the the test is constant again.
+Does that make sense?
+The.
+You still there?
+What?
+
+Jesse Christian Nazareno   27:13
+Hi, sorry, um, internet. Yep, so, um, where, when did I leave?
+
+Niklas Schöttmer   27:17
+Sir.
+
+Jesse Christian Nazareno   27:24
+At what point of your explanation did I leave you?
+
+Niklas Schöttmer   27:29
+Okay, what part do you remember?
+
+Jesse Christian Nazareno   27:33
+Something about.
+Cylindrical tanks and the bipropellants were no.
+You.
+I think you were mentioning something about the tanks in general.
+
+Niklas Schöttmer   27:57
+Um...
+Yeah, I can, I can give you the run on click. It's not complicated, so it's essentially, yeah, for the bipropellent case, I'd prefer 4 tanks for the probably cylindrical tanks in that case, so cylindrical with half sphere.
+
+Jesse Christian Nazareno   28:10
+Okay.
+
+Niklas Schöttmer   28:19
+Ends, as it typically have.
+And then a fifth tank for the pressurization gas.
+Probably helium.
+And that's a high pressure tank, so probably a COPV.
+
+Jesse Christian Nazareno   28:37
+Is that the is the COPV tank the tank that's responsible for oxidization or?
+
+Niklas Schöttmer   28:38
+Uhh...
+No, that's for pressurization, so...
+
+Jesse Christian Nazareno   28:47
+OK.
+
+Niklas Schöttmer   28:49
+That just keeps the pressure and the main tags constant while the engine fires, so that you have a constant feed pressure to the to the actually. That also provides the pressure that you need in the combustion chamber as well, because it's a pressure fence system.
+
+Jesse Christian Nazareno   28:58
+Okay.
+OK, so, so do you have so that in total should give 4 tanks and do you have the the dimensions and dry masses for the for those tanks, so for the fuel oxidizer and pressurized tanks?
+
+Niklas Schöttmer   29:23
+Not yet, because I don't have concrete numbers on the size of them yet. I...
+Also, it depends a bit on what kind of pressure you run for the, especially for the pressurization tanks, it depends on the pressure you run it at, because it's a gas tank. So if you run it at 200 bars.
+It's not the size compared to if you run it at 100 bars.
+
+Jesse Christian Nazareno   29:48
+All right.
+
+Niklas Schöttmer   29:50
+But, essentially, if you look at my my my sort of total propellant mass estimate.
+Um...
+Just that times the propellant density is your volume, the tank volume, your total tank volume.
+
+Jesse Christian Nazareno   30:08
+Okay.
+
+Niklas Schöttmer   30:08
+Um...
+
+Jesse Christian Nazareno   30:09
+I have a look at it yet.
+I mean.
+But since you already know there are cylindrical tanks, do you have any idea of what the mechanical mounting interfaces of it would be?
+
+Niklas Schöttmer   30:25
+Well, let me see.
+Generally.
+Mm.
+I think the most versatile option will be to sort of clamp them to something. So I think like a...
+No, those, those.
+And what do you call them? It's like these sort of metal bands that you clamp around pipes or something.
+
+Jesse Christian Nazareno   30:53
+Yep.
+
+Niklas Schöttmer   30:55
+I think something like that, at least for like a preliminary idea. Because I don't suspect that we, it probably makes sense to use some kind of commercial tanks just for the pressure rating and everything. And they probably don't have any fancy mounting interfaces.
+That we can use, from what I know from the bar days, typically your tanks just have an output port and that's it, so...
+Yeah, the mounting is probably going to be some kind of...
+I guess there's no like integrated mounting hardware, probably, at least not nothing we can rely on.
+
+Jesse Christian Nazareno   31:41
+Okay, then I think I'll fix it at that. It's not so important, so I'll just fix it at that. What you've explained just now.
+Second thing, do you already know the dimensions of the main engine or no?
+
+Niklas Schöttmer   32:00
+Hmm, I have.
+
+Jesse Christian Nazareno   32:02
+I can imagine, correct me if I'm wrong, that this would affect the launcher separation ring somehow, which we also don't even know about yet. So
+
+Niklas Schöttmer   32:16
+Yeah, see that the whole launch interface is also dependent on whether or not we use a click state or not.
+Mm.
+So...
+Generally, I have these that I have ready-made clusters that I'm considering, and the other ones in the script.
+
+Jesse Christian Nazareno   32:33
+Ready made what?
+
+Niklas Schöttmer   32:35
+Thrusters that I'm considering, they they're in the script, but the data sheet on the website does not have any size thing, if I'm not mistaken.
+
+Jesse Christian Nazareno   32:36
+Okay, great.
+
+Niklas Schöttmer   32:46
+Mm.
+But I can look those up for you, or try and find those for you.
+Um...
+
+Jesse Christian Nazareno   32:54
+Okay.
+
+Niklas Schöttmer   32:55
+But, generally, like the the hall effect pressure is probably going to be a bit larger.
+
+Jesse Christian Nazareno   33:00
+We're talking about RCS thrusters here, right? I think of a magnitude of 10 newtons.
+
+Niklas Schöttmer   33:00
+The.
+
+Jesse Christian Nazareno   33:07
+Because I think that's what Gordon put in one of his, was it in the PDF that he sent or I think he mentioned verbally.
+
+Niklas Schöttmer   33:18
+So, currently, the main engine has turned into newtons for the bipolar, and the RCS system is probably going to be a lot less than that, so probably less than one newton.
+
+Jesse Christian Nazareno   33:23
+Okay.
+
+Niklas Schöttmer   33:32
+But that depends on...
+So, with the RCS thing, mainly we're doing rotation of the spacecraft, because we need to cancel out the, or we need to dump the propeller, the momentum from the flywheels. That's like the main job of them, so...
+Essentially, the limiting factor there is the torque we need.
+So the level on they have, what their thrust, and what requirements we have there, which is kind of...
+dependent on the side of the spacecraft, obviously in position of the...
+Of the thrusters, um, but...
+I am going to assume that to be an order of magnitude smaller than.
+The main.
+
+Jesse Christian Nazareno   34:21
+Okay.
+All right.
+
+Niklas Schöttmer   34:25
+As like, and I guess, I guess it's not really based on much.
+
+Jesse Christian Nazareno   34:29
+OK, then.
+But um, but...
+Because I kind of looked in the ADCS and propulsion subsystem files because I wanted to know the mass of it. I found something conflicting and that's if the, just to confirm that because I think in the ADCS that Gordon uploaded.
+He counts 10 kg of RCS hardware.
+And is this also what is inside the...
+Proposion.
+Sub system folder or.
+
+Niklas Schöttmer   35:16
+No, so.
+
+Jesse Christian Nazareno   35:16
+Just to make sure I'm not counting it twice.
+
+Niklas Schöttmer   35:19
+So I think Gordon so far is mostly concerned with the flywheels.
+And so, if I'm not mistaken, that's the 10 kilograms she has there. The propulsion stuff is right now primarily the main engine.
+Um...
+
+Jesse Christian Nazareno   35:36
+Okay.
+
+Niklas Schöttmer   35:38
+So, yeah.
+
+Jesse Christian Nazareno   35:39
+All right, thanks for confirming. And then one more question for propulsion, because...
+Um...
+Do you maybe know?
+The, I'm not sure if you do, but I'll ask just in case the material that's going to be used for the.
+
+Niklas Schöttmer   36:01
+Mhm.
+
+Jesse Christian Nazareno   36:05
+for the tank in general.
+Because I think the type of material that you use for the tank structurally rules out if you're going to use a specific launcher or not, right? Because if I look at SpaceX's Rideshare, for example, they do have a specific requirement for material used for a tank.
+
+Niklas Schöttmer   36:12
+But.
+
+Jesse Christian Nazareno   36:32
+or correct me if I'm wrong.
+
+Niklas Schöttmer   36:36
+Hmm, and I'm not up at that specifically.
+But, typically...
+At least for the pressurization tank, do you use carbon tanks?
+Mm.
+For the men times, we can probably get away with get away with aluminum, but...
+
+Jesse Christian Nazareno   36:56
+But not titanium or anything stainless steel.
+
+Niklas Schöttmer   37:04
+Hmm, I don't think that makes sense, then I got a way perspective, 'cause with...
+Good times.
+You're really only optimizing for specific length.
+Because you basically just have nice, even.
+What's it called?
+Like tension on every part of the tank wall.
+That's why I typically, that's why a lot of like the high pressure stuff is carbon because it's just.
+
+Jesse Christian Nazareno   37:38
+Yeah, my point is more on exactly on the consequence of that exact physical phenomena. Because, for example, if you look at the user manual, launcher guide manual for SpaceX rideshare, for example,
+It prohibits, for example, all composite tanks that are...
+of titanium material specifically because of that.
+
+Niklas Schöttmer   38:12
+Oh yeah, titanium and carbon interaction. That's a different problem. So yeah, that's a galvanic corrosion between carbon and titanium, but you don't use that anyways, like you don't combine carbon and titanium.
+
+Jesse Christian Nazareno   38:16
+Yeah.
+Okay, so what you're thinking of right now is...
+Just aligning of either carbon or aluminum, right?
+
+Niklas Schöttmer   38:38
+Yeah, I mean typically what you see is either completely liner less, like that's what you call a type type 5 pressure vessel would be carbon without aligning.
+
+Jesse Christian Nazareno   38:48
+Okay.
+
+Niklas Schöttmer   38:50
+What you can do is carbon with a, I think, some kind of polymer lining is used sometimes for aluminum lining.
+
+Jesse Christian Nazareno   38:59
+So, so you think of a type 5 composite lighting tank or?
+
+Niklas Schöttmer   38:59
+That kind.
+
+Jesse Christian Nazareno   39:06
+A type-five tag.
+
+Niklas Schöttmer   39:06
+That.
+That is sort of the lightest and most efficient tank type you can get, yeah. And I think it's a radiation tank where every, like, because it has the high pressure, it's going to have thick walls comparatively, so we want to have that be as light as possible. And then for the main tanks,
+
+Jesse Christian Nazareno   39:13
+Okay.
+Wait, OK.
+
+Niklas Schöttmer   39:28
+They're going to run at lower pressure, probably 20 bars.
+So, they don't need to.
+
+Jesse Christian Nazareno   39:31
+Oh, okay. Wait, let me actually just pull up the user guide. I think I saw something about it.
+
+Niklas Schöttmer   39:41
+No, my.
+
+Jesse Christian Nazareno   39:41
+All right, here it says in section, section 5.4, no section 5.5 that it prohibits all hyper goals and oxidizers in type 4, 5 composite tanks.
+
+Niklas Schöttmer   40:00
+No.
+
+Jesse Christian Nazareno   40:01
+OK, interesting.
+
+Niklas Schöttmer   40:02
+Okay.
+
+Jesse Christian Nazareno   40:07
+No good.
+
+Niklas Schöttmer   40:08
+But it's a specific combination of hypergols and type 4 and five.
+
+Jesse Christian Nazareno   40:12
+Yeah, so I guess, but this is not, or does this apply?
+to what you currently have for your architecture for propulsion.
+
+Niklas Schöttmer   40:27
+Well, I think if we put the hypergols in just aluminum.
+Thanks.
+Or type 3 times, it should be fine, because the only thing that would be type 5 is the pressurization for the helium.
+
+Jesse Christian Nazareno   40:43
+Okay, then.
+Can I, can I take that as one of my inputs?
+
+Niklas Schöttmer   40:49
+Yeah, I think that's probably going to stick.
+
+Jesse Christian Nazareno   40:54
+Thank you. Then, since we're talking about launcher already, I have two questions for launcher.
+Um...
+Seriously, though, 'cause...
+I don't know if it's going to be something critical for me for, I mean, it's for sure going to be something critical for me for launchers because I do have to, for some, for structures, sorry, because I would have to calculate the load limits and frequencies that the launcher.
+provides a limit to write.
+
+Niklas Schöttmer   41:35
+Yeah.
+
+Jesse Christian Nazareno   41:37
+So, how, how would you suggest?
+Move forward with this, because if I look at the, at least for the, for SpaceX, for example, the Falcon 9 ride share, it kind of shows me like, for all types of frequencies, frequency limits it has, it only tells it has to go above.
+40 hertz, but for Arian, it gives me like different types of frequencies between 30 to 60 hertz for different XYZ directions. So it's kind of...
+
+Niklas Schöttmer   42:14
+Yeah.
+
+Jesse Christian Nazareno   42:17
+I don't know exactly how to go through with this. If I should just freeze one type of launcher for now, which I wanted to ask if you have one in mind that you want me to freeze in. Yeah.
+
+Niklas Schöttmer   42:34
+Without like proper full analysis, because we still not fixing architecture launch architecture fully yet, but I think it's probably going to be 5 to 9 just because it's cheap.
+Um...
+
+Jesse Christian Nazareno   42:51
+Okay.
+
+Niklas Schöttmer   42:52
+And we can probably even do right here, not to orbit, like, depending on what we do, but...
+It's either.
+
+Jesse Christian Nazareno   43:00
+That's kind of okay.
+
+Niklas Schöttmer   43:02
+A file that does the TLI itself, or it's a file with the kick stage, um, as right share.
+
+Jesse Christian Nazareno   43:09
+Okay.
+
+Niklas Schöttmer   43:09
+I think those are like the main contenders because I am.
+It's more expensive.
+And it's also a heavier lift vehicle, so...
+Like a single IN launch for us, let alone doesn't make sense.
+So, if anything, it's also ride share, but I'm not sure if Varian has any ride share missions planned anytime soon, whereas SpaceX doesn't regularly, so more flexible. The only other option that could arise, depending on how light we get the system, is actually a...
+Something like an electron or...
+Other new launcher from from either aerospace, like the one-time class launchers.
+But I don't see us getting light enough for that.
+Because, for those, we need, we need a kick stage, and then we have, like, I did the numbers for the kick stage, and with our current mass, we're looking around one to two tons for the kick stage.
+And...
+I don't see us getting below that one ton, Mark.
+Realistically, I mean, we might, but then still we need to pay for it for...
+Launch again, which I think is still more expensive than the same app mass, just as a ******* right here.
+
+Jesse Christian Nazareno   44:39
+So, um...
+Unofficially, are you planning to, can we freeze it at Falcon 9? And are you going to plan it in a way that you're going to have this sort of like...
+this analysis such that it comes to the conclusion that it is indeed Falcon 9 or it has to be Falcon 9 because then that would make things a lot easier as well.
+
+Niklas Schöttmer   45:14
+I mean, so far, from everything I've talked with Gordon as well, because he's, I think he's doing more of the...
+Evaluation of that, and then from a cost perspective.
+Falcon 9 looks like the best option, like, but it's always coming out to be, yeah, Falcon 9 is cheapest.
+
+Jesse Christian Nazareno   45:34
+Perfect. Okay, perfect. So I can just pretty much freeze that.
+
+Niklas Schöttmer   45:38
+I think so, yeah, yeah, I don't know if that works out with with the ride share, um, the...
+
+Jesse Christian Nazareno   45:39
+Nice.
+
+Niklas Schöttmer   45:48
+They have, typically for right to emissions, they have this sort of planes in the middle that all the satellites attach to.
+And so some, so typically most of them hang off the side, essentially. So all the forces go through the interface sideways. But...
+Here's the other part; I don't know the exact.
+My capabilities of that, actually, I've just talked to basic and request it, but...
+Um...
+Generally, I think it would be possible is to do a ride share where final stage does apply for us.
+That, that is possible, we would need.
+
+Jesse Christian Nazareno   46:33
+Yeah.
+
+Niklas Schöttmer   46:36
+Yep.
+Be the final satellite that's sort of on top of the plans.
+with the interface being loaded nicely and the axis of the spacecraft.
+
+Jesse Christian Nazareno   46:44
+Boo.
+All right, then. Okay, that in mind.
+Um, but for me, I'll freeze it up, um, Falcon 9 as well, 'cause reading from...
+
+Niklas Schöttmer   46:53
+Another.
+
+Jesse Christian Nazareno   46:59
+Just on a structural side, it's much easier for me to calculate, especially for the frequencies, because then I don't have to calculate separate frequencies.
+Actually, I still have to.
+But anyways, the requirements for each direction, you know, is pretty much the same.
+Then one final question for Launcher.
+
+Niklas Schöttmer   47:27
+Yes.
+
+Jesse Christian Nazareno   47:29
+Um, let me think.
+I'm pretty sure I'm missing something, but I can't recall.
+It was something about the body axis.
+Should I be asking you about that or should I be asking Gordon about that in terms of ADCS?
+
+Niklas Schöttmer   47:49
+Body access, what do you mean?
+
+Jesse Christian Nazareno   47:52
+The confirming the spacecraft body axis, like, as in the...
+
+Niklas Schöttmer   48:00
+I mean, which, which?
+
+Jesse Christian Nazareno   48:00
+It's orientated to the launcher, basically.
+
+Niklas Schöttmer   48:05
+Oh, oh.
+
+Jesse Christian Nazareno   48:06
+Just for CAD modeling purposes.
+
+Niklas Schöttmer   48:10
+I mean...
+
+Jesse Christian Nazareno   48:12
+Which I would have to give to you, by the way, for cross-checking, because I've never modeled a spacecraft before.
+
+Niklas Schöttmer   48:14
+I suppose.
+I mean, I suppose the if we if we assume like with body acts, do you mean sort of the?
+forward backwards axis of the spacecraft.
+
+Jesse Christian Nazareno   48:30
+Yeah, like the launcher and adapter Z axis orientation.
+
+Niklas Schöttmer   48:36
+Yeah.
+
+Jesse Christian Nazareno   48:39
+Yeah, and so on.
+
+Niklas Schöttmer   48:42
+I mean, if we're in some kind of dedicated launch or if it's that scenario where we're sort of on top of all the other stuff that they're launching.
+In that case, it would be perfectly aligned. The only other case is if we're hanging off the side of the...
+Of this payload deployer thingy.
+
+Jesse Christian Nazareno   49:11
+Okay.
+
+Niklas Schöttmer   49:12
+and that we wouldn't be aligned.
+which honestly...
+I'd much prefer it probably a lot easier if we are lined because our like for the for our own propulsion system.
+Obviously, all the forces are also going to be in that body axis as well.
+
+Jesse Christian Nazareno   49:35
+All right.
+
+Niklas Schöttmer   49:37
+Although they're quite small in comparison, but if we, if you, for example, do the kick stage.
+Architecture.
+The kickstage is also going to be aligned with that.
+
+Jesse Christian Nazareno   49:49
+Ingram.
+You can.
+That's pretty much from my side.
+
+Niklas Schöttmer   50:09
+I actually have one question for Marina.
+Interesting, there.
+
+Marina Braun   50:20
+Yeah, I'm still there.
+
+Niklas Schöttmer   50:22
+Okay, perfect. You did the Gmail thing so far, right?
+
+Marina Braun   50:27
+Um, it was more of the optimizer from Gordon so far, but um...
+We have GMAT scripts already, but I think we still have to change the altitudes there and simulate the new.
+
+Niklas Schöttmer   50:44
+Okay, because um...
+I want to do simulations with finite.
+Like, what is it called? Finite thrust simulations.
+For the about things.
+
+Marina Braun   50:59
+Mhm.
+
+Niklas Schöttmer   51:02
+Um...
+And I think it's easier to do that in GMAT. Do you think I can essentially like expand what you've done with a more simulation? Does that make sense at all?
+
+Marina Braun   51:16
+I think, I think you can, because there's a section for propulsion in GMAT, and...
+Yeah, I think you can just like take the scripts we already have and add that to it technically.
+Yeah, it should work. I'm not sure how much you can use GMAT for proportion though. I don't know how far that goes. And some of the sections also for the power, sometimes you can just like enter external stuff, I think. I'm not sure what the input from it even as in all cases at least.
+Yeah, you just have to check that.
+
+Niklas Schöttmer   51:51
+I mean, it's just sort of put in a thrust number and see, like, how the Delta V requirement changes as the thrust.
+Shows down, if you will, 'cause...
+I don't know. I think there's an optimization to be done there for the thrust of the main version system.
+
+Marina Braun   52:14
+Mhm.
+
+Niklas Schöttmer   52:15
+In which case, yeah, 'cause obviously more thrust for that means a heavier propulsion systems, but then again.
+It's more of an impulsive, impulsive burn, so that's totally.
+
+Marina Braun   52:26
+Well, here there is a section for the spacecrafts where you, it's called tanks. I'm not sure if that's all to it or if there's more.
+
+Niklas Schöttmer   52:35
+Yeah, I've seen.
+
+Marina Braun   52:36
+Oh, have it.
+Exactly. I mean, there's also the folder with burns, but those we already have, depending on what it is.
+
+Niklas Schöttmer   52:46
+Yeah, and the mission.
+
+Marina Braun   52:47
+Yeah, I've never really used those, so that's a good question, but...
+
+Niklas Schöttmer   52:51
+In the mission sequencer, finite burns as well as options like begin and end finite burn.
+So, I think those, right?
+
+Marina Braun   53:01
+Mm.
+Yeah.
+
+Niklas Schöttmer   53:09
+I have to see, I'm trying to, like, I'm currently getting into GMAT and figuring out how to use all that because, yeah, I mean, so far I've done everything with the MATLAB script and I started like figuring out how to write a MATLAB script that does all that stuff and I was like, great, that doesn't make sense to write all that myself in GMAT.
+Does?
+More already.
+
+Marina Braun   53:33
+I think technically GMAT was MATLAB based, right? If I remember correctly.
+Like.
+
+Niklas Schöttmer   53:41
+It definitely has a good.
+
+Marina Braun   53:41
+If it was MATLAB, then it was Python, but I think it was something that was created in MATLAB or something.
+
+Niklas Schöttmer   53:50
+And so, tie-ins with my love, I think.
+
+Marina Braun   53:54
+What?
+
+Niklas Schöttmer   53:55
+Definitely still has like some kind of tie in with Matlab because you can use Matlab's optimization functions on Gmail, I think.
+
+Marina Braun   54:02
+Oh yeah, yeah, then that makes sense.
+
+Niklas Schöttmer   54:09
+No.
+I'm trying to do that.
+That's kind of annoying, 'cause the entire proportion system depends on the...
+actual trajectory we do.
+
+Marina Braun   54:24
+Mm.
+
+Niklas Schöttmer   54:25
+But I think those sort of mutually affect each other, right?
+
+Marina Braun   54:31
+Yeah.
+
+Niklas Schöttmer   54:31
+Like, if if you do...
+If he were to you to do the the text stage.
+Um...
+idea. There's also a turn of to be had between which burns the kick stage does and doesn't do. So when the separation happens, because there's there could also be a point to.
+
+Marina Braun   54:50
+Mm.
+
+Niklas Schöttmer   54:56
+Essentially, use the click stage all the way to insertion around the moon, so do the TLI and the...
+Synchronization bird at the moon.
+And then have the onboard partial system only for the for the orbit transfer and station keeping or something like that.
+
+Marina Braun   55:13
+Yeah.
+
+Niklas Schöttmer   55:15
+But I don't, yeah, I wanna try and optimize and see where.
+That happens, that kind of happens.
+
+Marina Braun   55:24
+But yeah, you did already find the scripts that existed, right? So for example, like this folder that Gordon has.
+
+Niklas Schöttmer   55:27
+So good.
+
+Marina Braun   55:34
+Like.
+
+Niklas Schöttmer   55:34
+I, right?
+Could be on the on the GitHub, right?
+
+Marina Braun   55:38
+Yeah, it should be on the good. So technically, I mean, even if we still do changes with the orbit altitude and stuff, I mean, you can still already use those to see where you can even add your stuff potentially.
+
+Niklas Schöttmer   55:56
+Yeah, yeah, of course. I mean, I, I, I branched my own thing of that.
+
+Marina Braun   55:57
+And.
+Yeah.
+
+Niklas Schöttmer   56:01
+And then, so it's independent, and then I can...
+
+Marina Braun   56:04
+Yeah.
+
+Niklas Schöttmer   56:05
+Put in your your your changes, as I guess.
+
+Marina Braun   56:06
+Mm.
+Just so you know, in the scripts that these call, there were some hard-coded paths and everyone has to change them individually to wherever you save this and try to run these. I don't know if you ever tried to run one of these. So if it doesn't work, that's probably why. And then you just open the code of that and search for those.
+
+Niklas Schöttmer   56:22
+Mmh.
+Go.
+
+Marina Braun   56:29
+And.
+Yeah, in the original version, I should even...
+At some point, be Gordon's username or something, and because he created them.
+
+Niklas Schöttmer   56:41
+Okay.
+
+Marina Braun   56:41
+And then you have to change that to whatever you're using.
+
+Niklas Schöttmer   56:48
+Yeah, I'll have to figure all that out, but I think...
+
+Marina Braun   56:51
+Yeah. But if you want to also have all the scripts, you can, we did it so we changed one and then we let the AI change all the other scripts according to that. So you can try it like that then. So you don't have to do that manually for every script.
+
+Niklas Schöttmer   57:12
+Yeah, to for now, I've only used the GUI interface anyways.
+
+Marina Braun   57:17
+Yeah.
+
+Niklas Schöttmer   57:20
+Yeah.
+But I think the scripts do the same, just...
+
+Marina Braun   57:24
+Yeah, yeah, I mean, the GUI interface doesn't let you run the script if you don't change the code, because it still calls it, so...
+
+Niklas Schöttmer   57:35
+Oh.
+
+Marina Braun   57:36
+Not sure if that was, maybe that wasn't for every script done, but there were some that had some dependencies or something.
+
+Niklas Schöttmer   57:43
+Okay.
+Yeah, I mean, I'll figure it out.
+
+Marina Braun   57:47
+Yeah.
+
+Niklas Schöttmer   57:49
+All right. And other than that, I think I've asked you already here because of the whole electric power budget thing.
+Um...
+If you have any...
+So numbers of like weight per...
+How are units?
+That would be very helpful.
+
+Marina Braun   58:14
+Yeah.
+
+Niklas Schöttmer   58:15
+Cause then I can trade off between electric and biprobalance a bit better.
+
+Marina Braun   58:22
+Yeah, let's store something that's open.
+But it's noted.
+
+Niklas Schöttmer   58:28
+Perfect.
+
+Jesse Christian Nazareno   58:36
+Marina, actually I do have a question, but...
+At least when I was doing my mass budget estimations, I was able to find something in the ECSS to well to estimate the budget based on the based on the dry mass which we have calculated via interpolation.
+Um...
+I, I was wondering if there's also the same thing for for for the our budget as well, 'cause then that might help you right to get the.
+
+Marina Braun   59:11
+That's a good question. So you mean not looking up data sheets for every subsystem, but instead doing something like that? Yeah.
+
+Jesse Christian Nazareno   59:18
+Yeah, because you kind of already have the mass for the consumption, the power consumptions for almost all the payload that is based on.
+
+Marina Braun   59:27
+Yeah.
+So the payloads is easy because we selected them anyways, so that we can just look at the data sheets. But the other stuff, yeah, that's a good point.
+
+Jesse Christian Nazareno   59:37
+Yeah, so maybe, yeah.
+
+Marina Braun   59:41
+Yeah, I will definitely look into those.
+
+Jesse Christian Nazareno   59:45
+Because I also found a research paper where it kind of like groups.
+The.
+A small sat.
+small sats into a sort of percentage database of how much percentage each.
+Subsystems take up for the pay for the for the bus itself, including the payload, so it would give me like fractional percentages of how much it is, and then I would just multiply it with the dry mass, and then I would get like the initial estimates which you guys worked on for the interpolation.
+So, and then the ECSS sort of provided also the...
+the margins in which we could use.
+To keep safe.
+But I'm sure there is one.
+Also, apparently, it's now a 3.8 duration for the mission. I guess we... I guess this is frozen, right?
+
+Marina Braun   1:01:06
+When did it become 3.8? It was 3.6 for the first half and then 0.1 for a second versus transition also 0.1?
+
+Jesse Christian Nazareno   1:01:21
+I think in one of Gordon's, one of the files that Gordon sends, it's summed up to 3.8 years.
+
+Marina Braun   1:01:34
+Yeah, I don't know, maybe, I don't know, I don't know how long that orbit transfer is, but I'm pretty sure we were, at least for the second-half, we were definitely at the lower boundary of the duration.
+
+Niklas Schöttmer   1:01:48
+Does that also include?
+
+Jesse Christian Nazareno   1:01:49
+Because here it kind of says in his files, the watching duration would be 3.6 to 3.7 years. So I assume the 3.7 years is the upper boundary. Yeah, and then the crater imaging would be 0.1 to 0.515 years.
+
+Marina Braun   1:01:59
+A two, three, okay.
+
+Niklas Schöttmer   1:02:07
+Does it also include maybe the checkouts at the start of the mission?
+And.
+
+Jesse Christian Nazareno   1:02:13
+Does it?
+
+Niklas Schöttmer   1:02:17
+Because that might also take some time. And also with the orbit transfer, by the way, that's another one of those things, depending on propulsion systems, that can take either one orbit or half a year.
+
+Marina Braun   1:02:29
+Yeah.
+
+Niklas Schöttmer   1:02:30
+few months for the electrical voltage, right? So.
+
+Jesse Christian Nazareno   1:02:36
+Okay.
+I guess.
+I guess we assume maximum, so the upper threshold, eight years, OK.
+
+Marina Braun   1:02:49
+Yeah.
+
+Niklas Schöttmer   1:02:56
+Question.
+
+Jesse Christian Nazareno   1:02:58
+Mhm.
+
+Niklas Schöttmer   1:02:58
+But you know, just, um...
+So, so far, I've thought of our mission duration being mainly limited by our radiation hardening.
+Is that?
+Sensible? Like, do we need significantly more relations to go a couple months longer?
+
+Marina Braun   1:03:13
+I mean.
+I mean, on the higher orbit, that's probably a thing, but on a lower orbit, you end up going out of fuel eventually, right? Or is that like not a thing? Because we're at the low 300 kilometers. Was it like way lower, I think?
+So, eventually, we just deorbit because we crash into the moon, because we don't have...
+
+Niklas Schöttmer   1:03:37
+Yeah, okay.
+
+Marina Braun   1:03:43
+Like we don't hold the orbit long enough, like it's so low that you can't hold it much longer, I guess.
+
+Niklas Schöttmer   1:03:50
+Yeah, but even like more more on the side, like transfers and everything, like even the transfer from Earth to Moon, like we could do like a standard UI, but there's also that there would also be the option of like low energy transfers that take longer, but...
+Be more efficient.
+If that.
+Yeah.
+That would be an option.
+In theory, I guess.
+That's why I was wondering, like, what limits mission duration were, like, obviously, yeah, close to the moon, that's clear, but as we are far out.
+
+Marina Braun   1:04:30
+Mm.
+
+Jesse Christian Nazareno   1:04:57
+Wait, um...
+Are we confirmed on the Gmax or Gsense? The brief still is unsure, but...
+
+Marina Braun   1:05:07
+The Gmax sensor, the second one was for the separate spacecraft case, and that's not the case we're using.
+
+Jesse Christian Nazareno   1:05:09
+The G.
+Hmm.
+
+Marina Braun   1:05:17
+So there was like this comparison table.
+On the left column is the one space graph solution, and the second one is the two space graph one.
+
+Jesse Christian Nazareno   1:05:27
+Okay.
+
+Marina Braun   1:05:28
+And you have to read only from the first one.
+
+Jesse Christian Nazareno   1:05:31
+All right, then. Did you guys also discuss baffling?
+Or it's probably knowledge still within Gordon.
+I guess I'll ask him then.
+
+Marina Braun   1:05:53
+Yeah.
+
+Jesse Christian Nazareno   1:05:59
+What is this telescope tube diameter?
+I have to mention the initial mass budget that you guys have.
+already considers a certain percentage of communications and also onboard data handling. But when we do get the values for it, do you think it would actually deviate?
+Quite a lot from the initial.
+Because for me right now, logically it wouldn't.
+Like the.
+
+Marina Braun   1:07:04
+You mean what you calculated and what the optimizer had?
+
+Jesse Christian Nazareno   1:07:08
+Yeah.
+
+Marina Braun   1:07:08
+I think those methods were pretty close, right? Because it was like 180 something, wasn't it? Like kilograms for the whole spacecraft. And didn't your optimize, like didn't your math bot should have something similar, at least in one of the cases?
+
+Jesse Christian Nazareno   1:07:12
+Because.
+Yeah, because...
+It did with the other datas from the other.
+with the other mass budget data from the other missions that I analyzed, but I was just wondering because I don't exactly know if it would affect it so much, so I'm only assuming it doesn't affect it so much that I could neglect.
+onboard data handling and telecommunications for now because I just have absolutely nothing for that.
+
+Marina Braun   1:07:58
+Although I'm not sure if we also like didn't we also neglected in the optimizer kind of because
+
+Jesse Christian Nazareno   1:08:06
+Exactly, so that's why I was asking, because if they do ask that to us in the presentation, then it's kind of awkward.
+
+Marina Braun   1:08:06
+That's not.
+Yeah.
+
+Jesse Christian Nazareno   1:08:16
+At the same time, I think Gordon also...
+In one of the images that he sent, this like thing that he...
+It also says, states something about...
+Telecommunication, I think, or onboard data handling.
+Here, the high gain antennas.
+But this does not help me.
+Because they're mostly...
+technical data.
+But anyways, yeah.
+I personally don't think that telecommunication and onboard data handling would affect structures so much, except maybe for the placement of the antennas, but I assume they're mostly externally placed anyways, right? So...
+
+Marina Braun   1:09:16
+Yeah.
+
+Jesse Christian Nazareno   1:09:17
+Okay.
+Okay, then that was done.
+Thermal.
+I still need input from thermal.
+And.
+Power will have to wait for you.
+
+Marina Braun   1:09:43
+Yeah.
+
+Jesse Christian Nazareno   1:09:45
+And then that's it from my side. I don't really have anything else.
+
+Marina Braun   1:09:51
+Yeah, the camera mess I want to look up that also requires to sign up for downloading the data sheets, same as for the G sense. So, not sure if Gordon already had it or we just do that.
+
+Jesse Christian Nazareno   1:10:05
+Because we're freezing in a GMax, right?
+
+Marina Braun   1:10:07
+Yes, but that one was the same thing. At least they only had the...
+Size and like facts about the camera, and like the QE curve and stuff, and like technical drawings on the website, but there wasn't a mass directly.
+
+Jesse Christian Nazareno   1:10:23
+Oh yeah, you're right.
+Yeah, I think I'm looking at the same thing you are right now.
+
+Marina Braun   1:10:36
+I haven't downloaded the project flyer yet, so I can do that because maybe it was on there because that doesn't require sign up.
+
+Jesse Christian Nazareno   1:10:46
+Would the optimizer have the data for it, or does the optimizer work?
+
+Marina Braun   1:10:51
+I checked, but it was only separated for payload in total. And that only really helped for the second case with two spacecrafts, because then you knew that just that camera is 1 payload. But for the first one, when it says like payload mess, then it would be both cameras, right?
+So, I didn't, I didn't find anything separated.
+
+Jesse Christian Nazareno   1:11:12
+Yeah, okay.
+Then I guess I would have to...
+Simply consider everything.
+Oh, it does. Wait, hang on. There's this website here.
+
+Marina Braun   1:11:26
+Did you find them?
+
+Jesse Christian Nazareno   1:11:28
+But no, this is not the Gmax.
+
+Marina Braun   1:11:30
+No.
+
+Jesse Christian Nazareno   1:11:32
+The way it is.
+
+Marina Braun   1:11:32
+Yeah, the product player also doesn't list the masks, so I guess you have to sign up.
+
+Jesse Christian Nazareno   1:11:39
+Wait, hang on, because this camera already uses GMAC, so I'll just put it in the meeting chat.
+Um...
+And it says, I would assume it says 400 grams.
+Um, exclusively lens amount, so I guess this would be an upper boundary, so, like, um...
+
+Marina Braun   1:12:07
+That sounds significantly lighter than the other one in our optimizer. Are they that different? I think the orbit heights were different, right?
+And...
+Maybe it's a different camera, because, ohh, no, it does not make sense. The one for the second one is even lower orbit.
+
+Jesse Christian Nazareno   1:12:19
+Who?
+Okay.
+Okay, then I suppose I'll just have to consider payload as a whole instead of separate.
+for the CAD.
+
+Marina Braun   1:12:37
+It was given, you can, but we can also find that later, maybe, so there should be a number somewhere.
+
+Jesse Christian Nazareno   1:12:44
+I have the payload mouse already anyway, so I think I'll just keep it at that.
+
+Marina Braun   1:12:51
+Okay.
+
+Jesse Christian Nazareno   1:12:51
+I suppose I also don't need to do an exact modeling of the of the individual subsystems, right? Or...
+Guys, honestly, I've never modeled this before, so I'm just probably gonna...
+
+Marina Braun   1:13:02
+Mm.
+
+Jesse Christian Nazareno   1:13:07
+We get a correct structure, a more detailed structure of it, instead of having a more detailed.
+model of the specific subsystems.
+I mean, I would probably, I would still model like, still like the two, 2 * 4 event cameras, but like not in detail, if you know what I mean.
+I don't know how detailed they want to say it needs to be, but I hope not as detailed.
+
+Marina Braun   1:13:40
+Yeah.
+
+Jesse Christian Nazareno   1:13:42
+Because at the end of the day, I would only need to analyze the, I would only need the structure in a quasi-detailed format to analyze for the static, for the static loads, right? I wouldn't exactly need the subsystems in it or something.
+
+Niklas Schöttmer   1:13:42
+Huh.
+I guess I need to leave any anything we need.
+
+Jesse Christian Nazareno   1:14:06
+Um...
+I guess not, but if you could maybe share a comment to my idea on the CAD part.
+
+Niklas Schöttmer   1:14:15
+Uh...
+I think maybe it makes sense for the start to sort of box out roughly the subsystems only to get like a first-order estimate of.
+The, what is it, rotation inertials?
+
+Jesse Christian Nazareno   1:14:34
+Yeah.
+
+Niklas Schöttmer   1:14:34
+Um...
+And I think...
+From that, then I'll just have to get refined laterally.
+as we get more stuff pinned down, I suppose.
+
+Jesse Christian Nazareno   1:14:47
+Okay, then.
+
+Niklas Schöttmer   1:14:49
+I don't know.
+
+Jesse Christian Nazareno   1:14:56
+Yeah, well, I currently don't have anything else.
+
+Niklas Schöttmer   1:15:00
+Okay.
+
+Jesse Christian Nazareno   1:15:00
+I need from you, so I don't know, Marina, do you?
+
+Marina Braun   1:15:05
+I don't think so either.
+
+Niklas Schöttmer   1:15:08
+All right, then. Thank you, guys.
+
+Jesse Christian Nazareno   1:15:10
+Thank you.
+
+Niklas Schöttmer   1:15:11
+As.
+Latest on Wednesday, I guess.
+
+Marina Braun   1:15:15
+Yep.
+
+Jesse Christian Nazareno   1:15:15
+Yeah.
+I don't know about the others, but um, since I don't have anything right now.
+
+Marina Braun   1:15:28
+Yeah.
+
+Jesse Christian Nazareno   1:15:33
+I might also just...
+Probably.
+Leave, and then I could come back again at 5 when the others are available.
+
+Marina Braun   1:15:48
+If they are, there's no meeting set to it, so maybe we should just ask the new WhatsApp group or something if they still want to talk later.
+
+Jesse Christian Nazareno   1:15:58
+Yeah, we could do that as well.
+
+Marina Braun   1:15:59
+Um...
+Yeah.
+But I would also be open for that, maybe, yeah.
+
+Jesse Christian Nazareno   1:16:07
+K.
+
+Marina Braun   1:16:08
+If they find times.
+
+Jesse Christian Nazareno   1:16:11
+Then, what should we do right now? Should we leave and then just come back later or?
+
+Marina Braun   1:16:22
+Yeah, I would be fine with it.
+
+Jesse Christian Nazareno   1:16:24
+Unless you have something else to discuss.
+'Cause I'm I need an.
+
+Marina Braun   1:16:29
+Questions to others maybe, but not more to you right now. So that's the thing. So if they do show up later, that would be great.
+
+Jesse Christian Nazareno   1:16:40
+Okay, then let's end this meeting now, and then we'll join for the next meeting with the others still there. See you later. Bye.
+
+Marina Braun   1:16:45
+Yeah.
+See you.
+
+Jesse Christian Nazareno stopped transcription
