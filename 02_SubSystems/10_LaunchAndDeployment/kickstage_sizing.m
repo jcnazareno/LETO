@@ -1,7 +1,7 @@
 clc;
 clear;
 
-M_sat = 180; %kg
+M_sat = 135; %kg
 
 %delta v target
 dv_targ = 3500; %m/s
@@ -14,8 +14,8 @@ T = 10000; %N
 c = exp(dv_targ/(9.81*isp));
 
 %range kickstage mass fraction
-M_wet_range = zeros(21,3);
-for i = 75:95
+M_wet_range = zeros(26,3);
+for i = 75:100
     mf = i/100;
     M_wet = M_sat * (c-1)/((mf-1)*c+1);
     t_burn = M_wet*mf*9.81*isp/T;
