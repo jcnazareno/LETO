@@ -1,11 +1,16 @@
 # CALCULATIONS
 
-**LETO Orbit Trade Explorer**  
-Live source: the code in this directory. The [earlier revision][commit] provides historical study scripts and data generators.
+**LETO Orbit Trade Explorer**
 
-This calculation reference follows the executable Python and browser entry points from a design vector to the architecture comparison. Sections 1–9 follow one evaluation. Section 10 explains the search. Sections 11–14 trace the saved results and numerical input tables. Live code links follow this checkout. Archived generators are linked at their original revision. Defaults here are the executable defaults. GitHub renders the LaTeX equations directly in this Markdown file.
+Sections 1–11 and the numerical spot checks describe the [single-watcher implementation reviewed on 10 December](https://github.com/jcnazareno/LETO/tree/15e1d2a33842a0a0dc1e80703becff7406155851/02_SubSystems/09_MissionAnalysis/orbit_trade_explorer). Local code links lead to the corresponding modules in this checkout. Sections 12–14 trace the numerical inputs and archived generators. Use the saved run revision and inputs for reproduction.
 
-The calculation chain describes the single-watcher implementation on `main`. See the [explorer README](README.md#evaluation-and-inputs) for the scope of the screening gates and use the saved run revision for constellation results.
+## Constellation screening in the 17 December checkout
+
+The [architecture catalog][arch] includes 2xA, 3xA, 2xC+I and 3xC+I. The screening model places identical watchers at equal phase intervals in one polar plane. It scales the single-watcher watched share and band exposure by watcher count and reuses the single-watcher range distribution and per-flash Fisher coefficients. That approximation assumes little footprint overlap. The coverage module also exposes a separate numerical footprint-union calculation used in tests. Use usable exposure by latitude band and a matched schedule for the MR-003 assessment. [Coverage][coverage]
+
+The separate reliability gate treats the watchers as one parallel-redundant element. For single-spacecraft mission survival probability $p$ and $n$ watchers, that element has survival probability $1-(1-p)^n$ under independent failures. A dedicated imager forms a second element with survival probability $p$. The default checks the lowest element probability and the optional joint rule checks the product. With failures inside the pair simulation, each working watcher contributes its share of exposure. For own-camera systems the pair simulation uses the last-surviving spacecraft to truncate the shared imaging window. Dedicated-imager cases truncate each watcher's contribution by the imager's available interval and the imaging lag. [Evaluator][evalchain], [Failure model][failure]
+
+Own-camera scheduled capacity in the nominal model scales with camera count. The DATA gate compares per-watcher demand against that watcher's usable link, distributing nominal flash traffic evenly and charging each watcher its own housekeeping and array false-trigger allocation. The 16 kg minimum dry mass per spacecraft and the 40% QuickCost share for later identical units are editable trade defaults. Each spacecraft has a launch cost. The 229.8 kg submitted SRR case remains the forward sizing reference. [Evaluator][evalgates], [Assumptions][assumptions], [Mass and cost][mass]
 
 ## Contents
 

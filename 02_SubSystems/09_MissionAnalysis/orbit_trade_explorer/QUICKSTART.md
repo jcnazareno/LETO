@@ -1,6 +1,6 @@
 # LETO orbit trade explorer quickstart
 
-The explorer compares A (combined spacecraft), C+ext (external crater imaging), and C+I (dedicated crater imager). It searches for the lowest-cost design that passes the active gates for each architecture.
+The explorer compares A (combined spacecraft), C+ext (external crater imaging), C+I (dedicated crater imager), and the [two- and three-watcher variants](README.md) of A and C+I. It searches for the lowest-cost design that passes the active gates for each architecture.
 
 ## Open the app
 

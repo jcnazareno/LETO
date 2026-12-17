@@ -11,11 +11,11 @@ Figure 7.1a shows the submitted phase order and durations. Dates and non-science
 | Source | Lifetime (SYS-001) | Flash observation and minimum availability (SYS-002) | Imaging period (SYS-003) |
 | --- | --- | --- | --- |
 | Submitted SRR §2.4 | At least 3.5 years [TBR] after launch | 2.5 years at 35% [TBR] | Six months |
-| [System workbook on main, reviewed 10 December](https://github.com/jcnazareno/LETO/blob/15e1d2a33842a0a0dc1e80703becff7406155851/00_OrganizationalMatters/LETO_SystemRequirements/systemRequirements.xlsx) | At least 3.5 years [TBR] after launch | 2.5 years at 70% [TBR] | Six months |
-| [9 December system workbook](https://github.com/jcnazareno/LETO/blob/6497ceb69ceea1bcc5c56705147cab7ec5d6fd57/00_OrganizationalMatters/LETO_SystemRequirements/systemRequirements.xlsx) | At least 3.8 years [TBR] after launch | 3.7 years at 70% [TBR] | One month |
+| [Earlier system workbook on main (10 December review)](https://github.com/jcnazareno/LETO/blob/15e1d2a33842a0a0dc1e80703becff7406155851/00_OrganizationalMatters/LETO_SystemRequirements/systemRequirements.xlsx) | At least 3.5 years [TBR] after launch | 2.5 years at 70% [TBR] | Six months |
+| [Phase B system workbook on main](../../00_OrganizationalMatters/LETO_SystemRequirements/systemRequirements.xlsx) (17 December review) | At least 3.8 years [TBR] after launch | 3.7 years at 70% [TBR] | One month |
 | [Midterm pitch, slide 19](https://github.com/jcnazareno/LETO/blob/4f018832c6bce1788dd8b38c562f89709b3f19d8/00_OrganizationalMatters/LETO_MidTermPitch/LETO_MidTermPitch.pdf) | 3.7 years of named science phases | 3.6 years at 70% [TBR] | 0.1 years |
 
-Agree a common timeline before checking schedule, dose and endurance. Keep months and fractional years as printed when comparing sources.
+The 17 December workbook rows match the 9 December revision for SYS-001–003. Agree a common timeline before checking schedule, dose and endurance. Keep months and fractional years as printed when comparing sources.
 
 ```mermaid
 flowchart LR
@@ -29,7 +29,7 @@ flowchart LR
 
 **SYS-001 verification by mission timeline (A).** For the submitted SRR case, the minimum operational life is 3.5 years [TBR] after launch. The two named science phases total 3.0 years. A schedule ending at exactly 3.5 years leaves 0.5 years for all other phases combined. Closure requires a dated timeline with the actual transfer, commissioning, orbit lowering, imaging checkout and end-of-life intervals, and a consistent definition of the operational end point. A longer schedule changes the duration-dependent budget inputs.
 
-**SYS-007 interface.** Provide the dated phase and orbit history to the radiation analysis. The submitted SRR uses 3.5 years [TBR] and a dose design margin of 2 [TBR]. The radiation analysis must reconcile the selected timeline with those inputs.
+**SYS-007 interface.** Provide the dated phase and orbit history to the radiation analysis. The submitted SRR uses 3.5 years [TBR] and a dose design margin of 2 [TBR]. The [Phase B system workbook](../../00_OrganizationalMatters/LETO_SystemRequirements/systemRequirements.xlsx) uses 3.7 years [TBR] for dose at the same margin, alongside a 3.8-year minimum operational life [TBR] in SYS-001. Specify which orbit and phase intervals drive unit-level dose–depth curves and how the analysis covers the rest of the operational life.
 
 | Phase | Spacecraft activity | Ground activity and phase exit |
 |---|---|---|

@@ -4,9 +4,9 @@ SYS-002 uses an availability budget. The submitted SRR specifies 35% [TBR] over 
 
 | Observation phase | Phase time | Maximum unavailable time at 70% |
 |---|---:|---:|
-| 2.5 years (main workbook) | 21,915 h | 6,574.5 h |
+| 2.5 years (earlier Phase B workbook) | 21,915 h | 6,574.5 h |
 | 3.6 years (pitch) | 31,557.6 h | 9,467.28 h |
-| 3.7 years (9 December workbook) | 32,434.2 h | 9,730.26 h |
+| 3.7 years (Phase B workbook on main, 17 December review) | 32,434.2 h | 9,730.26 h |
 
 | Budget item | Contribution (h) or availability (%) | Data needed |
 |---|---:|---|
