@@ -1,0 +1,733 @@
+Meeting 3-20261213_155845UTC-Meeting Recording
+December 13, 2026, 3:58PM
+1h 17m 12s
+
+ started transcription
+
+Jesse Christian Nazareno   43:36
+Hi, Louie, are you able to hear us or?
+
+Luis Carvalho   43:48
+Hello, sorry, I didn't hear you very well. What did you say?
+
+Jesse Christian Nazareno   43:51
+Um, are you able to hear us? Have you settled?
+
+Luis Carvalho   43:54
+Yeah, yeah, yeah, yeah. I'm kind of in a difficult place, but I can hear.
+
+Jesse Christian Nazareno   44:01
+OK, remind me which subsystem you're on subsystem.
+
+Luis Carvalho   44:08
+I'm doing, I'm doing mission analysis and the ground segments and operations.
+
+Jesse Christian Nazareno   44:16
+Chrome segment and operations.
+Let me see if I have any questions for you.
+Ground segmented communications, you mean?
+
+Luis Carvalho   44:34
+Let me open.
+No.
+
+Jesse Christian Nazareno   44:45
+Which subsystem is this? Is this telecommunication?
+
+Luis Carvalho   44:49
+No, no, no, it's not telecommunication.
+
+Jesse Christian Nazareno   44:57
+Oh, it is separate. Okay. No, I don't have a question for you.
+But you are still on mission analysis, nevertheless.
+
+Luis Carvalho   45:06
+Yeah, I'm mainly working now on mission analysis, yeah.
+
+Jesse Christian Nazareno   45:12
+And what have you been working on?
+
+Luis Carvalho   45:14
+Uh, so some systems, some some system requirements, like...
+Let me just open my notes.
+Yeah, I'm doing like 3 main studies. The first one is the monitorization for like to know the number of satellites, orbital distribution, doing some other trade-offs and deriving the subsystem requirements.
+
+Jesse Christian Nazareno   45:52
+Trade-offs, why?
+
+Luis Carvalho   45:54
+Yeah, OK.
+Um...
+
+Jesse Christian Nazareno   45:58
+I mean, correct me if I'm wrong, but Marina, you and Gordon have already done the trade-off, right?
+If you're still there, you know.
+
+Marina Braun   46:07
+Yeah.
+
+Luis Carvalho   46:08
+Okay, because I want also, I...
+
+Marina Braun   46:08
+Well, technically, technically, we have decided on one satellite now, right?
+
+Luis Carvalho   46:11
+Yeah.
+
+Marina Braun   46:15
+So, we don't have a third of that.
+
+Jesse Christian Nazareno   46:18
+Come again?
+
+Marina Braun   46:20
+I mean, with the optimizer going around, we did decide on one that load, right?
+
+Jesse Christian Nazareno   46:25
+Right, that's what I understood, yes.
+
+Luis Carvalho   46:30
+Okay, so like the what we put in the
+In the presentation, like the combined spacecraft with the trade-off, that's like assured that we're going to do that. So that's our final.
+Final option, right?
+
+Jesse Christian Nazareno   46:50
+This is what Gordon told us, too.
+Follow with.
+
+Marina Braun   46:54
+But can you repeat my internet just broke off so I didn't hear the last bit?
+
+Luis Carvalho   47:01
+Like our final architecture is the one who won the trade-off, right? It's our final.
+
+Marina Braun   47:08
+Yeah, I guess so, yeah.
+
+Luis Carvalho   47:10
+Okay.
+Just.
+Each should be.
+Your right-hand legs.
+
+Jesse Christian Nazareno   47:24
+Do you guys know who I should be asking regarding radiation shielding?
+
+Luis Carvalho   47:31
+Download.
+
+Jesse Christian Nazareno   47:35
+I mean, it is part of structures, but like...
+I feel like I should be asking someone about this.
+
+Luis Carvalho   47:49
+Can you repeat, JC? Sorry.
+
+Jesse Christian Nazareno   47:52
+Regarding the radiation shielding, correct me if you're wrong, is this part of mission analysis where...
+
+Luis Carvalho   48:00
+Condition.
+
+Jesse Christian Nazareno   48:00
+You have to understand what's...
+Um, radiation requirements you guys have.
+To ensure a smooth operation, or is this under? No, it's not under ConOps, right? It's still under mission analysis, because we are...
+
+Luis Carvalho   48:10
+Yeah.
+In.
+
+Jesse Christian Nazareno   48:21
+At an orbit where?
+radiation is susceptible.
+
+Luis Carvalho   48:31
+Ball.
+I'm gonna, I'm gonna write a note here to check.
+
+Jesse Christian Nazareno   48:38
+OK, otherwise I will just...
+
+Luis Carvalho   48:39
+That to to check that you need to check that you need that input contrary.
+
+Jesse Christian Nazareno   48:45
+I mean, on the structural side, I just know which material to use. It's just I think the...
+
+Luis Carvalho   48:48
+Yes.
+
+Jesse Christian Nazareno   48:55
+thickness that I would have to calculate in order to fulfill a specific limit for radiation shielding. I don't know where to get this from or who to get this from. I don't think it's part of thermal because the
+
+Luis Carvalho   49:14
+You're not sure?
+
+Jesse Christian Nazareno   49:15
+Wind is to prevent the.
+Payload inside to be affected by the radiation, right? And so...
+
+Luis Carvalho   49:27
+Yes.
+
+Jesse Christian Nazareno   49:28
+According to the ECSS, it's something measured in the units of K Rad.
+I've never handled this before, so I'm not sure who I ask. Otherwise, I will just have to assume.
+A specific thickness.
+
+Luis Carvalho   49:47
+Yeah.
+What?
+
+Jesse Christian Nazareno   49:52
+Because Gordon has put this radiation environment research dot MD file.
+
+Luis Carvalho   49:55
+As we see.
+
+Jesse Christian Nazareno   50:03
+in under mission analysis.
+And I don't know what this is, but...
+
+Luis Carvalho   50:13
+Oh
+
+Jesse Christian Nazareno   50:18
+Yeah.
+
+Luis Carvalho   50:19
+I think.
+
+Jesse Christian Nazareno   50:20
+Here, radiation research.
+On the 29th of October.
+Lunar Radiation Environment Report.
+This was under supporting studies. I don't know, Marina, do you know if this supporting studies folder still is outdated? Because he did put a folder here that was outdated last time and he deleted it last week.
+
+Marina Braun   50:45
+Mhm.
+
+Luis Carvalho   50:49
+I think.
+
+Marina Braun   50:51
+Yeah, I don't think I saw any of the ones from October, so that sounds outdated.
+
+Jesse Christian Nazareno   50:57
+I support heavens.
+
+Luis Carvalho   51:03
+I was thinking like...
+
+Jesse Christian Nazareno   51:10
+I don't think there are any generals.
+System requirements regarding radiation, right?
+In indirect terms, 'cause.
+The system requirements that I at least see.
+Yeah.
+Never mind, there is a system requirement regarding radiation.
+System requirement 7, each electronic unit shall keep its required performance after the total ionizing dose it receives in 3.7 years.
+But what I don't have is...
+This is a confirmation.
+Because in the PDF file.
+For lunar radiation environment report, it says...
+It says for a.
+Leo orbit of 550 kilometers and 800 kilometers between the range of 2.6 carat and 5.5 carat per year.
+I am wondering if that is still...
+Who in?
+That is our still our target altitude or rate, so I assume I can.
+
+Marina Braun   53:10
+Wait, what was the altitude you just said?
+
+Jesse Christian Nazareno   53:10
+Take.
+
+Marina Braun   53:17
+What was the altitude you just said?
+
+Jesse Christian Nazareno   53:20
+In the report, he uses the altitudes 550 kilometers and 800 kilometers with the inclination considered.
+
+Marina Braun   53:21
+And I can.
+What?
+That sounds like both the wrong altitude.
+For our two orbits, we were at like 2700 kilometres for the upper one, and then the lower one was 180 kilometres, I think.
+
+Jesse Christian Nazareno   53:46
+Yeah.
+These are published use cases though. They're not lethal specific.
+
+Marina Braun   53:59
+Ohh.
+I thought you mentioned ours. Yeah, if it's just from a paper, then that's something different.
+
+Jesse Christian Nazareno   54:07
+Wait, hang on.
+Okay, here proposed concept action screen electronics, electronics of a 30K rad class.
+But this was still on the...
+I think this is still on the old.
+Cameras.
+I'm not getting any of this. This is my first exposure to radiation.
+Mm.
+I think, I think this still holds because this is, I mean, it's being analyzed with the IMX 636 nevertheless.
+Can we still?
+He still used that, if I remember correctly.
+Six to 8 heads containing the sensors, the IMX 6V6 sensors.
+What is this?
+No offense, but I cannot see from this report what the final radiation limits are.
+Okay, you know what, I think I will just take the December 12th brief as it is.
+Where Gordon suggests.
+Either.
+2.54 millimeters of aluminum equivalent thickness or 3.30 millimeters aluminum equivalent.
+I think I'll go with the maximum case.
+Are none of you working with telecom and onboard data handling?
+
+Marina Braun   58:17
+For the data handling, I was basically just assigned to do some cross-checking there, like, but not really do the main work. And that also has maybe depending on how much time the other stuff needs, Gordon might do that.
+
+Jesse Christian Nazareno   58:34
+Okay.
+
+Marina Braun   58:34
+Because I'm already on too many other subsystems, so...
+
+Jesse Christian Nazareno   58:38
+Yeah, that's true as well. Do you recall if the brief says anything about onboard data handling?
+
+Marina Braun   58:47
+I don't think I have nothing on it yet. Because it was Alex's task and she's... I don't know what she's doing.
+
+Jesse Christian Nazareno   58:59
+Okay.
+Two.
+What does he mean by deliverables for Wednesday morning?
+
+Marina Braun   59:29
+Who?
+
+Jesse Christian Nazareno   59:33
+In this team brief that Gordon sent, there's like deliverables for Wednesday morning.
+
+Marina Braun   59:37
+Ohh.
+I don't know. What do we do Wednesday morning? I'm at work on Wednesday morning.
+
+Jesse Christian Nazareno   59:49
+I don't know. I don't know what section is, but it says for everyone, due December 16th, 2026 in the morning, deliverable CAD model from the drawing, power budget across all phases, close link budget.
+I cannot make a CID model by that time. I absolutely miss.
+
+Marina Braun   1:00:10
+Um, yeah, that sounds a bit earlier.
+
+Jesse Christian Nazareno   1:00:18
+Ohh.
+Draw your system with real dimensions. Then we place everything in the bus together until nothing overlaps. That's what's stated in the team brief document to-do list.
+Check fields of view, thruster plumes, antenna, and solar wind motion.
+I attached an AI generated reference image to give you an idea. Don't assume everything is corrected there.
+I would rather not look.
+The image of it.
+And I would rather not design according to it.
+But none of this is making sense to me.
+Okay, you know what? I'll settle the radiation part, I think.
+For the flight computer, the radiation dose shall be considered maximum, in which the maximum is 38K rad.
+Factor of two included, apparently, already.
+Basis on our sizing, okay?
+Creator Imager.
+Presume.
+Is there a reason why?
+Event cameras and creator images.
+Don't have.
+The value on radiation dose.
+Um...
+Do you guys know if that's an important factor for the sensors and the cameras?
+Is that why Gordon only considered it for the flight computer because it's more important to consider there?
+
+Marina Braun   1:03:05
+I would assume that you always have a similar rate of depth pixels on any sensor, and you just consider that as general, but I wouldn't. I mean, it depends on whether it's like CMOS or like older stuff, whether you lose whole rows or something, but...
+Apart from that, it's almost the same for everything.
+
+Jesse Christian Nazareno   1:03:30
+So, I could technically assume 38 K rad of radiation does limit for the event cameras and crater imaging as well.
+
+Marina Braun   1:03:43
+I think so.
+
+Jesse Christian Nazareno   1:03:43
+Oh.
+
+Marina Braun   1:03:45
+Probably. I mean, maybe we can talk with Gordon because he knows more about the bed cameras. I don't know if it's different there.
+
+Jesse Christian Nazareno   1:03:46
+Mm.
+Okay.
+But.
+Wait, who's working on mission analysis again? There are three people, right?
+No, two people. What was working on mission analysis?
+
+Marina Braun   1:04:31
+Yep, well, us and and Gordon, thank you also.
+
+Jesse Christian Nazareno   1:04:37
+Wait, this is your responsibility, Louis. Mission analysis.
+And Marina, you're there to cross-track.
+Louie, are you there?
+
+Luis Carvalho   1:04:54
+Yes, don't worry.
+
+Jesse Christian Nazareno   1:04:57
+Um...
+Have you have you checked the team brief?
+
+Luis Carvalho   1:05:03
+Yes.
+
+Jesse Christian Nazareno   1:05:04
+from Gordon.
+
+Luis Carvalho   1:05:05
+Yeah, I just saw it. I think I'm probably, I have a meeting tomorrow for my research project, but then until Wednesday, I don't have too much work, neither classes. So I think I will focus on what he said about mission analysis, how to and propulsion.
+how to do the delta V and inserting lunar orbit. And I think if you want, I can also help you with the cav, with the CAD, if you don't have time. But I don't know.
+
+Jesse Christian Nazareno   1:05:39
+I have to say, the CID is not the main problem.
+Um, right now, it's tomorrow.
+
+Luis Carvalho   1:05:44
+What is, what do you think is the main, what do you think is the main problem?
+
+Jesse Christian Nazareno   1:05:48
+We don't need the, I don't know why Gordon needs a CAD by Wednesday morning. It's not like we're going to present it anyways because.
+
+Luis Carvalho   1:05:56
+Uh, yeah, yeah, yeah, oh yeah, I was thinking maybe he wants to present it, but yeah, we can't.
+
+Jesse Christian Nazareno   1:06:03
+We can't because we don't have correct dimensions for other payloads.
+
+Luis Carvalho   1:06:10
+Maybe just want to where everything's up.
+
+Jesse Christian Nazareno   1:06:14
+Yeah, no, that will not be possible. Sorry to Gordon, but no.
+
+Luis Carvalho   1:06:20
+Yeah.
+
+Jesse Christian Nazareno   1:06:21
+I, I can.
+Only do it for some, but...
+From the drawing, I'm not going to look at the drawing.
+How does the drawing?
+How's the drawing even made when we have so much to be reviewed? Items that's that doesn't make sense.
+Sorry, Luis, what exactly did you want to do by Wednesday? I didn't get that.
+
+Luis Carvalho   1:07:08
+Uhh...
+Uh, I don't, Marina, what are you working now in the mission analysis?
+What are you currently working in Mission Analysis?
+
+Marina Braun   1:07:20
+As.
+Right now, I'm just doing power because I thought we already had one satellite thing fixed.
+
+Luis Carvalho   1:07:26
+Ah, okay, okay, so...
+Okay, okay, okay, so I can do the I can do like Gordon put the subsystems task, subsystem tasks. I can do like the third one, the mission analysis and propulsion and talk to Derek to...
+
+Jesse Christian Nazareno   1:07:44
+Is there anything that needs to be done with the propulsion part of mission analysis? There is.
+
+Luis Carvalho   1:07:44
+As.
+
+Marina Braun   1:07:44
+Yeah.
+
+Luis Carvalho   1:07:50
+No, but it's like it's like the approach for Delta V, so duration burn, so it, yeah, it's also related to probe.
+Um...
+
+Jesse Christian Nazareno   1:08:01
+Are you in?
+
+Marina Braun   1:08:01
+Isn't that the part that Niklas wanted to build into GMAT because he's doing propulsion?
+
+Luis Carvalho   1:08:02
+Yeah.
+
+Marina Braun   1:08:09
+Is that because then he's already working on it, I guess.
+
+Luis Carvalho   1:08:13
+Okay, I'll probably talk soon.
+
+Marina Braun   1:08:13
+Or is that something else?
+
+Luis Carvalho   1:08:16
+I don't know, maybe I maybe I should talk to him.
+
+Marina Braun   1:08:19
+Yeah, he was in an earlier meeting, but he doesn't have time now, so...
+
+Jesse Christian Nazareno   1:08:19
+Them.
+
+Luis Carvalho   1:08:21
+Yeah, like.
+
+Jesse Christian Nazareno   1:08:23
+He.
+
+Marina Braun   1:08:23
+You probably then text him.
+
+Luis Carvalho   1:08:23
+What, what, what in the in earlier meeting? What?
+
+Marina Braun   1:08:29
+Well, today the original meeting was at 2 P.m., but nobody showed except Nicholas and Jesse, so we decided to ask you guys if you also have time at 5. Yeah, well, but he he asked about how to integrate the propulsion system into GMAT, and he basically just asked for the script.
+
+Luis Carvalho   1:08:34
+Oh.
+Yeah.
+
+Marina Braun   1:08:50
+So, we already had to look at it himself - that's what I remember from that.
+
+Luis Carvalho   1:08:52
+Big.
+Usher.
+
+Marina Braun   1:09:00
+But yeah, I don't know, the GMAT scripts we had, they don't include the correct orbits yet, so we would have to change those. I mean, it's not that big of a task. And then...
+Oh.
+Yeah, basically change the simulation.
+
+Luis Carvalho   1:09:22
+The.
+
+Jesse Christian Nazareno   1:09:25
+I think, is this what you guys are talking about? It says here, subsystem tasks, mission analysis and propulsion.
+
+Luis Carvalho   1:09:35
+Yeah.
+
+Jesse Christian Nazareno   1:09:36
+Decide how we inject into lunar orbit one.
+
+Luis Carvalho   1:09:38
+Yeah, well, that's that's what I was saying, yeah.
+
+Jesse Christian Nazareno   1:09:41
+Okay, then yeah, I don't okay.
+I don't know if this will help me for structures, but...
+Okay, other than that, this is what you're going to do, right?
+The one approach with Delta V.
+
+Marina Braun   1:10:03
+Well, you should definitely check with Nicholas what he's doing there, because he's responsible for propulsion.
+
+Jesse Christian Nazareno   1:10:03
+Do.
+
+Luis Carvalho   1:10:08
+I do.
+Yeah.
+
+Jesse Christian Nazareno   1:10:10
+Yeah, is.
+
+Marina Braun   1:10:11
+And he definitely asked about GMAT, so check with him.
+
+Luis Carvalho   1:10:15
+He asked about GMAT.
+
+Marina Braun   1:10:18
+Yeah, and he does have the script, so he, I don't know if he's already doing it or if he's already done it.
+
+Luis Carvalho   1:10:19
+Okay.
+Okay, I will talk to him. Let me...
+
+Jesse Christian Nazareno   1:10:29
+Yeah, because if you guys are, if you both of you are doing the same tasks, it's not really efficient because if you're free, Louis, then I would need help on the structure side.
+Um...
+
+Luis Carvalho   1:10:41
+I'm like, from tomorrow, I'm free until Wednesday, but now not yet, because I have a meeting tomorrow for another project.
+
+Jesse Christian Nazareno   1:10:53
+All right.
+
+Luis Carvalho   1:10:55
+But yeah, tomorrow we can talk and I can help you, yeah. If I'm free, if I'll be free, yeah.
+
+Jesse Christian Nazareno   1:11:04
+We'll see.
+
+Luis Carvalho   1:11:05
+Yeah, yeah, yeah.
+Eat.
+
+Jesse Christian Nazareno   1:11:26
+Should we schedule?
+an appointment the day before Wednesday to discuss very shortly about the presentation.
+
+Marina Braun   1:11:35
+Ohh.
+
+Luis Carvalho   1:11:36
+Yeah, I also think we should...
+
+Marina Braun   1:11:37
+Depends when I'm already really, I'm always really blocked on Tuesdays usually, but.
+
+Jesse Christian Nazareno   1:11:43
+Um...
+
+Luis Carvalho   1:11:43
+Maybe, maybe a Tuesday night, maybe I don't know.
+
+Marina Braun   1:11:46
+Yeah, I have lectures until 8 and then when I get home and I get lucky with the trains, then I only arrive home at 9. So that's, yeah, if you guys want to meet at midnight, then probably, but yeah, but Mondays work for me. But you can absolutely meet with the others if they have more time there.
+
+Luis Carvalho   1:11:52
+Ohh.
+Okay.
+Okay.
+Okay, okay, okay, okay. Don't worry, maybe Monday also works, I think, tomorrow.
+
+Jesse Christian Nazareno   1:12:12
+Okay, then it would have to be maybe Monday evening or we just meet an hour or two before the space mission design.
+schedule at 2pm on Wednesday. So like 1pm or something.
+
+Luis Carvalho   1:12:29
+Yeah.
+
+Jesse Christian Nazareno   1:12:36
+Cause.
+
+Marina Braun   1:12:37
+Yeah, that might also work. I can leave from work earlier, so to make it.
+
+Luis Carvalho   1:12:43
+Yeah.
+
+Jesse Christian Nazareno   1:12:43
+Okay.
+I need to prepare what to say though.
+
+Luis Carvalho   1:12:52
+How do?
+
+Jesse Christian Nazareno   1:13:30
+How many minutes has it been since I informed?
+37, 1812.
+Forty.
+15, 16.
+To me.
+It's been 30 minutes.
+Okay, so it's been 30 minutes since I was last informed about the meeting.
+Plus the 40 minutes, if anyone else has nothing to say.
+or a question, then we should end this meeting and leave the evening free for everyone else. Tarek has already mentioned he won't be able to come. I have no idea where Alex is, even though she voted.
+
+Marina Braun   1:14:23
+Mhm. See you soon. Go to answer.
+
+Luis Carvalho   1:14:24
+Yeah.
+
+Jesse Christian Nazareno   1:14:25
+Oh.
+Yeah, God knows.
+I have message Gordon regarding my questions. Louis, please message Nicholas right.
+
+Luis Carvalho   1:14:38
+Yeah, yeah, yeah, I just wrote here to do that under.
+
+Jesse Christian Nazareno   1:14:42
+Okay, perfect. Just so that you, no one forgets what they get to do. But anyways, the transcript is always recorded. So if you forget anything, or if you feel like you're missing something that you were supposed to do, just use this transcript and feed it somewhere.
+
+Luis Carvalho   1:14:46
+Yeah.
+Yeah.
+
+Jesse Christian Nazareno   1:15:03
+Okay.
+Then I wish you all a very good evening. Please don't take more of your time waiting for the others.
+Or the other, 'cause yeah, it's been 70 minutes.
+So...
+Yeah.
+
+Luis Carvalho   1:15:29
+Okay, so yes, you guys, but we should schedule a meeting for tomorrow, right?
+
+Jesse Christian Nazareno   1:15:34
+Will.
+
+Marina Braun   1:15:35
+Yeah, we can.
+
+Luis Carvalho   1:15:37
+Maybe, JC, maybe you can do a poll in the group again.
+
+Jesse Christian Nazareno   1:15:40
+I'll put another poll on the group, yeah.
+
+Luis Carvalho   1:15:42
+Yeah, I I think it's I think.
+
+Marina Braun   1:15:44
+If we do it earlier than evening, it would be great to know tomorrow morning already, because usually I don't take my tablet to work if I only go to work and not to uni.
+
+Jesse Christian Nazareno   1:15:58
+I'm sorry.
+
+Marina Braun   1:15:58
+But if it's like earlier tomorrow and not in the evening, then maybe it would be great to already know tomorrow morning from the poll.
+
+Jesse Christian Nazareno   1:16:02
+Yeah.
+Ohh, I was thinking, yeah, OK. I mean, I would be available after 6 P.m., so...
+
+Marina Braun   1:16:12
+Yeah.
+Okay, then that's fine anyway. Yeah, just because I don't take my private laptop to work tomorrow. I'm not planning to at least, so.
+
+Jesse Christian Nazareno   1:16:23
+Yeah, all written.
+
+Marina Braun   1:16:24
+If I'm already home, it should be fine.
+
+Jesse Christian Nazareno   1:16:27
+Okay.
+
+Marina Braun   1:16:28
+Although I'm not sure how much the buses are affected tomorrow because they changed the routes, so I'm not sure about the time, so it's actually like coming on time and stuff. But if that doesn't work, I guess I'll just log in with my phone, which will work too. Let's see.
+
+Jesse Christian Nazareno   1:16:40
+Did they? OK.
+Alright, then.
+Yep, then I will put a poll again on WhatsApp and though, yeah, see what happens.
+Alright, thank you everyone, and good evening.
+
+Luis Carvalho   1:17:05
+Okay, see you guys.
+
+Marina Braun   1:17:06
+See you.
+
+Luis Carvalho   1:17:07
+See you.
+
+Jesse Christian Nazareno stopped transcription
