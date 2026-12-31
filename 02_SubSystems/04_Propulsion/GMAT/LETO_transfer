@@ -1,0 +1,443 @@
+%
+%  Ex_LunarTransfer
+%
+%  Script Mission - Lunar Transfer Example
+%
+%  This script demonstrates how to set up a lunar transfer mission
+%
+
+
+%----------------------------------------
+%---------- Spacecraft
+%----------------------------------------
+
+Create Spacecraft Sat;
+
+Sat.DateFormat = UTCGregorian;
+Sat.Epoch = '22 Jul 2014 11:29:10.811';
+Sat.CoordinateSystem = EarthMJ2000Eq;
+Sat.DisplayStateType = Keplerian;
+Sat.SMA = 6800.000000000001;
+Sat.ECC = 0.1;
+Sat.INC = 96.00000000000001;
+Sat.RAAN = 112.8362;
+Sat.AOP = 218.9805000000002;
+Sat.TA = 179.9999985212207;
+Sat.DryMass = 1000;
+Sat.Cd = 2.2;
+Sat.Cr = 1.7;
+Sat.DragArea = 15;
+Sat.SRPArea = 1;
+Sat.SPADDragScaleFactor = 1;
+Sat.SPADSRPScaleFactor = 1;
+Sat.AtmosDensityScaleFactor = 1;
+Sat.ExtendedMassPropertiesModel = 'None';
+Sat.NAIFId = -10001001;
+Sat.NAIFIdReferenceFrame = -9001001;
+Sat.OrbitColor = Red;
+Sat.TargetColor = Teal;
+Sat.OrbitErrorCovariance = [ 1e+70 0 0 0 0 0 ; 0 1e+70 0 0 0 0 ; 0 0 1e+70 0 0 0 ; 0 0 0 1e+70 0 0 ; 0 0 0 0 1e+70 0 ; 0 0 0 0 0 1e+70 ];
+Sat.CdSigma = 1e+70;
+Sat.CrSigma = 1e+70;
+Sat.Id = 'SatId';
+Sat.Attitude = CoordinateSystemFixed;
+Sat.SPADSRPInterpolationMethod = Bilinear;
+Sat.SPADSRPScaleFactorSigma = 1e+70;
+Sat.SPADDragInterpolationMethod = Bilinear;
+Sat.SPADDragScaleFactorSigma = 1e+70;
+Sat.AtmosDensityScaleFactorSigma = 1e+70;
+Sat.ModelFile = 'aura.3ds';
+Sat.ModelOffsetX = 0;
+Sat.ModelOffsetY = 0;
+Sat.ModelOffsetZ = 0;
+Sat.ModelRotationX = 0;
+Sat.ModelRotationY = 0;
+Sat.ModelRotationZ = 0;
+Sat.ModelScale = 1;
+Sat.AttitudeDisplayStateType = 'Quaternion';
+Sat.AttitudeRateDisplayStateType = 'AngularVelocity';
+Sat.AttitudeCoordinateSystem = EarthMJ2000Eq;
+Sat.EulerAngleSequence = '321';
+
+
+
+%----------------------------------------
+%---------- Propagators
+%----------------------------------------
+
+Create ForceModel AllForces;
+
+AllForces.CentralBody = Earth;
+AllForces.PrimaryBodies = {Earth};
+AllForces.PointMasses = {Sun, Luna, Venus, Mars, Jupiter, Saturn, Uranus, Neptune};
+AllForces.SRP = On;
+AllForces.RelativisticCorrection = Off;
+AllForces.ErrorControl = RSSStep;
+AllForces.GravityField.Earth.Degree = 20;
+AllForces.GravityField.Earth.Order = 20;
+AllForces.GravityField.Earth.StmLimit = 100;
+AllForces.GravityField.Earth.PotentialFile = 'JGM2.cof';
+AllForces.GravityField.Earth.TideModel = 'None';
+AllForces.SRP.Flux = 1367;
+AllForces.SRP.SRPModel = Spherical;
+AllForces.SRP.Nominal_Sun = 149597870.691;
+AllForces.Drag.AtmosphereModel = MSISE90;
+AllForces.Drag.HistoricWeatherSource = 'ConstantFluxAndGeoMag';
+AllForces.Drag.PredictedWeatherSource = 'ConstantFluxAndGeoMag';
+AllForces.Drag.CSSISpaceWeatherFile = '../samples/SupportFiles/CSSI_2004To2026.txt';
+AllForces.Drag.SchattenFile = 'SchattenPredict.txt';
+AllForces.Drag.F107 = 150;
+AllForces.Drag.F107A = 150;
+AllForces.Drag.MagneticIndex = 3;
+AllForces.Drag.SchattenErrorModel = 'Nominal';
+AllForces.Drag.SchattenTimingModel = 'NominalCycle';
+AllForces.Drag.DragModel = 'Spherical';
+
+Create ForceModel MoonAllForces;
+
+MoonAllForces.CentralBody = Luna;
+MoonAllForces.PrimaryBodies = {Luna};
+MoonAllForces.PointMasses = {Sun, Earth, Venus, Mars, Jupiter, Saturn, Uranus, Neptune};
+MoonAllForces.Drag = None;
+MoonAllForces.SRP = On;
+MoonAllForces.RelativisticCorrection = Off;
+MoonAllForces.ErrorControl = RSSStep;
+MoonAllForces.GravityField.Luna.Degree = 20;
+MoonAllForces.GravityField.Luna.Order = 20;
+MoonAllForces.GravityField.Luna.StmLimit = 100;
+MoonAllForces.GravityField.Luna.PotentialFile = 'LP165P.cof';
+MoonAllForces.GravityField.Luna.TideModel = 'None';
+MoonAllForces.SRP.Flux = 1367;
+MoonAllForces.SRP.SRPModel = Spherical;
+MoonAllForces.SRP.Nominal_Sun = 149597870.691;
+
+%----------------------------------------
+%---------- Propagators
+%----------------------------------------
+
+Create Propagator EarthFull;
+
+EarthFull.FM = AllForces;
+EarthFull.Type = RungeKutta89;
+EarthFull.InitialStepSize = 60;
+EarthFull.Accuracy = 9.999999999999999e-12;
+EarthFull.MinStep = 0.001;
+EarthFull.MaxStep = 45000;
+EarthFull.MaxStepAttempts = 50;
+EarthFull.StopIfAccuracyIsViolated = true;
+
+Create Propagator MoonFull;
+
+MoonFull.FM = MoonAllForces;
+MoonFull.Type = RungeKutta89;
+MoonFull.InitialStepSize = 60;
+MoonFull.Accuracy = 9.999999999999999e-12;
+MoonFull.MinStep = 0.001;
+MoonFull.MaxStep = 15000;
+MoonFull.MaxStepAttempts = 50;
+MoonFull.StopIfAccuracyIsViolated = true;
+
+%----------------------------------------
+%---------- Burns
+%----------------------------------------
+
+Create ImpulsiveBurn TOI;
+
+TOI.CoordinateSystem = Local;
+TOI.Origin = Earth;
+TOI.Axes = VNB;
+TOI.Element1 = 0.14676929889;
+TOI.Element2 = 0.046042675892;
+TOI.Element3 = 0.090223244097;
+TOI.DecrementMass = false;
+TOI.Isp = 300;
+TOI.GravitationalAccel = 9.81;
+
+Create ImpulsiveBurn LOI;
+
+LOI.CoordinateSystem = Local;
+LOI.Origin = Luna;
+LOI.Axes = VNB;
+LOI.Element1 = -0.652;
+LOI.Element2 = 0;
+LOI.Element3 = 0;
+LOI.DecrementMass = false;
+LOI.Isp = 300;
+LOI.GravitationalAccel = 9.81;
+
+%----------------------------------------
+%---------- Coordinate Systems
+%----------------------------------------
+
+Create CoordinateSystem EarthSunRot;
+
+EarthSunRot.Origin = Earth;
+EarthSunRot.Axes = ObjectReferenced;
+EarthSunRot.XAxis = R;
+EarthSunRot.ZAxis = N;
+EarthSunRot.Primary = Sun;
+EarthSunRot.Secondary = Earth;
+
+Create CoordinateSystem MoonMJ2000Eq;
+
+MoonMJ2000Eq.Origin = Luna;
+MoonMJ2000Eq.Axes = MJ2000Eq;
+
+Create CoordinateSystem EarthMoonRot;
+
+EarthMoonRot.Origin = Luna;
+EarthMoonRot.Axes = ObjectReferenced;
+EarthMoonRot.XAxis = R;
+EarthMoonRot.ZAxis = N;
+EarthMoonRot.Primary = Earth;
+EarthMoonRot.Secondary = Luna;
+
+%----------------------------------------
+%---------- Solvers
+%----------------------------------------
+
+Create DifferentialCorrector DC1;
+DC1.ShowProgress = true;
+DC1.ReportStyle = Normal;
+DC1.ReportFile = 'DifferentialCorrectorDC1.data';
+DC1.MaximumIterations = 25;
+DC1.DerivativeMethod = ForwardDifference;
+DC1.Algorithm = NewtonRaphson;
+
+%----------------------------------------
+%---------- Subscribers
+%----------------------------------------
+
+Create OpenFramesInterface OFI_EarthInertialView;
+
+OFI_EarthInertialView.SolverIterations = Current;
+OFI_EarthInertialView.UpperLeft = [ 0.2755952380952381 0.0380952380952381 ];
+OFI_EarthInertialView.Size = [ 0.3583333333333333 0.4533333333333333 ];
+OFI_EarthInertialView.RelativeZOrder = 20;
+OFI_EarthInertialView.Maximized = false;
+
+OFI_EarthInertialView.Add = {Sat, Earth, Luna};
+OFI_EarthInertialView.View = {EarthInertial_View, Earth_View, Sat_View1};
+OFI_EarthInertialView.CoordinateSystem = EarthMJ2000Eq;
+
+OFI_EarthInertialView.DrawObject = [ true true true ];
+OFI_EarthInertialView.DrawTrajectory = [ true true true ];
+OFI_EarthInertialView.DrawAxes = [ false false false ];
+OFI_EarthInertialView.DrawXYPlane = [ false false false ];
+OFI_EarthInertialView.DrawLabel = [ true true true ];
+OFI_EarthInertialView.DrawUsePropLabel = [ false false false ];
+OFI_EarthInertialView.DrawCenterPoint = [ true true true ];
+OFI_EarthInertialView.DrawEndPoints = [ true true true ];
+OFI_EarthInertialView.DrawVelocity = [ false false false ];
+OFI_EarthInertialView.DrawGrid = [ false false false ];
+OFI_EarthInertialView.DrawLineWidth = [ 2 2 2 ];
+OFI_EarthInertialView.DrawMarkerSize = [ 10 10 10 ];
+OFI_EarthInertialView.DrawFontSize = [ 20 20 20 ];
+
+OFI_EarthInertialView.Axes = On;
+OFI_EarthInertialView.AxesLength = 12756.2726;
+OFI_EarthInertialView.AxesLabels = On;
+OFI_EarthInertialView.FrameLabel = Off;
+OFI_EarthInertialView.XYPlane = On;
+OFI_EarthInertialView.EclipticPlane = Off;
+OFI_EarthInertialView.EnableStars = On;
+OFI_EarthInertialView.StarCatalog = 'inp_StarsHYGv3.txt';
+OFI_EarthInertialView.StarCount = 40000;
+OFI_EarthInertialView.MinStarMag = -2;
+OFI_EarthInertialView.MaxStarMag = 6;
+OFI_EarthInertialView.MinStarPixels = 1;
+OFI_EarthInertialView.MaxStarPixels = 10;
+OFI_EarthInertialView.MinStarDimRatio = 0.5;
+OFI_EarthInertialView.ShowPlot = true;
+OFI_EarthInertialView.ShowToolbar = true;
+OFI_EarthInertialView.SolverIterLastN = 1;
+OFI_EarthInertialView.ShowVR = false;
+OFI_EarthInertialView.PlaybackTimeScale = 3600;
+OFI_EarthInertialView.MultisampleAntiAliasing = On;
+OFI_EarthInertialView.MSAASamples = 2;
+OFI_EarthInertialView.DrawFontPosition = {'Top-Right', 'Top-Right', 'Top-Right'};
+
+Create OpenFramesInterface OFI_MoonInertialView;
+
+OFI_MoonInertialView.SolverIterations = Current;
+OFI_MoonInertialView.UpperLeft = [ 0.3077380952380953 0.4638095238095238 ];
+OFI_MoonInertialView.Size = [ 0.3583333333333333 0.4533333333333333 ];
+OFI_MoonInertialView.RelativeZOrder = 22;
+OFI_MoonInertialView.Maximized = false;
+
+OFI_MoonInertialView.Add = {Sat, Earth, Luna};
+OFI_MoonInertialView.View = {MoonInertial_View, Luna_View, Sat_View2};
+
+OFI_MoonInertialView.CoordinateSystem = MoonMJ2000Eq;
+OFI_MoonInertialView.DrawObject = [ true true true ];
+OFI_MoonInertialView.DrawTrajectory = [ true true true ];
+OFI_MoonInertialView.DrawAxes = [ false false false ];
+OFI_MoonInertialView.DrawXYPlane = [ false false false ];
+OFI_MoonInertialView.DrawLabel = [ true true true ];
+OFI_MoonInertialView.DrawUsePropLabel = [ false false false ];
+OFI_MoonInertialView.DrawCenterPoint = [ true true true ];
+OFI_MoonInertialView.DrawEndPoints = [ true true true ];
+OFI_MoonInertialView.DrawVelocity = [ false false false ];
+OFI_MoonInertialView.DrawGrid = [ false false false ];
+OFI_MoonInertialView.DrawLineWidth = [ 2 2 2 ];
+OFI_MoonInertialView.DrawMarkerSize = [ 10 10 10 ];
+OFI_MoonInertialView.DrawFontSize = [ 20 20 20 ];
+
+OFI_MoonInertialView.Axes = On;
+OFI_MoonInertialView.AxesLength = 12756.2726;
+OFI_MoonInertialView.AxesLabels = On;
+OFI_MoonInertialView.FrameLabel = Off;
+OFI_MoonInertialView.XYPlane = On;
+OFI_MoonInertialView.EclipticPlane = Off;
+OFI_MoonInertialView.EnableStars = On;
+OFI_MoonInertialView.StarCatalog = 'inp_StarsHYGv3.txt';
+OFI_MoonInertialView.StarCount = 40000;
+OFI_MoonInertialView.MinStarMag = -2;
+OFI_MoonInertialView.MaxStarMag = 6;
+OFI_MoonInertialView.MinStarPixels = 1;
+OFI_MoonInertialView.MaxStarPixels = 10;
+OFI_MoonInertialView.MinStarDimRatio = 0.5;
+OFI_MoonInertialView.ShowPlot = true;
+OFI_MoonInertialView.ShowToolbar = true;
+OFI_MoonInertialView.SolverIterLastN = 1;
+OFI_MoonInertialView.ShowVR = false;
+OFI_MoonInertialView.PlaybackTimeScale = 3600;
+OFI_MoonInertialView.MultisampleAntiAliasing = On;
+OFI_MoonInertialView.MSAASamples = 2;
+OFI_MoonInertialView.DrawFontPosition = {'Top-Right', 'Top-Right', 'Top-Right'};
+
+%----------------------------------------
+%---------- Plots
+%----------------------------------------
+
+Create XYPlot RadApoPlot;
+
+RadApoPlot.SolverIterations = None;
+RadApoPlot.UpperLeft = [ 0.6303571428571428 0.1485714285714286 ];
+RadApoPlot.Size = [ 0.3571428571428572 0.4504761904761905 ];
+RadApoPlot.RelativeZOrder = 25;
+RadApoPlot.Maximized = false;
+RadApoPlot.XVariable = Sat.A1ModJulian;
+RadApoPlot.YVariables = {Sat.RMAG};
+RadApoPlot.ShowGrid = true;
+RadApoPlot.ShowPlot = true;
+
+
+%----------------------------------------
+%---------- View Objects
+%----------------------------------------
+
+Create OpenFramesView EarthInertial_View;
+
+EarthInertial_View.ViewFrame = CoordinateSystem;
+EarthInertial_View.ViewTrajectory = Off;
+EarthInertial_View.InertialFrame = Off;
+EarthInertial_View.SetDefaultLocation = On;
+
+EarthInertial_View.DefaultEye = [ 900000 -600000 300000 ];
+EarthInertial_View.DefaultCenter = [ 0 0 0 ];
+EarthInertial_View.DefaultUp = [ 0 0 1 ];
+EarthInertial_View.SetCurrentLocation = On;
+EarthInertial_View.CurrentEye = [ 723072.03279818 -626042.2555411776 587569.5104938842 ];
+EarthInertial_View.CurrentCenter = [ 2.328306436538696e-10 3.492459654808044e-10 1.164153218269348e-10 ];
+EarthInertial_View.CurrentUp = [ -0.2799900383501887 0.4649148826164116 0.839916502008639 ];
+EarthInertial_View.FOVy = 45;
+
+Create OpenFramesView MoonInertial_View;
+
+MoonInertial_View.ViewFrame = CoordinateSystem;
+MoonInertial_View.ViewTrajectory = Off;
+MoonInertial_View.InertialFrame = Off;
+MoonInertial_View.SetDefaultLocation = On;
+
+MoonInertial_View.DefaultEye = [ 0 0 30000 ];
+MoonInertial_View.DefaultCenter = [ 0 0 0 ];
+MoonInertial_View.DefaultUp = [ 1 0 0 ];
+MoonInertial_View.SetCurrentLocation = Off;
+MoonInertial_View.FOVy = 45;
+
+Create OpenFramesView Earth_View;
+
+Earth_View.ViewFrame = Earth;
+Earth_View.ViewTrajectory = Off;
+Earth_View.InertialFrame = Off;
+Earth_View.SetDefaultLocation = Off;
+Earth_View.SetCurrentLocation = Off;
+Earth_View.FOVy = 45;
+
+Create OpenFramesView Sat_View1;
+
+Sat_View1.ViewFrame = Sat;
+Sat_View1.ViewTrajectory = Off;
+Sat_View1.InertialFrame = Off;
+Sat_View1.SetDefaultLocation = Off;
+Sat_View1.SetCurrentLocation = Off;
+Sat_View1.FOVy = 45;
+
+Create OpenFramesView Luna_View;
+
+Luna_View.ViewFrame = Luna;
+Luna_View.ViewTrajectory = Off;
+Luna_View.InertialFrame = Off;
+Luna_View.SetDefaultLocation = Off;
+Luna_View.SetCurrentLocation = Off;
+Luna_View.FOVy = 45;
+
+Create OpenFramesView Sat_View2;
+
+Sat_View2.ViewFrame = Sat;
+Sat_View2.ViewTrajectory = Off;
+Sat_View2.InertialFrame = Off;
+Sat_View2.SetDefaultLocation = Off;
+Sat_View2.SetCurrentLocation = Off;
+Sat_View2.FOVy = 45;
+
+%----------------------------
+%---- Mission Sequence
+%----------------------------
+BeginMissionSequence;
+
+%------------------------------
+%  Propagate to Earth periapsis
+%------------------------------
+
+Propagate 'Prop to Perigee' EarthFull(Sat) {Sat.Periapsis};
+
+
+%------------------------------
+%  Target Lunar B-plane
+%------------------------------
+Target 'Target B-Plane' DC1 {SolveMode = Solve, ExitMode = DiscardAndContinue, ShowProgressWindow = true};
+   
+   Vary 'Vary TOI.V' DC1(TOI.Element1 = 0.14, {Perturbation = 1e-005, Lower = .13, Upper = .5, MaxStep = .01, AdditiveScaleFactor = 0.0, MultiplicativeScaleFactor = 1.0});
+   Vary 'Vary TOI.B' DC1(TOI.Element3 = 0.1, {Perturbation = 1e-005, Lower = -.5, Upper = .5, MaxStep = .01, AdditiveScaleFactor = 0.0, MultiplicativeScaleFactor = 1.0});
+   
+   Maneuver 'Apply TOI' TOI(Sat);
+   
+   Propagate 'Prop to Moon SOI' EarthFull(Sat) {Sat.Earth.RMAG = 325000, StopTolerance = 1e-05};
+   Propagate 'Prop to Periselene' MoonFull(Sat) {Sat.Luna.Periapsis, StopTolerance = 1e-05};
+   
+   Achieve 'Achieve BdotR' DC1(Sat.MoonMJ2000Eq.BdotT = 15000.4401777, {Tolerance = 3});
+   Achieve 'Achieve BdotT' DC1(Sat.MoonMJ2000Eq.BdotR = 4000.59308992, {Tolerance = 3});
+   %Achieve DC1(Sat.RMAG = 390000 , {Tolerance = 200000}); 
+   
+EndTarget;  % For targeter DC1
+
+%------------------------------
+% Target to orbit the Moon
+%------------------------------
+Target 'Target Lunar Insertion' DC1 {SolveMode = Solve, ExitMode = DiscardAndContinue, ShowProgressWindow = true};
+   
+   Vary 'Vary LOI.V' DC1(LOI.Element1 = -0.65198120104, {Perturbation = 1e-003, Lower = -3, Upper = 0, MaxStep = .3, AdditiveScaleFactor = 0.0, MultiplicativeScaleFactor = 1.0});
+   
+   Maneuver 'Apply LOI' LOI(Sat);
+   
+   Achieve 'Achieve ECC = 0' DC1(Sat.Luna.ECC = 0, {Tolerance = 0.0001});
+   
+EndTarget;  % For targeter DC1
+
+
+%------------------------------
+% Propagate for a few days
+%------------------------------
+Propagate 'Prop 15 days' MoonFull(Sat) {Sat.ElapsedDays = 15};
