@@ -11,7 +11,7 @@ $$c(D) = c_{max}\,\Phi\!\left(\frac{\ln D - \ln(k\cdot \mathrm{GSD})}{w}\right),
 
 $$\sigma_{\ln D} = \sqrt{a^2 + (b/D_{px})^2},\qquad a = 0.03,\ b = 0.35\ \text{px}$$
 
-$\Phi$ is the standard normal cumulative distribution and $D_{px} = D/\mathrm{GSD}$ is the diameter in camera pixels. The test measures $c_{max}$, $k$, $w$, $a$ and $b$.
+$\Phi$ is the standard normal cumulative distribution and $D_{px} = D/\mathrm{GSD}$ is the diameter in camera pixels. The test estimates $c_{max}$, $k$, $w$, $a$ and $b$ under the assumed camera response and the tested image-pair conditions. See the [dated paired-image evidence](../../outputs/lroc_lola_update/lroc_lola_update.md) for the registration and illumination limits on using the fits in mission yield.
 
 Line numbers refer to the files on branch `main` as of 14 December 2026. File names without a folder are in this folder (`crater_test.py`, `real_tiles/…`, `real_pairs/…`).
 
@@ -55,7 +55,7 @@ Line numbers refer to the files on branch `main` as of 14 December 2026. File na
 
 ## 2. The calculation chain
 
-The chain has seven stages. Stages 2.1–2.6 are the core kit (`crater_test.py`), used by every mode. Stage 2.7 covers what the real-tile and real-pair runs add on top, and stage 2.8 shows how the results feed the yield.
+Sections 2.1–2.6 are the core kit (`crater_test.py`), used by every mode. Stage 2.7 covers what the real-tile and real-pair runs add on top, and stage 2.8 shows how the results feed the yield.
 
 ```
  NAC image ──► [2.1 input, crop, register] ──► before_src, after_src (source grid, ~0.5 m)

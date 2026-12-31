@@ -3,7 +3,7 @@ title: "Simulations Behind the Impact-Energy Conversion Proposal"
 subtitle: "Methods, assumptions and results, revision 5 (2 November 2026; updated 4 November 2026), short version"
 ---
 
-> **LETO SRR applicability, 22 November 2026.** This summary describes the stored revision-5 calculations. Verify the SRR requirements against their own conditions, including the separate 260 km power fixture and the 229.8 kg forward mass case. [Submitted SRR](../../../00_OrganizationalMatters/LETO_SystemRequirementsReport/LETO__SRR.pdf) · [Decision record](../../../outputs/general/documentation_consistency_questions.md)
+> **LETO SRR applicability, 22 November 2026.** This summary describes the stored revision-5 calculations. Verify the SRR requirements against their own conditions, including the separate 260 km power fixture and the 229.8 kg forward mass case. [Submitted SRR](../../../00_OrganizationalMatters/LETO_SystemRequirementsReport/LETO__SRR.pdf) · [Project guidance](../../../AGENTS.md#authority-and-scope)
 
 > This report describes the simulations behind the revision-5 impact-energy-conversion proposal. For each one it states the question, model, main assumptions and result. The proposal, full analysis tree and original model data are in the source SMD workspace. The full version with every intermediate table is the [main simulation report](simulation.md). These are screening models for a concept decision. They are not a maintained trajectory, a calibrated sensor model or a cost estimate.
 

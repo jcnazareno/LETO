@@ -9,6 +9,8 @@
 
 This kit measures them on real lunar images. It needs LROC NAC downloads, which our cloud analysis environment cannot make, so the team runs it locally. Everything runs on a laptop with Python 3.10 or newer.
 
+See the [calculation chain](CALCULATIONS.md) for the model assumptions, fit procedure and how the archived results enter the yield model.
+
 ## What the kit does
 
 The kit has three test modes and one summary step:

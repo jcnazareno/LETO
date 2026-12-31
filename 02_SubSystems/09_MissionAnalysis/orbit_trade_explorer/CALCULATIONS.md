@@ -1,9 +1,16 @@
 # CALCULATIONS
 
-**LETO Orbit Trade Explorer**  
-Live source: the code in this directory. The [earlier revision][commit] provides historical study scripts and data generators.
+**LETO Orbit Trade Explorer**
 
-This calculation reference follows the executable Python and browser entry points from a design vector to the architecture comparison. Sections 1–9 follow one evaluation. Section 10 explains the search. Sections 11–14 trace the saved results and numerical input tables. Live code links follow this checkout. Archived generators are linked at their original revision. Defaults here are the executable defaults. GitHub renders the LaTeX equations directly in this Markdown file.## Implementation findings
+Sections 1–11 and the numerical spot checks describe the [single-watcher implementation reviewed on 10 December](https://github.com/jcnazareno/LETO/tree/15e1d2a33842a0a0dc1e80703becff7406155851/02_SubSystems/09_MissionAnalysis/orbit_trade_explorer). Local code links lead to the corresponding modules in this checkout. Sections 12–14 trace the numerical inputs and archived generators. Use the saved run revision and inputs for reproduction.
+
+## Constellation screening in the 17 December checkout
+
+The [architecture catalog][arch] includes 2xA, 3xA, 2xC+I and 3xC+I. The screening model places identical watchers at equal phase intervals in one polar plane. It scales the single-watcher watched share and band exposure by watcher count and reuses the single-watcher range distribution and per-flash Fisher coefficients. That approximation assumes little footprint overlap. The coverage module also exposes a separate numerical footprint-union calculation used in tests. Use usable exposure by latitude band and a matched schedule for the MR-003 assessment. [Coverage][coverage]
+
+The separate reliability gate treats the watchers as one parallel-redundant element. For single-spacecraft mission survival probability $p$ and $n$ watchers, that element has survival probability $1-(1-p)^n$ under independent failures. A dedicated imager forms a second element with survival probability $p$. The default checks the lowest element probability and the optional joint rule checks the product. With failures inside the pair simulation, each working watcher contributes its share of exposure. For own-camera systems the pair simulation uses the last-surviving spacecraft to truncate the shared imaging window. Dedicated-imager cases truncate each watcher's contribution by the imager's available interval and the imaging lag. [Evaluator][evalchain], [Failure model][failure]
+
+Own-camera scheduled capacity in the nominal model scales with camera count. The DATA gate compares per-watcher demand against that watcher's usable link, distributing nominal flash traffic evenly and charging each watcher its own housekeeping and array false-trigger allocation. The 16 kg minimum dry mass per spacecraft and the 40% QuickCost share for later identical units are editable trade defaults. Each spacecraft has a launch cost. The 229.8 kg submitted SRR case remains the forward sizing reference. [Evaluator][evalgates], [Assumptions][assumptions], [Mass and cost][mass]
 
 ## Contents
 
@@ -223,7 +230,7 @@ $$
 
 Both references use the same fidelity at $(3000\,\mathrm{km},16\,\mathrm{mm},2,3,\text{along-track})$. The range histogram and Fisher matrix use unscaled exposure weights. The worst-band result is diagnostic. [Axes and FOV][covhelpers], [Coverage loop][coverage], [Calibration and outputs][covout]
 
-### 3.3 MO-002 from Poisson Fisher information
+### 3.3 Rate contrasts from Poisson Fisher information
 
 Let $q_i=H_iw_i/\sum_jH_jw_j$, $x_i=\sin\phi_i$, and $c_i=\cos\phi_i\cos(\lambda_i-270^\circ)$. The log-rate basis and Fisher matrix per detection are
 
@@ -837,7 +844,7 @@ I_{\rm hi}=d+\frac{2b\mathcal C}{1+\mathcal C},\quad
 \mu_{\rm tex}=n\frac{\ln(I_{\rm hi}/I_{\rm lo})}{C_{\rm sensor}}\min(1,wv_{\rm px}/1.5).
 $$
 
-The texture tail is $Q_{\rm tex}(m_t,n)=\sum_{k\ge m_t}[p^{*n} * \operatorname{PoisPMF}_{0:79}(\mu_{\rm tex})](k)$ when $\mu_{\rm tex}>0$. If $\mu_{\rm tex}\le0$ omit the extra convolution. This tail does not impose the null tail's three-pixel requirement. The template contrast is 2.0, template affected share is 0.01, and the original table drift-speed default is 0.41 px/s.
+The texture tail is $Q_{\rm tex}(m_t,n)=\sum_{k\ge m_t}\bigl\{p^{*n} * \operatorname{PoisPMF}_{0:79}(\mu_{\rm tex})\bigr\}(k)$ when $\mu_{\rm tex}>0$. If $\mu_{\rm tex}\le0$ omit the extra convolution. This tail does not impose the null tail's three-pixel requirement. The template contrast is 2.0, template affected share is 0.01, and the original table drift-speed default is 0.41 px/s.
 
 The total test count per hour is
 

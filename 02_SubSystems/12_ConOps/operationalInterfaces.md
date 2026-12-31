@@ -47,4 +47,6 @@ See [Scenario B.1](operationalScenarios.md#b1-nominal-flash-to-crater-sequence) 
 | Telecom and OBDH | Contact time, valid data rate, storage occupancy and outage recovery | Confirm scheduling feasibility, concurrent downlink and valid science under SYS-002 |
 | Mission Analysis | Phase timing, contact geometry, eclipse and manoeuvre history | Confirm timeline assumptions and governing cases |
 
+The submitted SRR specifies sufficient communications for commanding, health monitoring, navigation and science return under SYS-011. The [Phase B system workbook](../../00_OrganizationalMatters/LETO_SystemRequirements/systemRequirements.xlsx) leaves a numeric capacity blank in the phrase `of Gbps/day` and names all collected crater images plus flash-localisation and characterisation data. Derive a daily data volume in Gbit/day and an in-contact throughput in Mbit/s using the product list, contact time and link efficiency. Include the imaging phase and outage recovery in the link and buffer checks.
+
 Budget reconciliation remains open. Revise any mode or timeline entry that exceeds an agreed limit before verifying §7.2.
