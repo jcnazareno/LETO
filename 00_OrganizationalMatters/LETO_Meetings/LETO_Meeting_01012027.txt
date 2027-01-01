@@ -1,0 +1,543 @@
+Meeting in General-20270101_180203-Meeting Transcript
+January 1, 2027, 5:02PM
+29m 30s
+
+Niklas Schöttmer started transcription
+
+Niklas Schöttmer   0:09
+Hello?
+
+Jesse Christian Nazareno   0:09
+Um, hello.
+
+Niklas Schöttmer   0:12
+Not there, not in here.
+Um...
+
+Jesse Christian Nazareno   0:16
+I know if I can hear you though.
+
+Niklas Schöttmer   0:18
+Here.
+
+Jesse Christian Nazareno   0:20
+Can you hear me?
+
+Niklas Schöttmer   0:21
+Yes, I can hear you.
+
+Jesse Christian Nazareno   0:29
+Um...
+Well, first of all, Happy New Year.
+
+Niklas Schöttmer   0:37
+You too. We had a nice Christmas, too.
+
+Jesse Christian Nazareno   0:41
+Ohh yeah, that too.
+I've seen your...
+Pull request, and I've merged it.
+And I'm going to try to look.
+It seemed you were still comparing Ariana MLS, but you've also considered the Firefly.
+Um...
+What was it called? Yeah, the Firefly alternative.
+
+Niklas Schöttmer   1:11
+Um, yes.
+
+Jesse Christian Nazareno   1:12
+For the launch and deployments.
+
+Niklas Schöttmer   1:17
+Well...
+as it is right now, or I think that's also going to be the final thing. The best thing is to go from jurisdictionary orbit, that you transfer orbit.
+So...
+That one, the cheapest way there's most, probably.
+The Ariane 6, right chair, or not right here, it's they have a program where I can launch small sets.
+With other other actual thing.
+
+Jesse Christian Nazareno   1:59
+Okay.
+
+Niklas Schöttmer   2:02
+I think they just have a wage requirement for the final or for the full thing.
+And it's something like 200 kilos, I believe.
+which currently we should be under.
+So, yeah, currently this is 177 kilos.
+With repellence.
+
+Jesse Christian Nazareno   2:28
+What is that the the weight requirement?
+
+Niklas Schöttmer   2:33
+Um, yeah, the let me pull it up real quick. Don't have it handy right now.
+
+Jesse Christian Nazareno   3:01
+Yeah.
+
+Niklas Schöttmer   3:41
+So, the idea with Iron Sex is that they have this, and they wanted to start this program where they tag on small sets to a primary mission.
+Um...
+Here, there it is. It's on the iron6 overview page.
+As for small satellites, less than 200 kilograms to piggyback.
+On the launch of a main payload.
+So...
+They launched some giant console to GTO.
+We just piggyback off of that.
+
+Jesse Christian Nazareno   4:27
+Do you mind sharing the page?
+
+Niklas Schöttmer   4:29
+Yeah, and it's just just put it in the meeting chat.
+Just a.
+
+Jesse Christian Nazareno   5:08
+All right.
+
+Niklas Schöttmer   5:12
+Um...
+I've also been, I don't know how much you saw from my MATLAB stuff, I've been investigating the whole transfer strategy stuff.
+So, currently, I'm working on optimizing, so, so far, I think the last...
+8.
+We talked about what the...
+Raising Earth orbit until.
+We get into GTO and when I'm looking at the exact transfer path from some higher energy Earth orbit to lunar orbit.
+Um...
+So, I'm essentially back propagating from a...
+Unstable lunar orbit.
+That falls into an Earth orbit, and then ideas that I'll pick that as my target orbit for the orbit raising around Earth, and then it should end up in the moon at the moon.
+Um...
+And yeah, so I wrote, I wrote the script that does the back preparation, but um...
+And I've just got packaged into an optimizer that finds a good trade-off.
+Because, ideally, I want to minimize total.
+Orbit energy, so for the for the target orbit of the orbit raising, the energy should be minimized, and then also the energy expenditure to get from.
+The end of that, so the lunar orbit into our target orbit should also be minimized.
+Oh.
+And that way.
+It comes out to be some kind of ideal trajectory.
+Well, it's not a final trajectory, but it's some kind of a deal estimate for...
+Not to be specifically.
+And heart.
+
+Jesse Christian Nazareno   7:11
+Where these updates you made two weeks ago in?
+The propulsion subsystem.
+
+Niklas Schöttmer   7:19
+All right.
+
+Jesse Christian Nazareno   7:21
+Were these the updates you made two weeks ago?
+In the propulsion subsystem, because I saw during the merge that there were a lot of MATLAB files that were...
+
+Niklas Schöttmer   7:31
+Yeah, I think that, yeah.
+
+Jesse Christian Nazareno   7:32
+Okay.
+Okay.
+Speaking of which, maybe I didn't get that correctly, because I think last time you, it was also still unclear regarding the...
+Use of chemical or electrical propulsion.
+Did you just currently explain if that had been said that has been clarified or?
+
+Niklas Schöttmer   8:09
+I mean, so far with all the...
+So, before, before...
+When we when you had the last in-person meeting before Christmas.
+Um...
+Sorry, to be significantly easier to do electrical or lighter to do electrical overall, and that was assuming ATI from.
+North orbit.
+Um...
+And with it now, being from stationary, that should be more of electrical.
+Um...
+
+Jesse Christian Nazareno   8:59
+Okay, so, okay, I like to call then.
+Just a little.
+
+Niklas Schöttmer   9:05
+And we will also, in that case, we also follow historical precedence of the SMART 1 mission, because that uses, because that also started from a G13 orbit and then went into a polar orbit around the moon and did that entirely electrical.
+
+Jesse Christian Nazareno   9:15
+Yeah.
+Okay.
+
+Niklas Schöttmer   9:22
+Well, they pretty much exact same size propulsion system, only that it was actually heavier than us, so we should be able to do the same quicker.
+Because we have the same thrust, but with the lower.
+Starting with.
+And I think it took 18 months to do the full transfer into lunar orbit. So...
+depending on how propelling efficient we want to do it, we could get there quicker or take just as long and therefore and then be more efficient. It's a bit of a trade-off there.
+
+Jesse Christian Nazareno   10:11
+But OK.
+I mean, as far as I've understood, chemical would be...
+Of a higher performance type, right? It would be much quicker than that of electrical, okay?
+
+Niklas Schöttmer   10:26
+Yes.
+Yes.
+
+Jesse Christian Nazareno   10:29
+But nevertheless, you've settled for...
+Electrical.
+Because you stated it was easier.
+What was it?
+
+Niklas Schöttmer   10:44
+It's overall lighter.
+
+Jesse Christian Nazareno   10:46
+Overall lighter, okay. Do you have an estimate of the...
+Um, product breakdowns in terms of their size, mass.
+initially stored somewhere in the files that you've committed and pushed? Is it the Excel file?
+
+Niklas Schöttmer   11:07
+Uh, well, I have the current...
+And the, yeah, the actual file should have the current values, although I'm not 100% sure on that, but at least in the MATLAB stuff, it should all be up to date, or is it it is up to date?
+
+Jesse Christian Nazareno   11:24
+This is fine.
+I mean, I at least I see the...
+The wet mass and dryness for the electric.
+alternative.
+Oh, yeah.
+It is later.
+But, but, but like in terms of arrangements.
+How's that?
+
+Niklas Schöttmer   11:59
+I would do great.
+
+Jesse Christian Nazareno   11:59
+Because it's not exactly familiar.
+And I don't really remember what was in the Smart One paper.
+Anymore?
+
+Niklas Schöttmer   12:12
+What do you mean with the right implement? Like the mission proof or?
+
+Jesse Christian Nazareno   12:16
+No, dear.
+The system arrangement.
+
+Niklas Schöttmer   12:27
+What exactly do you mean by like the how the subsystems are physically arranged in the in the bus or?
+
+Jesse Christian Nazareno   12:36
+I think mostly of what they consist of, because right now, because I know how for chemical propulsion
+how it kind of looks. But like, I'm not familiar with the electrical alternative ones.
+
+Niklas Schöttmer   12:56
+Okay, so with electrical, it's...
+The layout can be pretty much the same.
+So, if...
+It helps to have multiple tanks.
+For the Xenon gas.
+Um...
+We can do that. Like something like 4 tags again will be no problem.
+It just needs to be symmetric for the center of gravity to stay consistent.
+Um...
+Other than that...
+The one of the larger parts might be the...
+Electric conditioning unit that then provides the different power settings for the.
+For the thruster.
+At least from what I've seen for Baby Colombo, that is a significant.
+Size.
+Just generally.
+Um...
+Also, in terms of the tanks themselves, where in Smart One, they stored at 200 bars, I believe.
+And.
+Those are.
+Gotta figure out my propellant mass real quick. Do you happen to have the propellant mass in the axle file right now?
+
+Jesse Christian Nazareno   14:47
+Um...
+85.14 kg.
+
+Niklas Schöttmer   14:53
+And that is with 177 total mass, right?
+
+Jesse Christian Nazareno   14:58
+Um...
+Wait.
+Which propellant mass?
+
+Niklas Schöttmer   15:12
+For electric propulsion.
+
+Jesse Christian Nazareno   15:14
+Okay, so sorry, that's 15.77 within a total mass of...
+Um...
+Total mass referring to what mass rate? 147.73.
+
+Niklas Schöttmer   15:30
+Yes.
+147.
+
+Jesse Christian Nazareno   15:38
+Yeah, at least it's we're seeing the Excel file.
+
+Niklas Schöttmer   15:43
+Maybe that's not to do then.
+Um, okay, give me a second. I'm gonna open it real quick. I can.
+American living thing right now.
+Um...
+How long do you have? What the one do you have?
+
+Jesse Christian Nazareno   16:17
+Give me a moment.
+Need a AFK for a while.
+Okay, I might have to wrap this up a little bit quicker. Um, where were we?
+
+Niklas Schöttmer   17:47
+Ohh, no worries.
+Ohh yeah, with the with the map, I just looked it up, so...
+I hadn't yet adjusted the TV to TLI because from GTO it's only 1200. We just put and that drops the web mouse with.
+
+Jesse Christian Nazareno   18:04
+Mhm.
+
+Niklas Schöttmer   18:10
+TOI to 277 kilos, compile mass of 45 kilos.
+And then that stored at 200 bars. I'm just trying to calculate what that would give.
+What is the molar mass of, as you know?
+100 thirty-one.
+Well, that's the amount of moles ******. Why is it? Why is it the hell?
+Well, that's the *********.
+
+Jesse Christian Nazareno   19:11
+Okay, well, but just to confirm one last time.
+The.
+Could you summarize on the...
+expected launcher to be utilized and the propulsion selected propulsion architecture.
+
+Niklas Schöttmer   19:33
+Yes.
+Yes, so current architecture is take to one of those ride along, what's it called, piggyback rides on.
+Um...
+Ariane 6 to GTO.
+Then you use electric propulsion based on xenon gas.
+To go all the way from GTO into the dunal orbit.
+The Zenon glass will also be used for the RCS system.
+Um...
+So that's the only working fluid we use.
+Um...
+It can be stored in however, however many tanks we need to properly divide up in the in the space, and total it'll be.
+45 kilos, at least that's the current number I can give you. 45 kilos of Zeton gas. And if we go with the same architecture as, or if a similar architecture as smart one, storing it at 200 bars might make sense. Also for the RCS system, because we have.
+The pressure delta.
+That is the current state of things.
+
+Jesse Christian Nazareno   21:00
+Okay.
+
+Niklas Schöttmer   21:02
+And then the transfer should take...
+round about a year to a year and a half if you want to do it efficiently.
+Currently, I'm at 250 days or something.
+Um...
+
+Jesse Christian Nazareno   21:17
+Is this already considered in the entire 3.7 years of mission?
+
+Niklas Schöttmer   21:18
+Four.
+That I don't know, I don't think so, actually.
+Although I don't know which who calculated with with which values there.
+
+Jesse Christian Nazareno   21:40
+It's kind of the values that we pitched in.
+
+Niklas Schöttmer   21:47
+In that case, is probably not taken account taken into account yet.
+
+Jesse Christian Nazareno   21:57
+But, um, what would it make sense if it's, um...
+If that is in the 3.7, because I don't remember how long the watching and the crater imaging is supposed to take.
+
+Niklas Schöttmer   22:17
+I thought the crater imaging was only a couple of months.
+
+Jesse Christian Nazareno   22:21
+Okay.
+And the...
+Other one.
+
+Niklas Schöttmer   22:28
+And that was something like two or three years. I'm actually not sure anymore. I mean, the original pitch was two years, but we believe it got longer.
+Um...
+And then the the orbit transfer from the higher to lower would also take some time.
+
+Jesse Christian Nazareno   22:50
+Okay.
+The.
+I think I'll just leave it there.
+Leave it open.
+Um...
+
+Niklas Schöttmer   23:02
+What else do you need for structures side of things? Or do you need any more than that? Like I can give you a volume number for the gas in like an hour.
+
+Jesse Christian Nazareno   23:12
+Yeah, sure. Anything.
+
+Niklas Schöttmer   23:15
+Half an hour.
+
+Jesse Christian Nazareno   23:17
+Okay, now okay, yeah, no, yeah, that's fine.
+I guess, um, I don't know 'cause...
+Um...
+I mean, I don't know if you have the CAD file, but it's not final yet, of course.
+It's a...
+I think the most important thing would just be to know their mass and their arrangement because then I would be able to obtain the inertias and the COG, which I think Gordon also requires for the ADCS.
+
+Niklas Schöttmer   23:54
+Yes.
+Yeah.
+
+Jesse Christian Nazareno   24:01
+Um...
+Other than that, I mean, at least right now, I think the, I think the mass would be fine.
+Total mass would be fine.
+
+Niklas Schöttmer   24:17
+I'll just give you whatever I can, whatever I have, and then...
+Yeah, also.
+I was thinking about something.
+Right.
+What was I thinking?
+I think the weight estimate also still has quite a lot of error bars just because we don't have...
+Like, we don't know 100% how heavy the electrical system is going to be, right?
+
+Jesse Christian Nazareno   24:54
+The.
+
+Niklas Schöttmer   24:58
+Ohh.
+And I suppose for the for the electric conditioning system thing.
+
+Jesse Christian Nazareno   25:01
+I think that's...
+Honestly.
+
+Niklas Schöttmer   25:09
+That's just.
+
+Jesse Christian Nazareno   25:09
+I kind of feel that's kind of really detailed.
+And that's a separate thing, right?
+The electrical system itself.
+
+Niklas Schöttmer   25:26
+Ohh yeah, but...
+You need definitely need some some better numbers in that as well.
+
+Jesse Christian Nazareno   25:34
+You're good, 'cause...
+
+Niklas Schöttmer   25:34
+Nothing.
+
+Jesse Christian Nazareno   25:37
+Final report is in like one, two, less than three weeks.
+
+Niklas Schöttmer   25:43
+Yeah.
+
+Jesse Christian Nazareno   25:47
+Okay, well, I don't have anything more to give.
+I mean anything more that I need, and I'm not sure if you need anything more from me, from the structure side, and from the telecom side, because I've taken over telecom now since yesterday.
+
+Niklas Schöttmer   26:07
+Okay.
+
+Jesse Christian Nazareno   26:09
+Um...
+Yeah, do you need anything?
+
+Niklas Schöttmer   26:17
+I don't think so.
+I think mostly you need stuff for me, but that's OK.
+
+Jesse Christian Nazareno   26:30
+Call.
+Um...
+It would be nice if you could just take a quick look at this AD model and give your opinion since you're also second in review for structures. But all I really need is just a small review for it.
+
+Niklas Schöttmer   26:43
+Yes.
+What software do you use?
+
+Jesse Christian Nazareno   26:53
+SolidWorks.
+
+Niklas Schöttmer   26:55
+Perfect, okay, then I can open.
+
+Jesse Christian Nazareno   26:56
+As for the simulation, I would really love to use Ansys, but I'm not going to waste my time reinstalling it on my PC again. I'll just probably do it through SolidWorks. It's kind of ******, but for static analysis, it should be fine as well.
+
+Niklas Schöttmer   27:06
+Oh.
+Yeah, if you need any help there, I do have answers installed on my PC. So if that doesn't cut it.
+I could do some of that stuff as well.
+
+Jesse Christian Nazareno   27:27
+Oh, I'll let you know, most likely for the vibrational analysis, but I don't think it would be that critical. Also considering how it's not supposed to be so detailed anyways, should be fine.
+
+Niklas Schöttmer   27:34
+Okay.
+Yeah.
+
+Jesse Christian Nazareno   27:42
+In any case, I mean, I could also do it through calculations, but they want a simulation for it.
+Ugh, whatever, these people.
+
+Niklas Schöttmer   27:53
+Yeah, and it's so ******* annoying 'cause it's always like, yeah, it can't be that detail 'cause we only have 50 pages, but also...
+Please answer every single question that we could ever have in the final report.
+It's, I don't, I still don't understand how we're supposed to fit all that in 50 pages, but...
+
+Jesse Christian Nazareno   28:11
+Yeah, well, anyways...
+
+Niklas Schöttmer   28:14
+Never.
+
+Jesse Christian Nazareno   28:15
+Leave it at that. I don't know if...
+What's his name? Lewis.
+Excuse me, I don't know if Luis still...
+Going to come, but I also don't really need anything from him as of this moment. Maybe, I don't know, does telecom have anything to do with ground operations? Yes, they do.
+
+Niklas Schöttmer   28:41
+Yeah.
+
+Jesse Christian Nazareno   28:44
+You're good.
+I'll message him. But yeah, if that is all, then I wish you a nice rest of the evening.
+
+Niklas Schöttmer   28:57
+You too.
+
+Jesse Christian Nazareno   28:59
+And yeah, just send me the values, and I mean the...
+Whatever it is that we discussed, like for for structures, and also commit and push your latest updates.
+
+Niklas Schöttmer   29:10
+Yes, will do.
+Yes, I will do that.
+Perfect.
+
+Jesse Christian Nazareno   29:19
+Right, thank you.
+
+Niklas Schöttmer   29:21
+Yeah, you too. See you.
+
+Jesse Christian Nazareno   29:23
+Bye.
+
+Niklas Schöttmer stopped transcription
